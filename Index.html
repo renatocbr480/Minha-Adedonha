@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#172554">
+<title>Minha Adedonha · Online</title>
+<style>
+:root{--bg:#f3f5fa;--card:#fff;--ink:#172033;--muted:#687386;--accent:#3157c8;--line:#e3e8f1;--soft:#edf2ff;--danger:#b42318;--green:#16834a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:620px;margin:auto;padding:20px 16px 110px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 0 18px}
+h1{font-size:25px;margin:0;letter-spacing:-.6px}
+.sub{color:var(--muted);font-size:13px;margin-top:3px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 3px 14px #1b2b4a0a}
+.letter-wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.letter-wrap label{font-weight:650}
+.letter{width:82px;height:62px;text-align:center;text-transform:uppercase;font-size:27px;font-weight:750;border:1.5px solid #cbd5e1;border-radius:13px;background:#fff}
+.letter:disabled{background:#f8fafc;color:var(--ink);opacity:1}
+.draw-box{background:var(--soft);border-radius:14px;padding:12px 14px;margin-top:8px}
+.drawn-letter{width:52px;height:52px;border-radius:12px;background:#fff;border:1.5px solid #c7d4f5;display:grid;place-items:center;font-size:26px;font-weight:800;color:var(--accent)}
+.draw-meta{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.draw-status{font-size:13px;color:var(--muted)}
+.hard-letters-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid #d5e0fa}
+.hard-chips{display:flex;gap:6px;flex-wrap:wrap}
+.hard-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:#fff;border:1px solid #cbd5e1;font-size:12px;font-weight:700;cursor:pointer;color:var(--ink)}
+.hard-chip input{margin:0;cursor:pointer}
+.hard-chip.excluded{background:#fff0ef;border-color:#e9aaa5;color:var(--danger)}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+h2{font-size:17px;margin:0}
+h3{font-size:15px;margin:0}
+.field{margin:16px 0 20px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.field:last-child{border-bottom:0;padding-bottom:0}
+.field-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.field label{font-weight:800;font-size:21px;line-height:1.2;color:var(--ink);letter-spacing:-.3px}
+input[type=text],input[type=number],select{width:100%;border:1.5px solid #d7deea;border-radius:12px;padding:13px 14px;font:inherit;background:#fff;color:var(--ink);outline:none}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #3157c81a}
+input.mismatch{border-color:#e0867e;background:#fffafa}
+.letter-warn{display:none;margin-top:6px;padding:8px 10px;border-radius:10px;background:#fff0ef;color:var(--danger);font-size:12px;font-weight:600;line-height:1.4}
+.letter-warn.show{display:block}
+button{border:0;border-radius:12px;padding:11px 14px;font:650 14px system-ui;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:var(--accent);color:#fff}
+.secondary{background:var(--soft);color:#2344a0}
+.ghost{background:#f1f3f7;color:#39445a}
+.danger{background:#fff0ef;color:var(--danger)}
+.small{padding:7px 10px;font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.hint{font-size:12px;color:var(--muted);line-height:1.45;margin:8px 2px}
+.category-row{display:flex;gap:8px;margin-top:10px}
+.category-row input{flex:1;min-width:0;padding:10px 12px}
+.empty{color:var(--muted);text-align:center;padding:22px 8px}
+.score-row{display:flex;gap:7px;align-items:center;margin-top:8px}
+.score-btn{flex:1;padding:7px 4px;font-size:12px;background:#f1f3f7;color:#39445a;border:1px solid transparent}
+.score-btn.active[data-score="0"]{background:#fff0ef;color:#a32119;border-color:#e9aaa5}
+.score-btn.active[data-score="5"]{background:#fff6df;color:#895900;border-color:#e8c66c}
+.score-btn.active[data-score="10"]{background:#e8f7ee;color:#11683b;border-color:#8dcba6}
+.score-label{font-size:11px;color:var(--muted);margin-top:5px}
+.total{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--soft);border-radius:13px;margin:12px 0;font-weight:700}
+.total strong{font-size:22px;color:#2344a0}
+
+/* Cronômetro discreto e flutuante à direita */
+.floating-timer{
+ position:fixed;
+ right:16px;
+ bottom:16px;
+ z-index:30;
+ width:212px;
+ background:rgba(255,255,255,.92);
+ backdrop-filter:blur(8px);
+ -webkit-backdrop-filter:blur(8px);
+ border:1px solid #d5deee;
+ border-radius:16px;
+ padding:10px 12px;
+ box-shadow:0 8px 24px #1720331c;
+ transition:transform .2s ease,border-color .2s ease,background-color .2s ease
+}
+.floating-timer.running{border-color:#9fb6f3}
+.floating-timer.expired{border-color:#e58b84;background:#fff7f6}
+.ft-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}
+.ft-label{font-size:11px;font-weight:750;color:var(--muted);display:flex;align-items:center;gap:5px;letter-spacing:.2px}
+.ft-letter{background:var(--soft);color:var(--accent);border-radius:6px;padding:1px 6px;font-size:11px;font-weight:800}
+.ft-collapse{background:transparent;color:var(--muted);padding:2px 6px;font-size:11px;border-radius:7px}
+.ft-collapse:hover{background:#f1f3f7;color:var(--ink)}
+.ft-display{
+ font-size:26px;
+ font-weight:850;
+ letter-spacing:.5px;
+ font-variant-numeric:tabular-nums;
+ text-align:center;
+ line-height:1.15;
+ padding:2px 0 7px;
+ color:var(--ink)
+}
+.floating-timer.expired .ft-display{color:var(--danger)}
+.ft-controls{display:flex;gap:5px;justify-content:center}
+.ft-controls button{padding:6px 8px;font-size:11px;border-radius:9px;flex:1}
+.ft-setup{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:4px;
+ margin-top:8px;
+ padding-top:8px;
+ border-top:1px solid var(--line);
+ font-size:11px;
+ color:var(--muted)
+}
+.ft-setup input{
+ width:44px;
+ padding:4px 3px;
+ font-size:12px;
+ font-weight:700;
+ text-align:center;
+ border-radius:8px;
+ border:1px solid #cbd5e1
+}
+.ft-alert{
+ display:none;
+ margin-top:7px;
+ padding:5px 7px;
+ border-radius:8px;
+ background:#fff0ef;
+ color:#a32119;
+ font-size:11px;
+ font-weight:800;
+ text-align:center;
+ animation:pulse 1s infinite
+}
+.floating-timer.expired .ft-alert{display:block}
+.floating-timer.compact{width:auto;padding:8px 11px;border-radius:999px}
+.floating-timer.compact .ft-body{display:none}
+.floating-timer.compact .ft-top{margin-bottom:0;gap:8px}
+.floating-timer.compact .ft-mini-time{font-size:15px;font-weight:850;font-variant-numeric:tabular-nums;color:var(--ink)}
+.floating-timer.expired.compact .ft-mini-time{color:var(--danger)}
+.ft-mini-time{display:none}
+.floating-timer.compact .ft-mini-time{display:inline}
+
+@keyframes pulse{50%{background:#ffd9d5}}
+@media (max-width:480px){
+ .floating-timer{right:12px;bottom:12px;width:186px;padding:9px 10px}
+ .ft-display{font-size:23px}
+}
+
+.history-item{border-top:1px solid var(--line);padding:12px 0}
+.history-item:first-child{border-top:0}
+.history-title{font-weight:700}
+.history-detail{font-size:12px;color:var(--muted);line-height:1.6;margin:7px 0}
+
+/* Lobby / Login Google / Sala Online */
+.user-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.user-info{display:flex;align-items:center;gap:10px}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-weight:800;overflow:hidden;border:1px solid #cbd5e1}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.room-banner{background:var(--soft);border:1px solid #c7d4f5;border-radius:14px;padding:12px 14px;margin-top:12px}
+.room-code-badge{font-size:20px;font-weight:900;letter-spacing:2px;color:var(--accent);background:#fff;padding:4px 10px;border-radius:10px;border:1.5px solid #c7d4f5}
+.join-row{display:flex;gap:8px;margin-top:10px}
+.join-row input{text-transform:uppercase;letter-spacing:2px;font-weight:800;text-align:center;max-width:160px}
+.members-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.member-pill{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+.host-tag{background:#e8f7ee;color:var(--green);font-size:10px;padding:2px 6px;border-radius:999px;font-weight:800}
+.config-alert{background:#fff6df;border:1px solid #e8c66c;color:#7a4f00;padding:12px;border-radius:12px;font-size:13px;line-height:1.45;margin-top:10px}
+
+/* Barra lateral superior retrátil */
+.drawer-backdrop{position:fixed;inset:0;background:#0f172a73;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s ease}
+.drawer-backdrop.open{opacity:1;pointer-events:auto}
+.top-drawer{position:fixed;top:0;left:0;right:0;max-height:82vh;background:var(--card);border-bottom:1px solid var(--line);border-radius:0 0 22px 22px;box-shadow:0 12px 32px #10182829;z-index:50;transform:translateY(-102%);transition:transform .24s ease;display:flex;flex-direction:column;overflow:hidden}
+.top-drawer.open{transform:translateY(0)}
+.drawer-header{max-width:620px;width:100%;margin:auto;padding:14px 16px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.drawer-tabs{max-width:620px;width:100%;margin:auto;padding:10px 16px;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);background:#fafbfe}
+.drawer-tab{background:#f1f3f7;color:#39445a;padding:8px 11px;font-size:12px;border-radius:10px}
+.drawer-tab.active{background:var(--accent);color:#fff}
+.drawer-body{max-width:620px;width:100%;margin:auto;padding:14px 16px 22px;overflow-y:auto}
+.drawer-section[hidden]{display:none}
+.reset-card{background:#fffafa;border:1px solid #f3c4c0;border-radius:14px;padding:14px}
+
+/* Análise e gráfico */
+.stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stat-card{background:var(--soft);border-radius:12px;padding:11px 12px}
+.stat-label{font-size:11px;color:var(--muted);font-weight:650}
+.stat-val{font-size:18px;font-weight:800;color:var(--ink);margin-top:3px}
+.letter-pills{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.letter-pill{background:#f1f3f7;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:700}
+.chart-wrap{background:#fafbfe;border:1px solid var(--line);border-radius:14px;padding:12px 10px 8px;margin-top:8px;overflow-x:auto}
+.bars-area{display:flex;align-items:flex-end;gap:10px;min-height:165px;padding:18px 6px 6px;border-bottom:1.5px solid #cbd5e1}
+.bar-col{flex:1;min-width:34px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.bar-val{font-size:11px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.bar-track{width:100%;height:120px;display:flex;align-items:flex-end;justify-content:center}
+.bar-fill{width:22px;border-radius:7px 7px 0 0;transition:height .25s ease,background-color .2s ease;min-height:4px}
+.bar-axis-label{font-size:13px;font-weight:800;color:var(--accent);padding-top:6px}
+.bar-delta{font-size:10px;color:var(--muted);font-weight:700}
+
+/* Competidores */
+.color-dot{width:14px;height:14px;border-radius:50%;flex-shrink:0;border:1px solid #00000022}
+.round-comp-card{border:1px solid var(--line);border-radius:13px;padding:11px 12px;margin-bottom:10px;background:#fff}
+.round-comp-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;font-size:14px}
+.comp-inputs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.comp-input-item label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;margin-bottom:4px}
+.comp-input-item input{padding:8px 10px;font-size:13px}
+.legend-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;font-size:12px;font-weight:700}
+.legend-item{display:inline-flex;align-items:center;gap:6px}
+.comp-group-col{min-width:64px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.comp-bars-pair{height:120px;display:flex;align-items:flex-end;justify-content:center;gap:3px}
+.comp-bar{width:11px;border-radius:5px 5px 0 0;min-height:4px;transition:height .2s ease}
+.winner-tag{font-size:10px;font-weight:800;color:var(--green);background:#e8f7ee;padding:2px 6px;border-radius:999px;margin-top:2px;white-space:nowrap}
+
+footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
+</style>
+</head>
+<body>
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+<aside class="top-drawer" id="topDrawer" aria-label="Menu superior de ferramentas" aria-hidden="true">
+ <div class="drawer-header">
+  <div>
+   <strong>Menu da partida</strong>
+   <div class="sub" style="margin-top:1px">Sorteio, categorias, análise, competidores e reset</div>
+  </div>
+  <button class="ghost small" id="closeDrawerBtn">Fechar</button>
+ </div>
+ <div class="drawer-tabs" role="tablist">
+  <button class="drawer-tab active" data-tab="draw" role="tab" aria-selected="true">🎲 Sorteador</button>
+  <button class="drawer-tab" data-tab="categories" role="tab" aria-selected="false">⚙️ Categorias</button>
+  <button class="drawer-tab" data-tab="history" role="tab" aria-selected="false">📜 Histórico / Rodadas</button>
+  <button class="drawer-tab" data-tab="analytics" role="tab" aria-selected="false">📈 Análise</button>
+  <button class="drawer-tab" data-tab="competitors" role="tab" aria-selected="false">👥 Competidores</button>
+  <button class="drawer-tab" data-tab="reset" role="tab" aria-selected="false">🗑️ Recomeçar</button>
+ </div>
+ <div class="drawer-body">
+  <div class="drawer-section" id="tab-draw">
+   <div class="section-head"><h3>Sorteador de letras (A–Z)</h3><span class="sub" id="drawRemaining"></span></div>
+   <div class="draw-box">
+    <div class="draw-meta">
+     <div class="drawn-letter" id="drawnLetter">?</div>
+     <div>
+      <div style="font-weight:700" id="drawTitle">Nenhuma letra sorteada</div>
+      <div class="draw-status" id="drawStatus">Sorteie uma letra para a rodada.</div>
+     </div>
+    </div>
+    <div class="actions">
+     <button class="primary small" id="drawLetterBtn">Sortear letra</button>
+     <button class="secondary small" id="applyLetterBtn" disabled>Aplicar à rodada</button>
+     <button class="ghost small" id="resetPoolBtn">Reiniciar letras</button>
+    </div>
+    <div class="hard-letters-row">
+     <span class="sub" style="margin:0;font-weight:650">Excluir letras difíceis:</span>
+     <div class="hard-chips" id="hardLetterChips"></div>
+    </div>
+   </div>
+   <p class="hint" id="drawHostHint" hidden>Apenas o anfitrião da sala pode sortear ou aplicar letras para todos.</p>
+  </div>
+
+  <div class="drawer-section" id="tab-categories" hidden>
+   <div class="section-head"><h3>Editar categorias</h3><span class="sub" id="drawerCatCount"></span></div>
+   <div class="actions" style="margin-bottom:10px">
+    <button class="primary small" id="randomCategoriesBtn">🎲 Gerar 10 categorias aleatórias</button>
+   </div>
+   <p class="hint" style="margin-top:0">Em sala online, as alterações nas categorias sincronizam para todos os jogadores.</p>
+   <div id="categoryList"></div>
+   <div class="category-row"><input type="text" id="newCategory" placeholder="Nova categoria"><button class="secondary" id="addCategory">Adicionar</button></div>
+  </div>
+
+  <div class="drawer-section" id="tab-history" hidden>
+   <div class="section-head"><h3>Rodadas salvas</h3><span class="sub" id="drawerRoundCount">0 rodadas</span></div>
+   <div id="historyList"></div>
+  </div>
+
+  <div class="drawer-section" id="tab-analytics" hidden>
+   <div class="section-head"><h3>Análise por letra e rodadas</h3><span class="sub" id="analyticsRoundsLabel">0 rodadas</span></div>
+   <div id="analyticsContent"></div>
+  </div>
+
+  <div class="drawer-section" id="tab-competitors" hidden>
+   <div class="section-head"><h3>Pontuação dos competidores</h3><span class="sub" id="compRoundsLabel">0 rodadas</span></div>
+   <div id="competitorsContent"></div>
+  </div>
+
+  <div class="drawer-section" id="tab-reset" hidden>
+   <div class="reset-card">
+    <h3 style="color:var(--danger);margin-bottom:6px">Apagar tudo e recomeçar</h3>
+    <p class="hint" style="margin:0 0 12px">Zera o histórico, as rodadas salvas, as pontuações e restaura as 11 categorias iniciais.</p>
+    <button class="danger" id="resetAllBtn">Apagar tudo e recomeçar</button>
+   </div>
+  </div>
+ </div>
+</aside>
+
+<!-- Cronômetro flutuante discreto à direita -->
+<aside class="floating-timer" id="floatingTimer" aria-label="Cronômetro da rodada">
+ <div class="ft-top">
+  <span class="ft-label">⏱️ Tempo <span class="ft-letter" id="ftLetterBadge" hidden></span></span>
+  <span class="ft-mini-time" id="ftMiniTime">02:30</span>
+  <button class="ft-collapse" id="ftToggleCompact" type="button" title="Minimizar ou expandir cronômetro">–</button>
+ </div>
+ <div class="ft-body">
+  <div class="ft-display" id="timerDisplay">02:30</div>
+  <div class="ft-controls">
+   <button class="primary" id="timerStart" type="button">Iniciar</button>
+   <button class="secondary" id="timerPause" type="button">Pausar</button>
+   <button class="ghost" id="timerReset" type="button" title="Reiniciar tempo">↺</button>
+  </div>
+  <div class="ft-setup">
+   <label for="mins">Min</label>
+   <input type="number" id="mins" min="0" max="180" value="2" aria-label="Minutos">
+   <label for="secs">Seg</label>
+   <input type="number" id="secs" min="0" max="59" value="30" aria-label="Segundos">
+  </div>
+  <div class="ft-alert" id="timerDone" role="alert">⏰ TEMPO ESGOTADO!</div>
+ </div>
+</aside>
+
+<main>
+<header>
+ <div><h1>Minha Adedonha</h1><div class="sub">Folha digital sincronizada</div></div>
+ <button class="primary small" id="openDrawerBtn" aria-expanded="false" aria-controls="topDrawer">☰ Opções</button>
+</header>
+
+<!-- Painel de Conta Google e Sala Multiplayer -->
+<section class="panel" id="onlinePanel">
+ <div class="user-bar" id="loggedOutBar">
+  <div>
+   <h2 style="margin-bottom:2px">🌐 Jogar online com amigos</h2>
+   <div class="sub">Entre com sua conta Google para criar uma sala ou entrar por código/link.</div>
+  </div>
+  <button class="primary" id="googleLoginBtn">Entrar com Google</button>
+ </div>
+
+ <div id="loggedInBar" hidden>
+  <div class="user-bar">
+   <div class="user-info">
+    <div class="avatar" id="userAvatar">?</div>
+    <div>
+     <div style="font-weight:700" id="userName">Jogador</div>
+     <div class="sub" id="userEmail" style="margin-top:0"></div>
+    </div>
+   </div>
+   <button class="ghost small" id="logoutBtn">Sair</button>
+  </div>
+
+  <!-- Sem sala ativa -->
+  <div id="noRoomBox" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+   <div class="actions">
+    <button class="primary" id="createRoomBtn">➕ Criar nova sala</button>
+   </div>
+   <div class="join-row">
+    <input type="text" id="roomCodeInput" maxlength="6" placeholder="CÓDIGO" aria-label="Código da sala">
+    <button class="secondary" id="joinRoomBtn">Entrar na sala</button>
+   </div>
+   <p class="hint">Ao criar uma sala, você recebe um código de 6 caracteres e um link de convite para enviar aos amigos.</p>
+  </div>
+
+  <!-- Sala ativa -->
+  <div class="room-banner" id="activeRoomBox" hidden>
+   <div class="section-head" style="margin-bottom:6px">
+    <div>
+     <span class="sub" style="display:block;margin-bottom:3px">Código da sala:</span>
+     <span class="room-code-badge" id="activeRoomCode">------</span>
+    </div>
+    <div class="actions">
+     <button class="secondary small" id="copyLinkBtn">🔗 Copiar link</button>
+     <button class="ghost small" id="copyCodeBtn">📋 Copiar código</button>
+     <button class="danger small" id="leaveRoomBtn">Sair da sala</button>
+    </div>
+   </div>
+  
