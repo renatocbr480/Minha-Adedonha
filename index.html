@@ -9,7 +9,7 @@
 :root{--bg:#f3f5fa;--card:#fff;--ink:#172033;--muted:#687386;--accent:#3157c8;--line:#e3e8f1;--soft:#edf2ff;--danger:#b42318;--green:#16834a}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:620px;margin:auto;padding:20px 16px 44px}
+main{max-width:620px;margin:auto;padding:20px 16px 110px}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 0 18px}
 h1{font-size:25px;margin:0;letter-spacing:-.6px}
 .sub{color:var(--muted);font-size:13px;margin-top:3px}
@@ -59,12 +59,90 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .score-label{font-size:11px;color:var(--muted);margin-top:5px}
 .total{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--soft);border-radius:13px;margin:12px 0;font-weight:700}
 .total strong{font-size:22px;color:#2344a0}
-.timer-display{font-size:38px;font-weight:800;letter-spacing:1px;font-variant-numeric:tabular-nums;text-align:center;padding:8px 0}
-.timer-controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.timer-setup{display:flex;gap:8px;align-items:center}
-.timer-setup input{width:82px;text-align:center;padding:10px}
-.timer-done{display:none;background:#fff0ef;color:#a32119;padding:12px;border-radius:12px;text-align:center;font-weight:800;margin-top:10px;animation:pulse 1s infinite}
-@keyframes pulse{50%{background:#ffd9d5;transform:scale(1.015)}}
+
+/* Cronômetro discreto e flutuante à direita */
+.floating-timer{
+ position:fixed;
+ right:16px;
+ bottom:16px;
+ z-index:30;
+ width:212px;
+ background:rgba(255,255,255,.92);
+ backdrop-filter:blur(8px);
+ -webkit-backdrop-filter:blur(8px);
+ border:1px solid #d5deee;
+ border-radius:16px;
+ padding:10px 12px;
+ box-shadow:0 8px 24px #1720331c;
+ transition:transform .2s ease,border-color .2s ease,background-color .2s ease
+}
+.floating-timer.running{border-color:#9fb6f3}
+.floating-timer.expired{border-color:#e58b84;background:#fff7f6}
+.ft-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}
+.ft-label{font-size:11px;font-weight:750;color:var(--muted);display:flex;align-items:center;gap:5px;letter-spacing:.2px}
+.ft-letter{background:var(--soft);color:var(--accent);border-radius:6px;padding:1px 6px;font-size:11px;font-weight:800}
+.ft-collapse{background:transparent;color:var(--muted);padding:2px 6px;font-size:11px;border-radius:7px}
+.ft-collapse:hover{background:#f1f3f7;color:var(--ink)}
+.ft-display{
+ font-size:26px;
+ font-weight:850;
+ letter-spacing:.5px;
+ font-variant-numeric:tabular-nums;
+ text-align:center;
+ line-height:1.15;
+ padding:2px 0 7px;
+ color:var(--ink)
+}
+.floating-timer.expired .ft-display{color:var(--danger)}
+.ft-controls{display:flex;gap:5px;justify-content:center}
+.ft-controls button{padding:6px 8px;font-size:11px;border-radius:9px;flex:1}
+.ft-setup{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:4px;
+ margin-top:8px;
+ padding-top:8px;
+ border-top:1px solid var(--line);
+ font-size:11px;
+ color:var(--muted)
+}
+.ft-setup input{
+ width:44px;
+ padding:4px 3px;
+ font-size:12px;
+ font-weight:700;
+ text-align:center;
+ border-radius:8px;
+ border:1px solid #cbd5e1
+}
+.ft-alert{
+ display:none;
+ margin-top:7px;
+ padding:5px 7px;
+ border-radius:8px;
+ background:#fff0ef;
+ color:#a32119;
+ font-size:11px;
+ font-weight:800;
+ text-align:center;
+ animation:pulse 1s infinite
+}
+.floating-timer.expired .ft-alert{display:block}
+.floating-timer.compact{width:auto;padding:8px 11px;border-radius:999px}
+.floating-timer.compact .ft-body{display:none}
+.floating-timer.compact .ft-top{margin-bottom:0;gap:8px}
+.floating-timer.compact .ft-mini-time{font-size:15px;font-weight:850;font-variant-numeric:tabular-nums;color:var(--ink)}
+.floating-timer.expired.compact .ft-mini-time{color:var(--danger)}
+.ft-mini-time{display:none}
+.floating-timer.compact .ft-mini-time{display:inline}
+
+@keyframes pulse{50%{background:#ffd9d5}}
+@media (max-width:480px){
+ .floating-timer{right:12px;bottom:12px;width:186px;padding:9px 10px}
+ .ft-display{font-size:23px}
+}
+
 .history-item{border-top:1px solid var(--line);padding:12px 0}
 .history-item:first-child{border-top:0}
 .history-title{font-weight:700}
@@ -208,6 +286,30 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
  </div>
 </aside>
 
+<!-- Cronômetro flutuante discreto à direita -->
+<aside class="floating-timer" id="floatingTimer" aria-label="Cronômetro da rodada">
+ <div class="ft-top">
+  <span class="ft-label">⏱️ Tempo <span class="ft-letter" id="ftLetterBadge" hidden></span></span>
+  <span class="ft-mini-time" id="ftMiniTime">02:30</span>
+  <button class="ft-collapse" id="ftToggleCompact" type="button" title="Minimizar ou expandir cronômetro">–</button>
+ </div>
+ <div class="ft-body">
+  <div class="ft-display" id="timerDisplay">02:30</div>
+  <div class="ft-controls">
+   <button class="primary" id="timerStart" type="button">Iniciar</button>
+   <button class="secondary" id="timerPause" type="button">Pausar</button>
+   <button class="ghost" id="timerReset" type="button" title="Reiniciar tempo">↺</button>
+  </div>
+  <div class="ft-setup">
+   <label for="mins">Min</label>
+   <input type="number" id="mins" min="0" max="180" value="2" aria-label="Minutos">
+   <label for="secs">Seg</label>
+   <input type="number" id="secs" min="0" max="59" value="30" aria-label="Segundos">
+  </div>
+  <div class="ft-alert" id="timerDone" role="alert">⏰ TEMPO ESGOTADO!</div>
+ </div>
+</aside>
+
 <main>
 <header>
  <div><h1>Minha Adedonha</h1><div class="sub">Folha digital sincronizada</div></div>
@@ -279,15 +381,6 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
   </div>
   <span class="sub" id="letterSyncNote"></span>
  </div>
-</section>
-
-<section class="panel">
- <div class="section-head"><h2>⏱️ Cronômetro</h2><span class="sub" id="timerSyncNote">Contagem regressiva</span></div>
- <div class="timer-setup"><label for="mins">Tempo:</label><input type="number" id="mins" min="0" max="180" value="2" aria-label="Minutos"><span>min</span><input type="number" id="secs" min="0" max="59" value="30" aria-label="Segundos"><span>s</span></div>
- <div class="timer-display" id="timerDisplay">02:30</div>
- <div class="timer-controls"><button class="primary" id="timerStart">Iniciar</button><button class="secondary" id="timerPause">Pausar</button><button class="ghost" id="timerReset">Reiniciar</button></div>
- <div class="timer-done" id="timerDone" role="alert">⏰ TEMPO ESGOTADO! Fim da rodada!</div>
- <p class="hint">Quando zerar, a tela pisca, o celular vibra (se permitido) e toca um aviso sonoro.</p>
 </section>
 
 <section class="panel">
@@ -366,13 +459,8 @@ const RANDOM_CATEGORY_POOL=[
 ];
 const HARD_LETTERS=['Y','K','W'];
 const ALPHABET='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-const CODE_CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // Sem O/0 e I/1 para não confundir
+const CODE_CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const KEY='minha-adedonha-firebase-v1';
-
-function randomColor(){
- const hue=Math.floor(Math.random()*360);
- return `hsl(${hue}, 72%, 48%)`;
-}
 
 function generateRoomCode(){
  let code='';
@@ -392,7 +480,7 @@ function createInitialState(){
   answers:{},
   scores:{},
   history:[],
-  manualCompetitors:{} // fallback offline
+  manualCompetitors:{}
  };
 }
 
@@ -471,7 +559,6 @@ function getUserColor(uid){
 async function createRoom(){
  if(!currentUser || !db) return;
  let code = generateRoomCode();
- // Garante código único
  for(let attempt=0; attempt<5; attempt++){
   const snap = await getDoc(doc(db, 'salas', code));
   if(!snap.exists()) break;
@@ -518,12 +605,10 @@ async function enterRoom(rawCode){
  leaveRoomListeners();
  currentRoomCode = code;
 
- // Atualiza URL com ?sala=CODIGO sem recarregar
  const url = new URL(window.location.href);
  url.searchParams.set('sala', code);
  window.history.replaceState({}, '', url);
 
- // Registra jogador na subcoleção da sala
  await setDoc(doc(db, 'salas', code, 'jogadores', currentUser.uid), {
   uid: currentUser.uid,
   name: currentUser.displayName || 'Jogador',
@@ -539,7 +624,6 @@ async function enterRoom(rawCode){
   joinedAt: serverTimestamp()
  }, { merge: true });
 
- // Escuta mudanças da sala em tempo real
  unsubRoom = onSnapshot(roomRef, (docSnap)=>{
   if(!docSnap.exists()){
    alert('Esta sala foi encerrada.');
@@ -552,7 +636,6 @@ async function enterRoom(rawCode){
   render();
  });
 
- // Escuta jogadores conectados na sala em tempo real
  unsubMembers = onSnapshot(collection(db, 'salas', code, 'jogadores'), (colSnap)=>{
   roomMembers = colSnap.docs.map(d=>d.data());
   renderOnlineUI();
@@ -579,7 +662,6 @@ function leaveRoom(){
 
 function applyRemoteRoomState(data){
  if(!data) return;
- // Sincroniza letra, sorteio e categorias da sala
  if(typeof data.letter === 'string' && state.letter !== data.letter){
   state.letter = data.letter;
  }
@@ -597,7 +679,6 @@ function applyRemoteRoomState(data){
  }
  persist();
 
- // Sincroniza cronômetro da sala
  if(data.timer){
   const t = data.timer;
   const minsEl = document.getElementById('mins');
@@ -610,17 +691,20 @@ function applyRemoteRoomState(data){
   timerId = null;
 
   if(t.running && t.endAt > Date.now()){
-   done.style.display = 'none';
+   setExpiredVisual(false);
    endAt = Number(t.endAt);
    remaining = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
    showTimer();
+   setRunningVisual(true);
    timerId = setInterval(tick, 200);
   } else if(t.running && t.endAt <= Date.now()){
    remaining = 0;
    showTimer();
-   done.style.display = 'block';
+   setRunningVisual(false);
+   setExpiredVisual(true);
   } else {
-   done.style.display = 'none';
+   setExpiredVisual(false);
+   setRunningVisual(false);
    remaining = Number(t.remainingSec ?? dur);
    showTimer();
   }
@@ -690,12 +774,8 @@ function updatePermissionsUI(){
  document.getElementById('letterSyncNote').textContent = isInRoom()
   ? (allowed ? 'Sincronizando com a sala' : 'Controlada pelo anfitrião')
   : '';
- document.getElementById('timerSyncNote').textContent = isInRoom()
-  ? (allowed ? 'Sincronizado com todos' : 'Controlado pelo anfitrião')
-  : 'Contagem regressiva';
 }
 
-// Eventos de Login e Sala
 document.getElementById('googleLoginBtn').onclick = async ()=>{
  if(!isFirebaseConfigured){
   alert('Configure primeiro suas chaves do Firebase no código para ativar o login com Google.');
@@ -789,6 +869,18 @@ function updateAllWarnings(){
  state.categories.forEach(c=>updateAnswerWarning(c.id));
 }
 
+function syncFloatingLetterBadge(){
+ const badge = document.getElementById('ftLetterBadge');
+ const cleanLetter = (state.letter || '').trim().toUpperCase();
+ if(cleanLetter){
+  badge.textContent = cleanLetter;
+  badge.hidden = false;
+ } else {
+  badge.textContent = '';
+  badge.hidden = true;
+ }
+}
+
 const answers=document.getElementById('answers'), list=document.getElementById('categoryList'), letter=document.getElementById('letter');
 const drawnLetterEl=document.getElementById('drawnLetter'), drawTitleEl=document.getElementById('drawTitle'), drawStatusEl=document.getElementById('drawStatus'), drawRemainingEl=document.getElementById('drawRemaining'), applyLetterBtn=document.getElementById('applyLetterBtn');
 const topDrawer=document.getElementById('topDrawer'), drawerBackdrop=document.getElementById('drawerBackdrop'), openDrawerBtn=document.getElementById('openDrawerBtn');
@@ -867,6 +959,7 @@ function renderDraw(){
 
 function render(){
  letter.value=state.letter||'';
+ syncFloatingLetterBadge();
  const catLabel=state.categories.length+' categorias';
  document.getElementById('count').textContent=catLabel;
  document.getElementById('drawerCatCount').textContent=catLabel;
@@ -899,7 +992,6 @@ function renderHistory(){
  el.innerHTML=state.history.map((r,i)=>`<div class="history-item"><div class="section-head"><div class="history-title">Rodada ${state.history.length-i} · Letra ${esc(r.letter||'—')}</div><strong>${Number(r.total||0)} pts</strong></div><div class="sub">${esc(r.date||'')}</div><div class="history-detail">${(r.entries||[]).map(e=>`<b>${esc(e.category)}:</b> ${esc(e.answer||'—')} (${e.score} pts)`).join('<br>')}</div><button class="ghost small" data-restore="${i}">Carregar esta rodada</button></div>`).join('');
 }
 
-// Análise por letra e evolução das rodadas
 function renderAnalytics(){
  const container=document.getElementById('analyticsContent');
  const labelEl=document.getElementById('analyticsRoundsLabel');
@@ -967,7 +1059,6 @@ function renderAnalytics(){
  `;
 }
 
-// Competidores: puxa automaticamente os jogadores conectados na sala Firebase (ou exibe aviso se estiver offline)
 function renderCompetitors(){
  const container=document.getElementById('competitorsContent');
  const labelEl=document.getElementById('compRoundsLabel');
@@ -1041,7 +1132,6 @@ function renderCompetitors(){
  `;
 }
 
-// Eventos do Sorteador (sincroniza se for anfitrião)
 document.getElementById('drawLetterBtn').onclick=async ()=>{
  if(!canControlRoom())return;
  const pool=getActivePool().filter(ch=>!state.usedLetters.includes(ch));
@@ -1078,6 +1168,7 @@ applyLetterBtn.onclick=async ()=>{
  letter.value=state.letter;
  persist();
  updateAllWarnings();
+ syncFloatingLetterBadge();
  renderDraw();
  closeDrawer();
  await syncRoomUpdate({ letter: state.letter });
@@ -1093,13 +1184,13 @@ document.getElementById('resetPoolBtn').onclick=async ()=>{
  await syncRoomUpdate({ drawnLetter: '', usedLetters: [] });
 };
 
-// Eventos principais e categorias
 letter.addEventListener('input',async ()=>{
  if(!canControlRoom())return;
  state.letter=letter.value.toUpperCase();
  letter.value=state.letter;
  persist();
  updateAllWarnings();
+ syncFloatingLetterBadge();
  renderDraw();
  await syncRoomUpdate({ letter: state.letter });
 });
@@ -1247,10 +1338,13 @@ document.getElementById('resetAllBtn').onclick=async ()=>{
 };
 
 // =========================================================================
-// 5. CRONÔMETRO SINCRONIZADO POR TIMESTAMP (PADRÃO: 2 MIN E 30 S)
+// 5. CRONÔMETRO FLUTUANTE SINCRONIZADO (PADRÃO: 2 MIN E 30 S)
 // =========================================================================
 let remaining=150, timerId=null, endAt=0;
-const display=document.getElementById('timerDisplay'), done=document.getElementById('timerDone');
+const floatingTimer=document.getElementById('floatingTimer');
+const display=document.getElementById('timerDisplay');
+const miniTime=document.getElementById('ftMiniTime');
+const toggleCompactBtn=document.getElementById('ftToggleCompact');
 
 function getInputSeconds(){
  const m=Math.max(0,Math.min(180,Number(document.getElementById('mins').value)||0));
@@ -1259,12 +1353,35 @@ function getInputSeconds(){
 }
 
 function fmt(n){return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
-function showTimer(){display.textContent=fmt(remaining)}
+function showTimer(){
+ const formatted = fmt(remaining);
+ display.textContent = formatted;
+ miniTime.textContent = formatted;
+}
+
+function setRunningVisual(isRunning){
+ floatingTimer.classList.toggle('running', Boolean(isRunning));
+}
+
+function setExpiredVisual(isExpired){
+ floatingTimer.classList.toggle('expired', Boolean(isExpired));
+ if(isExpired){
+  floatingTimer.classList.remove('compact');
+  toggleCompactBtn.textContent = '–';
+ }
+}
+
+toggleCompactBtn.onclick=()=>{
+ const isCompact = floatingTimer.classList.toggle('compact');
+ toggleCompactBtn.textContent = isCompact ? '+' : '–';
+ toggleCompactBtn.title = isCompact ? 'Expandir cronômetro' : 'Minimizar cronômetro';
+};
 
 function setTimerFromInputs(){
  remaining=getInputSeconds();
  showTimer();
- done.style.display='none';
+ setExpiredVisual(false);
+ setRunningVisual(false);
 }
 
 function finishTimer(){
@@ -1272,7 +1389,8 @@ function finishTimer(){
  timerId=null;
  remaining=0;
  showTimer();
- done.style.display='block';
+ setRunningVisual(false);
+ setExpiredVisual(true);
  try{if(navigator.vibrate)navigator.vibrate([350,150,350,150,700])}catch(e){}
  try{
   const C=window.AudioContext||window.webkitAudioContext;
@@ -1298,7 +1416,8 @@ document.getElementById('timerStart').onclick=async ()=>{
  if(!canControlRoom() || timerId)return;
  if(remaining<=0)setTimerFromInputs();
  if(remaining<=0)return;
- done.style.display='none';
+ setExpiredVisual(false);
+ setRunningVisual(true);
  endAt=Date.now()+remaining*1000;
  timerId=setInterval(tick,200);
  tick();
@@ -1316,6 +1435,7 @@ document.getElementById('timerPause').onclick=async ()=>{
  if(!canControlRoom() || !timerId)return;
  clearInterval(timerId);
  timerId=null;
+ setRunningVisual(false);
  remaining=Math.max(0,Math.ceil((endAt-Date.now())/1000));
  showTimer();
  await syncRoomUpdate({
@@ -1363,5 +1483,4 @@ showTimer();
 render();
 </script>
 </body>
-</h
-tml>
+</html>
