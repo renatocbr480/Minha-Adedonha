@@ -9,7 +9,9 @@
 :root{--bg:#f3f5fa;--card:#fff;--ink:#172033;--muted:#687386;--accent:#3157c8;--line:#e3e8f1;--soft:#edf2ff;--danger:#b42318;--green:#16834a}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:620px;margin:auto;padding:20px 16px 110px}
+body.vk-open main{padding-bottom:355px}
+body.vk-open .floating-timer{bottom:322px}
+main{max-width:620px;margin:auto;padding:20px 16px 110px;transition:padding-bottom .2s ease}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 0 18px}
 h1{font-size:25px;margin:0;letter-spacing:-.6px}
 .sub{color:var(--muted);font-size:13px;margin-top:3px}
@@ -36,6 +38,7 @@ h3{font-size:15px;margin:0}
 .field label{font-weight:800;font-size:21px;line-height:1.2;color:var(--ink);letter-spacing:-.3px}
 input[type=text],input[type=number],select{width:100%;border:1.5px solid #d7deea;border-radius:12px;padding:13px 14px;font:inherit;background:#fff;color:var(--ink);outline:none}
 input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #3157c81a}
+input.vk-active-field{border-color:var(--accent);box-shadow:0 0 0 3px #3157c81f;background:#fcfdff}
 input.mismatch{border-color:#e0867e;background:#fffafa}
 .letter-warn{display:none;margin-top:6px;padding:8px 10px;border-radius:10px;background:#fff0ef;color:var(--danger);font-size:12px;font-weight:600;line-height:1.4}
 .letter-warn.show{display:block}
@@ -74,11 +77,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
  border-radius:16px;
  padding:10px 12px;
  box-shadow:0 8px 24px #1720331c;
- transition:transform .2s ease,border-color .2s ease,background-color .2s ease
+ transition:bottom .2s ease,transform .2s ease,border-color .2s ease,background-color .2s ease
 }
 .floating-timer.running{border-color:#9fb6f3}
 .floating-timer.expired{border-color:#e58b84;background:#fff7f6}
-.ft-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}
+.ft-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;cursor:pointer;user-select:none}
 .ft-label{font-size:11px;font-weight:750;color:var(--muted);display:flex;align-items:center;gap:5px;letter-spacing:.2px}
 .ft-letter{background:var(--soft);color:var(--accent);border-radius:6px;padding:1px 6px;font-size:11px;font-weight:800}
 .ft-collapse{background:transparent;color:var(--muted);padding:2px 6px;font-size:11px;border-radius:7px}
@@ -91,7 +94,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
  text-align:center;
  line-height:1.15;
  padding:2px 0 7px;
- color:var(--ink)
+ color:var(--ink);
+ cursor:pointer;
+ user-select:none
 }
 .floating-timer.expired .ft-display{color:var(--danger)}
 .ft-controls{display:flex;gap:5px;justify-content:center}
@@ -140,7 +145,62 @@ button:disabled{opacity:.45;cursor:not-allowed}
 @keyframes pulse{50%{background:#ffd9d5}}
 @media (max-width:480px){
  .floating-timer{right:12px;bottom:12px;width:186px;padding:9px 10px}
+ body.vk-open .floating-timer{bottom:314px}
  .ft-display{font-size:23px}
+}
+
+/* Teclado virtual ampliado + linha numérica */
+.virtual-kb{
+ position:fixed;
+ left:0;
+ right:0;
+ bottom:0;
+ z-index:45;
+ background:#e6ecf8;
+ border-top:1px solid #c5d0e3;
+ box-shadow:0 -10px 28px #10182824;
+ padding:10px 8px calc(12px + env(safe-area-inset-bottom));
+ transform:translateY(105%);
+ transition:transform .18s ease;
+ user-select:none;
+ -webkit-tap-highlight-color:transparent
+}
+.virtual-kb.open{transform:translateY(0)}
+.vk-inner{max-width:640px;margin:auto}
+.vk-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;font-size:12px}
+.vk-target{font-weight:800;color:var(--ink);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%}
+.vk-actions{display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.vk-mini-btn{padding:6px 9px;font-size:12px;border-radius:9px;background:#fff;color:var(--ink);border:1px solid #cbd5e1;font-weight:750}
+.vk-mini-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.vk-rows{display:flex;flex-direction:column;gap:7px}
+.vk-row{display:flex;justify-content:center;gap:5px}
+.vk-key{
+ flex:1;
+ max-width:60px;
+ height:46px;
+ padding:0;
+ border-radius:10px;
+ background:#fff;
+ color:var(--ink);
+ border:1px solid #c9d3e6;
+ font-size:16px;
+ font-weight:800;
+ box-shadow:0 2px 0 #b7c3d8;
+ display:grid;
+ place-items:center
+}
+.vk-key:active{background:var(--soft);transform:translateY(1px)}
+.vk-key.num-key{height:48px;font-size:17px;max-width:64px}
+.vk-key.wide{flex:1.65;max-width:104px;font-size:13px}
+.vk-key.space{flex:3.2;max-width:230px;font-size:13px;color:var(--muted)}
+.vk-key.accent-key{background:var(--accent);color:#fff;border-color:var(--accent)}
+.vk-key.danger-key{background:#fff0ef;color:var(--danger);border-color:#e9aaa5}
+
+@media (max-width:480px){
+ .vk-key{height:44px;font-size:15px;border-radius:9px}
+ .vk-key.num-key{height:46px;font-size:16px}
+ .vk-rows{gap:6px}
+ .vk-row{gap:4px}
 }
 
 .history-item{border-top:1px solid var(--line);padding:12px 0}
@@ -258,7 +318,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
    </div>
    <p class="hint" style="margin-top:0">Em sala online, as alterações nas categorias sincronizam para todos os jogadores.</p>
    <div id="categoryList"></div>
-   <div class="category-row"><input type="text" id="newCategory" placeholder="Nova categoria"><button class="secondary" id="addCategory">Adicionar</button></div>
+   <div class="category-row"><input type="text" id="newCategory" placeholder="Nova categoria" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><button class="secondary" id="addCategory">Adicionar</button></div>
   </div>
 
   <div class="drawer-section" id="tab-history" hidden>
@@ -288,13 +348,13 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
 
 <!-- Cronômetro flutuante discreto à direita -->
 <aside class="floating-timer" id="floatingTimer" aria-label="Cronômetro da rodada">
- <div class="ft-top">
+ <div class="ft-top" id="ftHeaderBar" title="Toque aqui para minimizar ou expandir">
   <span class="ft-label">⏱️ Tempo <span class="ft-letter" id="ftLetterBadge" hidden></span></span>
   <span class="ft-mini-time" id="ftMiniTime">02:30</span>
   <button class="ft-collapse" id="ftToggleCompact" type="button" title="Minimizar ou expandir cronômetro">–</button>
  </div>
  <div class="ft-body">
-  <div class="ft-display" id="timerDisplay">02:30</div>
+  <div class="ft-display" id="timerDisplay" title="Toque aqui para minimizar ou expandir">02:30</div>
   <div class="ft-controls">
    <button class="primary" id="timerStart" type="button">Iniciar</button>
    <button class="secondary" id="timerPause" type="button">Pausar</button>
@@ -307,6 +367,22 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
    <input type="number" id="secs" min="0" max="59" value="30" aria-label="Segundos">
   </div>
   <div class="ft-alert" id="timerDone" role="alert">⏰ TEMPO ESGOTADO!</div>
+ </div>
+</aside>
+
+<!-- Teclado simples na tela sem corretor/sugestão + linha numérica -->
+<aside class="virtual-kb" id="virtualKb" aria-label="Teclado simples do jogo" aria-hidden="true">
+ <div class="vk-inner">
+  <div class="vk-bar">
+   <span class="vk-target" id="vkTargetLabel">Categoria</span>
+   <div class="vk-actions">
+    <button class="vk-mini-btn" id="vkNumToggleBtn" type="button" title="Alternar entre letras e números">123</button>
+    <button class="vk-mini-btn active" id="vkCaseBtn" type="button" title="Alternar maiúsculas/minúsculas">Aa</button>
+    <button class="vk-mini-btn" id="vkSystemKbBtn" type="button" title="Usar teclado normal do celular">⌨️ Gboard</button>
+    <button class="vk-mini-btn" id="vkCloseBtn" type="button" title="Esconder teclado">▾</button>
+   </div>
+  </div>
+  <div class="vk-rows" id="vkRows"></div>
  </div>
 </aside>
 
@@ -344,7 +420,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
     <button class="primary" id="createRoomBtn">➕ Criar nova sala</button>
    </div>
    <div class="join-row">
-    <input type="text" id="roomCodeInput" maxlength="6" placeholder="CÓDIGO" aria-label="Código da sala">
+    <input type="text" id="roomCodeInput" maxlength="6" placeholder="CÓDIGO" aria-label="Código da sala" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
     <button class="secondary" id="joinRoomBtn">Entrar na sala</button>
    </div>
    <p class="hint">Ao criar uma sala, você recebe um código de 6 caracteres e um link de convite para enviar aos amigos.</p>
@@ -363,4 +439,1335 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
      <button class="danger small" id="leaveRoomBtn">Sair da sala</button>
     </div>
    </div>
-  
+   <div class="sub" id="roleLabel">Conectado</div>
+   <div class="members-pills" id="roomMembersList"></div>
+  </div>
+ </div>
+
+ <div class="config-alert" id="firebaseConfigWarning" hidden>
+  ⚠️ <strong>Falta colar sua configuração do Firebase:</strong> abra o arquivo HTML, localize <code>firebaseConfig</code> no código JavaScript e preencha com os dados do seu projeto no Firebase Console. Enquanto isso, a folha funciona localmente no navegador.
+ </div>
+</section>
+
+<section class="panel">
+ <div class="letter-wrap">
+  <div style="display:flex;align-items:center;gap:14px">
+   <label for="letter">Letra da rodada</label>
+   <input class="letter" id="letter" maxlength="1" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="A">
+  </div>
+  <span class="sub" id="letterSyncNote"></span>
+ </div>
+</section>
+
+<section class="panel">
+ <div class="section-head"><h2>Minhas respostas e pontos</h2><span class="sub" id="count"></span></div>
+ <p class="hint">Toque em uma resposta para usar o teclado simples sem corretor. Depois, escolha a pontuação: 0 se errada ou vazia; 5 se alguém repetiu; 10 se ninguém repetiu.</p>
+ <div id="answers"></div>
+ <div class="total"><span>Total desta rodada</span><strong id="roundTotal">0</strong></div>
+ <div class="actions"><button class="primary" id="saveRound">Finalizar e salvar rodada</button><button class="secondary" id="newRound">Nova rodada</button></div>
+ <p class="hint">Ao finalizar, sua pontuação da rodada é salva no seu histórico e sincronizada com a sala (se estiver em uma).</p>
+</section>
+
+<section class="panel">
+ <div class="section-head"><h2>🏆 Pontuação geral</h2><span class="sub" id="roundCount">0 rodadas</span></div>
+ <div class="total"><span>Total de todas as rodadas</span><strong id="grandTotal">0</strong></div>
+</section>
+
+<footer>Seus dados locais ficam salvos no navegador e as partidas online sincronizam via Firebase.</footer>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {
+ getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot,
+ collection, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+// =========================================================================
+// 1. COLE AQUI AS CONFIGURAÇÕES DO SEU PROJETO FIREBASE (Firebase Console)
+// =========================================================================
+const firebaseConfig = {
+apiKey: "AIzaSyCWrA3axgkVdb4W0oH_7BubIvM9P5zgUeY",
+  authDomain: "jogo-abc-e1d09.firebaseapp.com",
+  projectId: "jogo-abc-e1d09",
+  storageBucket: "jogo-abc-e1d09.firebasestorage.app",
+  messagingSenderId: "833694130926",
+  appId: "1:833694130926:web:f6bf540fd2e8e7345a89ff",
+  measurementId: "G-QGWTPPQ2Q6"
+};
+
+const isFirebaseConfigured = firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("COLE_");
+let app = null, auth = null, db = null, provider = null;
+
+if (isFirebaseConfigured) {
+ app = initializeApp(firebaseConfig);
+ auth = getAuth(app);
+ db = getFirestore(app);
+ provider = new GoogleAuthProvider();
+} else {
+ document.getElementById('firebaseConfigWarning').hidden = false;
+}
+
+// =========================================================================
+// 2. ESTADO LOCAL & CONSTANTES DO JOGO
+// =========================================================================
+const DEFAULTS=[
+ 'Cidade/Pais/Estado',
+ 'Animal',
+ 'Marca',
+ 'Personagem Bíblico',
+ 'Objeto',
+ 'Famoso',
+ 'Parte do corpo',
+ 'Comida/Fruta/Legumes/Bebidas',
+ 'Programa de TV',
+ 'Personagem Ficticio',
+ 'Profissão'
+];
+const RANDOM_CATEGORY_POOL=[
+ 'País','Estado','Capital','Rio','Montanha','Ilha','Esporte','Time de Futebol',
+ 'Inseto','Ave','Peixe','Réptil','Flor','Árvore','Tempero','Doce','Bebida',
+ 'Sobremesa','Eletrodoméstico','Ferramenta','Brinquedo','Roupa','Calçado',
+ 'Instrumento Musical','Super-herói','Vilão','Desenho Animado','Série',
+ 'Filme','Jogo','Banda ou Cantor','Música','Sentimento','Qualidade','Defeito',
+ 'Material Escolar','Meio de Transporte','Profissão','Cor','Fruta','Legume'
+];
+const HARD_LETTERS=['Y','K','W'];
+const ALPHABET='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const CODE_CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const KEY='minha-adedonha-firebase-v1';
+
+function generateRoomCode(){
+ let code='';
+ for(let i=0;i<6;i++){
+  code+=CODE_CHARS[Math.floor(Math.random()*CODE_CHARS.length)];
+ }
+ return code;
+}
+
+function createInitialState(){
+ return {
+  categories:DEFAULTS.map((name,id)=>({id,name})),
+  letter:'',
+  drawnLetter:'',
+  usedLetters:[],
+  excludedHardLetters:[...HARD_LETTERS],
+  answers:{},
+  scores:{},
+  history:[],
+  manualCompetitors:{}
+ };
+}
+
+let state;
+try{state=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!state || !Array.isArray(state.categories)) state=createInitialState();
+state.history ||= [];
+state.answers ||= {};
+state.scores ||= {};
+state.drawnLetter ||= '';
+state.usedLetters ||= [];
+state.excludedHardLetters ||= [...HARD_LETTERS];
+state.manualCompetitors ||= {};
+
+function persist(){localStorage.setItem(KEY,JSON.stringify(state))}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function normChar(ch){return String(ch||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase()}
+
+// Estado da sessão online (Firebase)
+let currentUser = null;
+let currentRoomCode = null;
+let roomData = null;
+let roomMembers = [];
+let unsubRoom = null;
+let unsubMembers = null;
+
+function isInRoom(){ return Boolean(currentUser && currentRoomCode && roomData); }
+function isHost(){ return Boolean(isInRoom() && roomData.hostUid === currentUser.uid); }
+function canControlRoom(){ return !isInRoom() || isHost(); }
+
+// =========================================================================
+// 3. SINCRONIZAÇÃO COM FIRESTORE (SALAS E JOGADORES)
+// =========================================================================
+async function syncRoomUpdate(patch){
+ if(!isInRoom() || !isHost()) return;
+ try{
+  await updateDoc(doc(db, 'salas', currentRoomCode), {
+   ...patch,
+   updatedAt: serverTimestamp()
+  });
+ }catch(err){
+  console.error('Erro ao atualizar sala:', err);
+ }
+}
+
+async function syncMyPlayerDoc(){
+ if(!isInRoom()) return;
+ try{
+  const myHistorySummary = [...state.history].reverse().map((r, idx)=>({
+   roundIndex: idx,
+   letter: r.letter || '—',
+   total: Number(r.total || 0)
+  }));
+  await setDoc(doc(db, 'salas', currentRoomCode, 'jogadores', currentUser.uid), {
+   uid: currentUser.uid,
+   name: currentUser.displayName || 'Jogador',
+   photoURL: currentUser.photoURL || '',
+   color: getUserColor(currentUser.uid),
+   currentRoundTotal: totals(),
+   grandTotal: grand(),
+   rounds: myHistorySummary,
+   updatedAt: serverTimestamp()
+  }, { merge: true });
+ }catch(err){
+  console.error('Erro ao sincronizar pontuação do jogador:', err);
+ }
+}
+
+function getUserColor(uid){
+ let hash = 0;
+ for(let i=0;i<uid.length;i++) hash = uid.charCodeAt(i) + ((hash << 5) - hash);
+ const hue = Math.abs(hash) % 360;
+ return `hsl(${hue}, 72%, 46%)`;
+}
+
+async function createRoom(){
+ if(!currentUser || !db) return;
+ let code = generateRoomCode();
+ for(let attempt=0; attempt<5; attempt++){
+  const snap = await getDoc(doc(db, 'salas', code));
+  if(!snap.exists()) break;
+  code = generateRoomCode();
+ }
+
+ const initialRoom = {
+  code,
+  hostUid: currentUser.uid,
+  hostName: currentUser.displayName || 'Anfitrião',
+  letter: state.letter || '',
+  drawnLetter: state.drawnLetter || '',
+  usedLetters: state.usedLetters || [],
+  excludedHardLetters: state.excludedHardLetters || [...HARD_LETTERS],
+  categories: state.categories,
+  timer: {
+   durationSec: getInputSeconds(),
+   running: false,
+   endAt: 0,
+   remainingSec: getInputSeconds()
+  },
+  createdAt: serverTimestamp()
+ };
+
+ await setDoc(doc(db, 'salas', code), initialRoom);
+ await enterRoom(code);
+}
+
+async function enterRoom(rawCode){
+ if(!currentUser || !db) return;
+ const code = String(rawCode || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+ if(code.length !== 6){
+  alert('Digite um código de sala válido com 6 caracteres.');
+  return;
+ }
+
+ const roomRef = doc(db, 'salas', code);
+ const snap = await getDoc(roomRef);
+ if(!snap.exists()){
+  alert('Sala não encontrada. Verifique o código ou peça um novo link ao anfitrião.');
+  return;
+ }
+
+ leaveRoomListeners();
+ currentRoomCode = code;
+
+ const url = new URL(window.location.href);
+ url.searchParams.set('sala', code);
+ window.history.replaceState({}, '', url);
+
+ await setDoc(doc(db, 'salas', code, 'jogadores', currentUser.uid), {
+  uid: currentUser.uid,
+  name: currentUser.displayName || 'Jogador',
+  photoURL: currentUser.photoURL || '',
+  color: getUserColor(currentUser.uid),
+  currentRoundTotal: totals(),
+  grandTotal: grand(),
+  rounds: [...state.history].reverse().map((r, idx)=>({
+   roundIndex: idx,
+   letter: r.letter || '—',
+   total: Number(r.total || 0)
+  })),
+  joinedAt: serverTimestamp()
+ }, { merge: true });
+
+ unsubRoom = onSnapshot(roomRef, (docSnap)=>{
+  if(!docSnap.exists()){
+   alert('Esta sala foi encerrada.');
+   leaveRoom();
+   return;
+  }
+  roomData = docSnap.data();
+  applyRemoteRoomState(roomData);
+  renderOnlineUI();
+  render();
+ });
+
+ unsubMembers = onSnapshot(collection(db, 'salas', code, 'jogadores'), (colSnap)=>{
+  roomMembers = colSnap.docs.map(d=>d.data());
+  renderOnlineUI();
+  renderCompetitors();
+ });
+}
+
+function leaveRoomListeners(){
+ if(unsubRoom){ unsubRoom(); unsubRoom = null; }
+ if(unsubMembers){ unsubMembers(); unsubMembers = null; }
+}
+
+function leaveRoom(){
+ leaveRoomListeners();
+ currentRoomCode = null;
+ roomData = null;
+ roomMembers = [];
+ const url = new URL(window.location.href);
+ url.searchParams.delete('sala');
+ window.history.replaceState({}, '', url);
+ renderOnlineUI();
+ render();
+}
+
+function applyRemoteRoomState(data){
+ if(!data) return;
+ if(typeof data.letter === 'string' && state.letter !== data.letter){
+  state.letter = data.letter;
+ }
+ if(typeof data.drawnLetter === 'string'){
+  state.drawnLetter = data.drawnLetter;
+ }
+ if(Array.isArray(data.usedLetters)){
+  state.usedLetters = data.usedLetters;
+ }
+ if(Array.isArray(data.excludedHardLetters)){
+  state.excludedHardLetters = data.excludedHardLetters;
+ }
+ if(Array.isArray(data.categories) && data.categories.length){
+  state.categories = data.categories;
+ }
+ persist();
+
+ if(data.timer){
+  const t = data.timer;
+  const minsEl = document.getElementById('mins');
+  const secsEl = document.getElementById('secs');
+  const dur = Number(t.durationSec || 150);
+  minsEl.value = Math.floor(dur / 60);
+  secsEl.value = dur % 60;
+
+  clearInterval(timerId);
+  timerId = null;
+
+  if(t.running && t.endAt > Date.now()){
+   setExpiredVisual(false);
+   endAt = Number(t.endAt);
+   remaining = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+   showTimer();
+   setRunningVisual(true);
+   timerId = setInterval(tick, 200);
+  } else if(t.running && t.endAt <= Date.now()){
+   remaining = 0;
+   showTimer();
+   setRunningVisual(false);
+   setExpiredVisual(true);
+  } else {
+   setExpiredVisual(false);
+   setRunningVisual(false);
+   remaining = Number(t.remainingSec ?? dur);
+   showTimer();
+  }
+ }
+}
+
+function renderOnlineUI(){
+ const loggedOutBar = document.getElementById('loggedOutBar');
+ const loggedInBar = document.getElementById('loggedInBar');
+ const noRoomBox = document.getElementById('noRoomBox');
+ const activeRoomBox = document.getElementById('activeRoomBox');
+
+ if(!currentUser){
+  loggedOutBar.hidden = false;
+  loggedInBar.hidden = true;
+  updatePermissionsUI();
+  return;
+ }
+
+ loggedOutBar.hidden = true;
+ loggedInBar.hidden = false;
+ document.getElementById('userName').textContent = currentUser.displayName || 'Jogador';
+ document.getElementById('userEmail').textContent = currentUser.email || '';
+ const avatarEl = document.getElementById('userAvatar');
+ if(currentUser.photoURL){
+  avatarEl.innerHTML = `<img src="${esc(currentUser.photoURL)}" alt="">`;
+ }else{
+  avatarEl.textContent = (currentUser.displayName || 'J').charAt(0).toUpperCase();
+ }
+
+ if(!isInRoom()){
+  noRoomBox.hidden = false;
+  activeRoomBox.hidden = true;
+ }else{
+  noRoomBox.hidden = true;
+  activeRoomBox.hidden = false;
+  document.getElementById('activeRoomCode').textContent = currentRoomCode;
+  document.getElementById('roleLabel').textContent = isHost()
+   ? '👑 Você é o anfitrião (sorteia letras, edita categorias e controla o tempo)'
+   : `🎮 Conectado na sala de ${roomData.hostName || 'Anfitrião'} (letra e tempo sincronizados)`;
+
+  const membersEl = document.getElementById('roomMembersList');
+  membersEl.innerHTML = roomMembers.map(m=>{
+   const hostBadge = m.uid === roomData.hostUid ? '<span class="host-tag">Anfitrião</span>' : '';
+   return `<span class="member-pill"><span class="color-dot" style="background:${esc(m.color||'#3157c8')}"></span>${esc(m.name||'Jogador')} (${Number(m.grandTotal||0)} pts) ${hostBadge}</span>`;
+  }).join('');
+ }
+
+ updatePermissionsUI();
+}
+
+function updatePermissionsUI(){
+ const allowed = canControlRoom();
+ letter.disabled = !allowed;
+ document.getElementById('drawLetterBtn').disabled = !allowed;
+ document.getElementById('resetPoolBtn').disabled = !allowed;
+ document.getElementById('randomCategoriesBtn').disabled = !allowed;
+ document.getElementById('addCategory').disabled = !allowed;
+ document.getElementById('newCategory').disabled = !allowed;
+ document.getElementById('mins').disabled = !allowed;
+ document.getElementById('secs').disabled = !allowed;
+ document.getElementById('timerStart').disabled = !allowed;
+ document.getElementById('timerPause').disabled = !allowed;
+ document.getElementById('timerReset').disabled = !allowed;
+
+ document.getElementById('drawHostHint').hidden = allowed;
+ document.getElementById('letterSyncNote').textContent = isInRoom()
+  ? (allowed ? 'Sincronizando com a sala' : 'Controlada pelo anfitrião')
+  : '';
+}
+
+document.getElementById('googleLoginBtn').onclick = async ()=>{
+ if(!isFirebaseConfigured){
+  alert('Configure primeiro suas chaves do Firebase no código para ativar o login com Google.');
+  return;
+ }
+ try{
+  await signInWithPopup(auth, provider);
+ }catch(err){
+  alert('Não foi possível entrar com o Google: ' + (err.message || err));
+ }
+};
+
+document.getElementById('logoutBtn').onclick = async ()=>{
+ leaveRoom();
+ if(auth) await signOut(auth);
+};
+
+document.getElementById('createRoomBtn').onclick = ()=> createRoom();
+document.getElementById('joinRoomBtn').onclick = ()=> enterRoom(document.getElementById('roomCodeInput').value);
+document.getElementById('leaveRoomBtn').onclick = ()=> leaveRoom();
+
+document.getElementById('copyLinkBtn').onclick = async ()=>{
+ if(!currentRoomCode) return;
+ const url = new URL(window.location.href);
+ url.searchParams.set('sala', currentRoomCode);
+ try{
+  await navigator.clipboard.writeText(url.toString());
+  alert('Link da sala copiado! Envie para os outros jogadores.');
+ }catch(e){
+  prompt('Copie o link da sala:', url.toString());
+ }
+};
+
+document.getElementById('copyCodeBtn').onclick = async ()=>{
+ if(!currentRoomCode) return;
+ try{
+  await navigator.clipboard.writeText(currentRoomCode);
+  alert('Código ' + currentRoomCode + ' copiado!');
+ }catch(e){
+  prompt('Código da sala:', currentRoomCode);
+ }
+};
+
+if(auth){
+ onAuthStateChanged(auth, async (user)=>{
+  currentUser = user;
+  renderOnlineUI();
+  const urlRoom = new URLSearchParams(window.location.search).get('sala');
+  if(user && urlRoom && !currentRoomCode){
+   await enterRoom(urlRoom);
+  }
+ });
+}
+
+// =========================================================================
+// 4. LÓGICA DO JOGO, SORTEADOR, AVISO DE LETRA, ANÁLISE E COMPETIDORES
+// =========================================================================
+function getActivePool(){
+ return ALPHABET.filter(ch=>!state.excludedHardLetters.includes(ch));
+}
+
+function getLetterMismatch(answerText){
+ const target=normChar((state.letter||'').trim()).charAt(0);
+ if(!target)return null;
+ const trimmed=String(answerText||'').trim();
+ if(!trimmed)return null;
+ const first=normChar(trimmed.charAt(0));
+ if(first!==target){
+  return {target,first};
+ }
+ return null;
+}
+
+function updateAnswerWarning(id){
+ const input=answers.querySelector(`[data-answer="${id}"]`);
+ const warn=answers.querySelector(`[data-warn="${id}"]`);
+ if(!input||!warn)return;
+ const mismatch=getLetterMismatch(state.answers[id]||'');
+ if(mismatch){
+  input.classList.add('mismatch');
+  warn.textContent=`⚠️ A palavra começa com "${mismatch.first}", mas a letra da rodada é "${mismatch.target}". Coloque palavras que comecem com a letra ${mismatch.target}.`;
+  warn.classList.add('show');
+ }else{
+  input.classList.remove('mismatch');
+  warn.textContent='';
+  warn.classList.remove('show');
+ }
+}
+
+function updateAllWarnings(){
+ state.categories.forEach(c=>updateAnswerWarning(c.id));
+}
+
+function syncFloatingLetterBadge(){
+ const badge = document.getElementById('ftLetterBadge');
+ const cleanLetter = (state.letter || '').trim().toUpperCase();
+ if(cleanLetter){
+  badge.textContent = cleanLetter;
+  badge.hidden = false;
+ } else {
+  badge.textContent = '';
+  badge.hidden = true;
+ }
+}
+
+const answers=document.getElementById('answers'), list=document.getElementById('categoryList'), letter=document.getElementById('letter');
+const drawnLetterEl=document.getElementById('drawnLetter'), drawTitleEl=document.getElementById('drawTitle'), drawStatusEl=document.getElementById('drawStatus'), drawRemainingEl=document.getElementById('drawRemaining'), applyLetterBtn=document.getElementById('applyLetterBtn');
+const topDrawer=document.getElementById('topDrawer'), drawerBackdrop=document.getElementById('drawerBackdrop'), openDrawerBtn=document.getElementById('openDrawerBtn');
+
+function openDrawer(tabName){
+ closeVirtualKeyboard();
+ if(tabName)selectTab(tabName);
+ topDrawer.classList.add('open');
+ drawerBackdrop.classList.add('open');
+ topDrawer.setAttribute('aria-hidden','false');
+ openDrawerBtn.setAttribute('aria-expanded','true');
+ renderAnalytics();
+ renderCompetitors();
+}
+
+function closeDrawer(){
+ topDrawer.classList.remove('open');
+ drawerBackdrop.classList.remove('open');
+ topDrawer.setAttribute('aria-hidden','true');
+ openDrawerBtn.setAttribute('aria-expanded','false');
+}
+
+function selectTab(tabName){
+ document.querySelectorAll('.drawer-tab').forEach(btn=>{
+  const active=btn.dataset.tab===tabName;
+  btn.classList.toggle('active',active);
+  btn.setAttribute('aria-selected',String(active));
+ });
+ document.querySelectorAll('.drawer-section').forEach(sec=>{
+  sec.hidden=sec.id!=='tab-'+tabName;
+ });
+ if(tabName==='analytics')renderAnalytics();
+ if(tabName==='competitors')renderCompetitors();
+}
+
+openDrawerBtn.onclick=()=>openDrawer();
+document.getElementById('closeDrawerBtn').onclick=closeDrawer;
+drawerBackdrop.onclick=closeDrawer;
+document.querySelectorAll('.drawer-tab').forEach(btn=>{
+ btn.onclick=()=>selectTab(btn.dataset.tab);
+});
+
+const scoreValue=id=>Number(state.scores[id]||0);
+function totals(){return Object.values(state.scores).reduce((a,b)=>a+Number(b||0),0)}
+function grand(){return state.history.reduce((sum,r)=>sum+Number(r.total||0),0)}
+
+function renderHardChips(){
+ const chipsEl=document.getElementById('hardLetterChips');
+ const disabledAttr = canControlRoom() ? '' : 'disabled';
+ chipsEl.innerHTML=HARD_LETTERS.map(ch=>{
+  const excluded=state.excludedHardLetters.includes(ch);
+  return `<label class="hard-chip ${excluded?'excluded':''}" title="Marcar para excluir ${ch} do sorteio"><input type="checkbox" data-hard="${ch}" ${excluded?'checked':''} ${disabledAttr}> ${ch} ${excluded?'(fora)':''}</label>`;
+ }).join('');
+}
+
+function renderDraw(){
+ renderHardChips();
+ const activePool=getActivePool();
+ const remaining=activePool.filter(ch=>!state.usedLetters.includes(ch));
+ drawRemainingEl.textContent=remaining.length+' de '+activePool.length+' disponíveis';
+ if(state.drawnLetter){
+  drawnLetterEl.textContent=state.drawnLetter;
+  drawTitleEl.textContent='Letra sorteada: '+state.drawnLetter;
+  drawStatusEl.textContent=state.letter===state.drawnLetter
+   ? 'Já aplicada na letra da rodada.'
+   : 'Pronta para aplicar à rodada atual.';
+  applyLetterBtn.disabled = !canControlRoom();
+ }else{
+  drawnLetterEl.textContent='?';
+  drawTitleEl.textContent='Nenhuma letra sorteada';
+  drawStatusEl.textContent=remaining.length
+   ? 'Sorteie uma letra para a rodada.'
+   : 'Todas as letras disponíveis já foram sorteadas. Reinicie para sortear novamente.';
+  applyLetterBtn.disabled=true;
+ }
+}
+
+function render(){
+ letter.value=state.letter||'';
+ syncFloatingLetterBadge();
+ const catLabel=state.categories.length+' categorias';
+ document.getElementById('count').textContent=catLabel;
+ document.getElementById('drawerCatCount').textContent=catLabel;
+ answers.innerHTML=state.categories.length?state.categories.map((c,i)=>{const score=scoreValue(c.id);const useVk=!systemKbEnabledForId.has(String(c.id));return `<div class="field"><div class="field-top"><label for="a${c.id}">${i+1}. ${esc(c.name)}</label></div><input type="text" id="a${c.id}" data-answer="${c.id}" data-cat-title="${esc(c.name)}" value="${esc(state.answers[c.id]||'')}" placeholder="Sua resposta..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" ${useVk?'inputmode="none" readonly':''}><div class="letter-warn" data-warn="${c.id}" role="alert"></div><div class="score-row"><button class="score-btn ${score===0?'active':''}" data-pick="${c.id}" data-score="0">0 pts</button><button class="score-btn ${score===5?'active':''}" data-pick="${c.id}" data-score="5">5 pts</button><button class="score-btn ${score===10?'active':''}" data-pick="${c.id}" data-score="10">10 pts</button></div><div class="score-label">${score===0?'Errada ou não preenchida':score===5?'Palavra repetida':score===10?'Palavra válida e exclusiva':'Selecione os pontos'}</div></div>`}).join(''):'<div class="empty">Adicione categorias para começar.</div>';
+
+ const catDisabled = canControlRoom() ? '' : 'disabled';
+ list.innerHTML=state.categories.map((c)=>`<div class="category-row"><input type="text" aria-label="Nome da categoria" data-category="${c.id}" value="${esc(c.name)}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" ${catDisabled}><button class="danger small" data-delete="${c.id}" ${catDisabled}>Excluir</button></div>`).join('');
+
+ document.getElementById('roundTotal').textContent=totals();
+ document.getElementById('grandTotal').textContent=grand();
+ const roundsLabel=state.history.length+' rodadas salvas';
+ document.getElementById('roundCount').textContent=roundsLabel;
+ document.getElementById('drawerRoundCount').textContent=roundsLabel;
+ updateAllWarnings();
+ highlightActiveVkInput();
+ renderDraw();
+ renderHistory();
+ renderAnalytics();
+ renderCompetitors();
+ updatePermissionsUI();
+}
+
+function saveCurrent(){
+ const entries=state.categories.map(c=>({category:c.name,answer:state.answers[c.id]||'',score:scoreValue(c.id)}));
+ return {id:String(Date.now())+'_'+Math.random().toString(36).slice(2,7),letter:state.letter,entries,total:entries.reduce((s,e)=>s+e.score,0),date:new Date().toLocaleString('pt-BR')};
+}
+
+function renderHistory(){
+ const el=document.getElementById('historyList');
+ if(!state.history.length){el.innerHTML='<div class="empty">Nenhuma rodada salva ainda.</div>';return}
+ el.innerHTML=state.history.map((r,i)=>`<div class="history-item"><div class="section-head"><div class="history-title">Rodada ${state.history.length-i} · Letra ${esc(r.letter||'—')}</div><strong>${Number(r.total||0)} pts</strong></div><div class="sub">${esc(r.date||'')}</div><div class="history-detail">${(r.entries||[]).map(e=>`<b>${esc(e.category)}:</b> ${esc(e.answer||'—')} (${e.score} pts)`).join('<br>')}</div><button class="ghost small" data-restore="${i}">Carregar esta rodada</button></div>`).join('');
+}
+
+function renderAnalytics(){
+ const container=document.getElementById('analyticsContent');
+ const labelEl=document.getElementById('analyticsRoundsLabel');
+ const ordered=[...state.history].reverse();
+ labelEl.textContent=ordered.length+(ordered.length===1?' rodada':' rodadas');
+
+ if(!ordered.length){
+  container.innerHTML='<div class="empty">Conclua e salve rodadas na folha principal para ver a análise por letra e o gráfico.</div>';
+  return;
+ }
+
+ const byLetterMap=new Map();
+ ordered.forEach(r=>{
+  const ltr=(r.letter||'—').trim()||'—';
+  const pts=Number(r.total||0);
+  byLetterMap.set(ltr,(byLetterMap.get(ltr)||0)+pts);
+ });
+
+ const letterTotals=Array.from(byLetterMap.entries()).map(([ltr,pts])=>({letter:ltr,pts}));
+ const maxItem=letterTotals.reduce((best,cur)=>cur.pts>best.pts?cur:best,letterTotals[0]);
+ const minItem=letterTotals.reduce((worst,cur)=>cur.pts<worst.pts?cur:worst,letterTotals[0]);
+ const maxBarPts=Math.max(...ordered.map(r=>Number(r.total||0)),10);
+
+ const pillsHtml=letterTotals.map(item=>`<div class="letter-pill">Letra ${esc(item.letter)}: <strong>${item.pts} pts</strong></div>`).join('');
+
+ const barsHtml=ordered.map((r,idx)=>{
+  const pts=Number(r.total||0);
+  const prevPts=idx>0?Number(ordered[idx-1].total||0):null;
+  const diff=prevPts!==null?pts-prevPts:null;
+  const heightPct=Math.max(6,Math.round((pts/maxBarPts)*100));
+  let barColor='var(--accent)';
+  let deltaText='1ª';
+  if(diff!==null){
+   if(diff>0){barColor='var(--green)';deltaText='+'+diff}
+   else if(diff<0){barColor='var(--danger)';deltaText=String(diff)}
+   else{barColor='#64748b';deltaText='0'}
+  }
+  const ltrLabel=esc((r.letter||'—').trim()||'—');
+  return `<div class="bar-col">
+   <span class="bar-delta">${deltaText}</span>
+   <span class="bar-val">${pts}</span>
+   <div class="bar-track"><div class="bar-fill" style="height:${heightPct}%;background:${barColor}" title="Letra ${ltrLabel}: ${pts} pontos"></div></div>
+   <span class="bar-axis-label">${ltrLabel}</span>
+  </div>`;
+ }).join('');
+
+ container.innerHTML=`
+  <div class="stats-grid">
+   <div class="stat-card">
+    <div class="stat-label">Maior pontuação por letra</div>
+    <div class="stat-val">${esc(maxItem.letter)} (${maxItem.pts} pts)</div>
+   </div>
+   <div class="stat-card">
+    <div class="stat-label">Menor pontuação por letra</div>
+    <div class="stat-val">${esc(minItem.letter)} (${minItem.pts} pts)</div>
+   </div>
+  </div>
+  <div class="sub" style="margin-bottom:6px;font-weight:700">Pontos feitos em cada letra</div>
+  <div class="letter-pills">${pillsHtml}</div>
+  <div class="sub" style="margin-bottom:4px;font-weight:700">Evolução por letra das rodadas (subindo ou descendo)</div>
+  <div class="hint" style="margin:0 0 6px">Verde = subiu em relação à letra anterior · Vermelho = caiu · Cinza = manteve.</div>
+  <div class="chart-wrap">
+   <div class="bars-area">${barsHtml}</div>
+  </div>
+ `;
+}
+
+function renderCompetitors(){
+ const container=document.getElementById('competitorsContent');
+ const labelEl=document.getElementById('compRoundsLabel');
+ const ordered=[...state.history].reverse();
+
+ if(!isInRoom()){
+  labelEl.textContent='Modo offline';
+  container.innerHTML='<div class="empty">Entre com sua conta Google e crie ou entre em uma sala para comparar automaticamente suas pontuações por letra com os outros jogadores conectados.</div>';
+  return;
+ }
+
+ const others = roomMembers.filter(m=>m.uid !== currentUser.uid);
+ labelEl.textContent = roomMembers.length + ' na sala';
+
+ if(!ordered.length){
+  container.innerHTML='<div class="empty">Conclua e salve pelo menos uma rodada na folha principal para comparar os pontos por letra com os jogadores da sala.</div>';
+  return;
+ }
+
+ const allPlayers = [
+  { uid: currentUser.uid, name: (currentUser.displayName||'Você') + ' (Você)', color: '#3157c8', rounds: ordered.map((r,idx)=>({roundIndex:idx,letter:r.letter||'—',total:Number(r.total||0)})) },
+  ...others.map(m=>({
+   uid: m.uid,
+   name: m.name || 'Jogador',
+   color: m.color || getUserColor(m.uid),
+   rounds: Array.isArray(m.rounds) ? m.rounds : []
+  }))
+ ];
+
+ const legendItems = allPlayers.map(p=>`<span class="legend-item"><span class="color-dot" style="background:${esc(p.color)}"></span>${esc(p.name)}</span>`).join('');
+
+ const allVals = [];
+ ordered.forEach((r,idx)=>{
+  allPlayers.forEach(p=>{
+   const found = p.rounds.find(x=>x.roundIndex===idx) || p.rounds.find(x=>x.letter===(r.letter||'—'));
+   allVals.push(found ? Number(found.total||0) : 0);
+  });
+ });
+ const maxVal = Math.max(...allVals, 10);
+
+ const groupsHtml = ordered.map((r,idx)=>{
+  const ltr = esc((r.letter||'—').trim()||'—');
+  const contestants = allPlayers.map(p=>{
+   const found = p.rounds.find(x=>x.roundIndex===idx) || p.rounds.find(x=>x.letter===(r.letter||'—'));
+   return { name: p.name, pts: found ? Number(found.total||0) : 0, color: p.color };
+  });
+  const topPts = Math.max(...contestants.map(c=>c.pts));
+  const leaders = contestants.filter(c=>c.pts===topPts).map(c=>c.name.split(' ')[0]).join(', ');
+
+  const barsPair = contestants.map(c=>{
+   const hPct = Math.max(6, Math.round((c.pts/maxVal)*100));
+   return `<div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+    <span style="font-size:9px;font-weight:700;color:var(--ink)">${c.pts}</span>
+    <div class="comp-bar" style="height:${hPct}%;background:${c.color}" title="${esc(c.name)} na letra ${ltr}: ${c.pts} pts"></div>
+   </div>`;
+  }).join('');
+
+  return `<div class="comp-group-col">
+   <div class="comp-bars-pair">${barsPair}</div>
+   <span class="bar-axis-label">${ltr}</span>
+   <span class="winner-tag" title="Maior pontuação na letra ${ltr}">★ ${esc(leaders)}</span>
+  </div>`;
+ }).join('');
+
+ container.innerHTML=`
+  <div class="sub" style="font-weight:700;margin-bottom:6px">Comparativo em tempo real por letra da sala</div>
+  <div class="legend-row">${legendItems}</div>
+  <div class="chart-wrap">
+   <div class="bars-area" style="gap:14px">${groupsHtml}</div>
+  </div>
+ `;
+}
+
+document.getElementById('drawLetterBtn').onclick=async ()=>{
+ if(!canControlRoom())return;
+ const pool=getActivePool().filter(ch=>!state.usedLetters.includes(ch));
+ if(!pool.length){
+  alert('Todas as letras disponíveis já foram sorteadas! Clique em "Reiniciar letras" para sortear de novo.');
+  return;
+ }
+ const picked=pool[Math.floor(Math.random()*pool.length)];
+ state.drawnLetter=picked;
+ if(!state.usedLetters.includes(picked))state.usedLetters.push(picked);
+ persist();
+ renderDraw();
+ await syncRoomUpdate({ drawnLetter: state.drawnLetter, usedLetters: state.usedLetters });
+};
+
+document.getElementById('hardLetterChips').addEventListener('change',async e=>{
+ if(!canControlRoom())return;
+ const ch=e.target.dataset.hard;
+ if(!ch)return;
+ if(e.target.checked){
+  if(!state.excludedHardLetters.includes(ch))state.excludedHardLetters.push(ch);
+  if(state.drawnLetter===ch)state.drawnLetter='';
+ }else{
+  state.excludedHardLetters=state.excludedHardLetters.filter(x=>x!==ch);
+ }
+ persist();
+ renderDraw();
+ await syncRoomUpdate({ excludedHardLetters: state.excludedHardLetters, drawnLetter: state.drawnLetter });
+});
+
+applyLetterBtn.onclick=async ()=>{
+ if(!canControlRoom() || !state.drawnLetter)return;
+ state.letter=state.drawnLetter;
+ letter.value=state.letter;
+ persist();
+ updateAllWarnings();
+ syncFloatingLetterBadge();
+ renderDraw();
+ closeDrawer();
+ await syncRoomUpdate({ letter: state.letter });
+ letter.focus();
+};
+
+document.getElementById('resetPoolBtn').onclick=async ()=>{
+ if(!canControlRoom())return;
+ state.drawnLetter='';
+ state.usedLetters=[];
+ persist();
+ renderDraw();
+ await syncRoomUpdate({ drawnLetter: '', usedLetters: [] });
+};
+
+letter.addEventListener('input',async ()=>{
+ if(!canControlRoom())return;
+ state.letter=letter.value.toUpperCase();
+ letter.value=state.letter;
+ persist();
+ updateAllWarnings();
+ syncFloatingLetterBadge();
+ renderDraw();
+ await syncRoomUpdate({ letter: state.letter });
+});
+
+answers.addEventListener('input',e=>{
+ if(e.target.dataset.answer){
+  const id=e.target.dataset.answer;
+  state.answers[id]=e.target.value;
+  persist();
+  updateAnswerWarning(id);
+ }
+});
+
+answers.addEventListener('click',async e=>{
+ const id=e.target.dataset.pick;
+ if(id===undefined)return;
+ const score=Number(e.target.dataset.score);
+ state.scores[id]=score;
+ persist();
+ render();
+ await syncMyPlayerDoc();
+});
+
+list.addEventListener('change',async e=>{
+ if(!canControlRoom())return;
+ if(e.target.dataset.category){
+  const c=state.categories.find(x=>x.id==e.target.dataset.category);
+  if(c){
+   c.name=e.target.value.trim()||c.name;
+   persist();
+   render();
+   await syncRoomUpdate({ categories: state.categories });
+  }
+ }
+});
+
+list.addEventListener('click',async e=>{
+ if(!canControlRoom())return;
+ const id=e.target.dataset.delete;
+ if(id!==undefined){
+  state.categories=state.categories.filter(c=>c.id!=id);
+  delete state.answers[id];
+  delete state.scores[id];
+  persist();
+  render();
+  await syncRoomUpdate({ categories: state.categories });
+ }
+});
+
+document.getElementById('addCategory').onclick=async ()=>{
+ if(!canControlRoom())return;
+ const input=document.getElementById('newCategory'),name=input.value.trim();
+ if(!name)return;
+ state.categories.push({id:String(Date.now())+Math.random(),name});
+ input.value='';
+ persist();
+ render();
+ await syncRoomUpdate({ categories: state.categories });
+};
+
+document.getElementById('randomCategoriesBtn').onclick=async ()=>{
+ if(!canControlRoom())return;
+ const shuffled=[...RANDOM_CATEGORY_POOL].sort(()=>Math.random()-0.5).slice(0,10);
+ state.categories=shuffled.map((name,idx)=>({id:String(Date.now())+'_'+idx+'_'+Math.random().toString(36).slice(2,5),name}));
+ state.answers={};
+ state.scores={};
+ persist();
+ render();
+ await syncRoomUpdate({ categories: state.categories });
+};
+
+async function clearRound(){
+ closeVirtualKeyboard();
+ systemKbEnabledForId.clear();
+ state.answers={};
+ state.scores={};
+ if(canControlRoom()) state.letter='';
+ persist();
+ render();
+ if(canControlRoom()) await syncRoomUpdate({ letter: '' });
+ await syncMyPlayerDoc();
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+
+document.getElementById('saveRound').onclick=async ()=>{
+ if(!state.letter&&!Object.values(state.answers).some(v=>String(v).trim())){
+  alert('Preencha pelo menos a letra ou uma resposta antes de salvar.');
+  return;
+ }
+ state.history.unshift(saveCurrent());
+ state.history=state.history.slice(0,200);
+ persist();
+ await syncMyPlayerDoc();
+ await clearRound();
+ alert('Rodada finalizada e salva! A pontuação foi somada ao total geral.');
+};
+
+document.getElementById('newRound').onclick=async ()=>{
+ if(state.letter||Object.values(state.answers).some(v=>String(v).trim())){
+  if(!confirm('Começar uma nova rodada sem salvar a atual?'))return;
+ }
+ await clearRound();
+};
+
+document.getElementById('historyList').addEventListener('click',e=>{
+ const i=e.target.dataset.restore;
+ if(i===undefined)return;
+ const r=state.history[Number(i)];
+ if(canControlRoom()) state.letter=r.letter||'';
+ state.answers={};
+ state.scores={};
+ (r.entries||[]).forEach(entry=>{
+  const current=state.categories.find(x=>x.name===entry.category);
+  if(current){
+   state.answers[current.id]=entry.answer;
+   state.scores[current.id]=entry.score;
+  }
+ });
+ persist();
+ render();
+ closeDrawer();
+ window.scrollTo({top:0,behavior:'smooth'});
+});
+
+document.getElementById('resetAllBtn').onclick=async ()=>{
+ if(!confirm('Tem certeza que deseja apagar tudo e recomeçar?'))return;
+ closeVirtualKeyboard();
+ systemKbEnabledForId.clear();
+ clearInterval(timerId);
+ timerId=null;
+ state=createInitialState();
+ persist();
+ document.getElementById('mins').value=2;
+ document.getElementById('secs').value=30;
+ setTimerFromInputs();
+ render();
+ if(canControlRoom()){
+  await syncRoomUpdate({
+   letter: '',
+   drawnLetter: '',
+   usedLetters: [],
+   categories: state.categories,
+   timer: { durationSec: 150, running: false, endAt: 0, remainingSec: 150 }
+  });
+ }
+ await syncMyPlayerDoc();
+ closeDrawer();
+ window.scrollTo({top:0,behavior:'smooth'});
+};
+
+// =========================================================================
+// 5. TECLADO VIRTUAL SIMPLES NA TELA + LINHA NUMÉRICA
+// =========================================================================
+const virtualKb = document.getElementById('virtualKb');
+const vkRows = document.getElementById('vkRows');
+const vkTargetLabel = document.getElementById('vkTargetLabel');
+const vkNumToggleBtn = document.getElementById('vkNumToggleBtn');
+const vkCaseBtn = document.getElementById('vkCaseBtn');
+const vkSystemKbBtn = document.getElementById('vkSystemKbBtn');
+const vkCloseBtn = document.getElementById('vkCloseBtn');
+
+let activeAnswerId = null;
+let vkUpperNext = true;
+let vkNumericMode = false;
+const systemKbEnabledForId = new Set();
+
+const VK_ALPHA_LAYOUT = [
+ ['Q','W','E','R','T','Y','U','I','O','P'],
+ ['A','S','D','F','G','H','J','K','L','Ç'],
+ ['Z','X','C','V','B','N','M','⌫']
+];
+
+const VK_NUM_LAYOUT = [
+ ['1','2','3','4','5'],
+ ['6','7','8','9','0'],
+ ['-','/',',','.','⌫']
+];
+
+function buildVirtualKeyboard(){
+ vkNumToggleBtn.textContent = vkNumericMode ? 'ABC' : '123';
+ vkNumToggleBtn.classList.toggle('active', vkNumericMode);
+ vkCaseBtn.classList.toggle('active', vkUpperNext && !vkNumericMode);
+ vkCaseBtn.disabled = vkNumericMode;
+
+ const layout = vkNumericMode ? VK_NUM_LAYOUT : VK_ALPHA_LAYOUT;
+ const rowsHtml = layout.map(row=>{
+  const keysHtml = row.map(k=>{
+   if(k==='⌫'){
+    return `<button type="button" class="vk-key wide danger-key" data-vk="backspace" aria-label="Apagar">⌫</button>`;
+   }
+   const displayChar = vkNumericMode ? k : (vkUpperNext ? k : k.toLowerCase());
+   const extraClass = vkNumericMode ? 'num-key' : '';
+   return `<button type="button" class="vk-key ${extraClass}" data-vk-char="${k}">${esc(displayChar)}</button>`;
+  }).join('');
+  return `<div class="vk-row">${keysHtml}</div>`;
+ }).join('');
+
+ vkRows.innerHTML = rowsHtml + `
+  <div class="vk-row">
+   <button type="button" class="vk-key wide" data-vk="clear">Limpar</button>
+   <button type="button" class="vk-key space" data-vk="space">Espaço</button>
+   <button type="button" class="vk-key wide accent-key" data-vk="next">Próxima →</button>
+  </div>
+ `;
+}
+
+function highlightActiveVkInput(){
+ answers.querySelectorAll('[data-answer]').forEach(inp=>{
+  inp.classList.toggle('vk-active-field', Boolean(activeAnswerId && inp.dataset.answer === String(activeAnswerId)));
+ });
+}
+
+function openVirtualKeyboardFor(id){
+ const input = answers.querySelector(`[data-answer="${id}"]`);
+ if(!input) return;
+ activeAnswerId = String(id);
+ const title = input.dataset.catTitle || 'Categoria';
+ vkTargetLabel.textContent = title;
+ vkNumericMode = false;
+ vkUpperNext = !(state.answers[id] || '').trim().length;
+ buildVirtualKeyboard();
+ virtualKb.classList.add('open');
+ virtualKb.setAttribute('aria-hidden', 'false');
+ document.body.classList.add('vk-open');
+ highlightActiveVkInput();
+ input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function closeVirtualKeyboard(){
+ activeAnswerId = null;
+ vkNumericMode = false;
+ virtualKb.classList.remove('open');
+ virtualKb.setAttribute('aria-hidden', 'true');
+ document.body.classList.remove('vk-open');
+ highlightActiveVkInput();
+}
+
+function setAnswerValue(id, nextText){
+ state.answers[id] = nextText;
+ persist();
+ const input = answers.querySelector(`[data-answer="${id}"]`);
+ if(input && input.value !== nextText){
+  input.value = nextText;
+ }
+ updateAnswerWarning(id);
+}
+
+answers.addEventListener('click', e=>{
+ const inp = e.target.closest('[data-answer]');
+ if(!inp) return;
+ const id = String(inp.dataset.answer);
+ if(systemKbEnabledForId.has(id)){
+  closeVirtualKeyboard();
+  return;
+ }
+ openVirtualKeyboardFor(id);
+});
+
+answers.addEventListener('focusin', e=>{
+ const inp = e.target.closest('[data-answer]');
+ if(!inp) return;
+ const id = String(inp.dataset.answer);
+ if(systemKbEnabledForId.has(id)){
+  closeVirtualKeyboard();
+  return;
+ }
+ openVirtualKeyboardFor(id);
+});
+
+vkRows.addEventListener('click', e=>{
+ if(!activeAnswerId) return;
+ const charKey = e.target.closest('[data-vk-char]');
+ const actionKey = e.target.closest('[data-vk]');
+ const current = String(state.answers[activeAnswerId] || '');
+
+ if(charKey){
+  const raw = charKey.dataset.vkChar;
+  const ch = vkNumericMode ? raw : (vkUpperNext ? raw.toUpperCase() : raw.toLowerCase());
+  setAnswerValue(activeAnswerId, current + ch);
+  if(!vkNumericMode){
+   vkUpperNext = false;
+  }
+  buildVirtualKeyboard();
+  return;
+ }
+
+ if(!actionKey) return;
+ const act = actionKey.dataset.vk;
+
+ if(act === 'backspace'){
+  const updated = current.slice(0, -1);
+  setAnswerValue(activeAnswerId, updated);
+  if(!updated.length && !vkNumericMode) vkUpperNext = true;
+  buildVirtualKeyboard();
+ } else if(act === 'clear'){
+  setAnswerValue(activeAnswerId, '');
+  if(!vkNumericMode) vkUpperNext = true;
+  buildVirtualKeyboard();
+ } else if(act === 'space'){
+  if(current && !current.endsWith(' ')){
+   setAnswerValue(activeAnswerId, current + ' ');
+  }
+ } else if(act === 'next'){
+  const inputs = Array.from(answers.querySelectorAll('[data-answer]'));
+  const idx = inputs.findIndex(el=>String(el.dataset.answer) === activeAnswerId);
+  const nextInp = inputs[idx + 1];
+  if(nextInp){
+   openVirtualKeyboardFor(String(nextInp.dataset.answer));
+  } else {
+   closeVirtualKeyboard();
+  }
+ }
+});
+
+vkNumToggleBtn.onclick = ()=>{
+ vkNumericMode = !vkNumericMode;
+ buildVirtualKeyboard();
+};
+
+vkCaseBtn.onclick = ()=>{
+ if(vkNumericMode) return;
+ vkUpperNext = !vkUpperNext;
+ buildVirtualKeyboard();
+};
+
+vkSystemKbBtn.onclick = ()=>{
+ if(!activeAnswerId) return;
+ const id = activeAnswerId;
+ systemKbEnabledForId.add(id);
+ closeVirtualKeyboard();
+ render();
+ const inp = answers.querySelector(`[data-answer="${id}"]`);
+ if(inp){
+  inp.focus();
+ }
+};
+
+vkCloseBtn.onclick = ()=> closeVirtualKeyboard();
+
+buildVirtualKeyboard();
+
+// =========================================================================
+// 6. CRONÔMETRO FLUTUANTE SINCRONIZADO (PADRÃO: 2 MIN E 30 S)
+// =========================================================================
+let remaining=150, timerId=null, endAt=0;
+const floatingTimer=document.getElementById('floatingTimer');
+const ftHeaderBar=document.getElementById('ftHeaderBar');
+const display=document.getElementById('timerDisplay');
+const miniTime=document.getElementById('ftMiniTime');
+const toggleCompactBtn=document.getElementById('ftToggleCompact');
+
+function getInputSeconds(){
+ const m=Math.max(0,Math.min(180,Number(document.getElementById('mins').value)||0));
+ const s=Math.max(0,Math.min(59,Number(document.getElementById('secs').value)||0));
+ return m*60+s;
+}
+
+function fmt(n){return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+function showTimer(){
+ const formatted = fmt(remaining);
+ display.textContent = formatted;
+ miniTime.textContent = formatted;
+}
+
+function setRunningVisual(isRunning){
+ floatingTimer.classList.toggle('running', Boolean(isRunning));
+}
+
+function setExpiredVisual(isExpired){
+ floatingTimer.classList.toggle('expired', Boolean(isExpired));
+ if(isExpired){
+  floatingTimer.classList.remove('compact');
+  toggleCompactBtn.textContent = '–';
+ }
+}
+
+function toggleCompactMode(){
+ const isCompact = floatingTimer.classList.toggle('compact');
+ toggleCompactBtn.textContent = isCompact ? '+' : '–';
+ toggleCompactBtn.title = isCompact ? 'Expandir cronômetro' : 'Minimizar cronômetro';
+ ftHeaderBar.title = isCompact ? 'Toque aqui para expandir' : 'Toque aqui para minimizar';
+ display.title = isCompact ? 'Toque aqui para expandir' : 'Toque aqui para minimizar';
+}
+
+ftHeaderBar.addEventListener('click', (e)=>{
+ if(e.target.closest('#ftToggleCompact')){
+  e.preventDefault();
+ }
+ toggleCompactMode();
+});
+
+display.addEventListener('click', ()=>{
+ toggleCompactMode();
+});
+
+function setTimerFromInputs(){
+ remaining=getInputSeconds();
+ showTimer();
+ setExpiredVisual(false);
+ setRunningVisual(false);
+}
+
+function finishTimer(){
+ clearInterval(timerId);
+ timerId=null;
+ remaining=0;
+ showTimer();
+ setRunningVisual(false);
+ setExpiredVisual(true);
+ try{if(navigator.vibrate)navigator.vibrate([350,150,350,150,700])}catch(e){}
+ try{
+  const C=window.AudioContext||window.webkitAudioContext;
+  if(C){
+   const ctx=new C();
+   [0,.35,.7].forEach(t=>{
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.connect(g);g.connect(ctx.destination);
+    o.frequency.value=880;g.gain.value=.12;
+    o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+.22);
+   });
+  }
+ }catch(e){}
+}
+
+function tick(){
+ remaining=Math.max(0,Math.ceil((endAt-Date.now())/1000));
+ showTimer();
+ if(remaining<=0)finishTimer();
+}
+
+document.getElementById('timerStart').onclick=async ()=>{
+ if(!canControlRoom() || timerId)return;
+ if(remaining<=0)setTimerFromInputs();
+ if(remaining<=0)return;
+ setExpiredVisual(false);
+ setRunningVisual(true);
+ endAt=Date.now()+remaining*1000;
+ timerId=setInterval(tick,200);
+ tick();
+ await syncRoomUpdate({
+  timer: {
+   durationSec: getInputSeconds(),
+   running: true,
+   endAt,
+   remainingSec: remaining
+  }
+ });
+};
+
+document.getElementById('timerPause').onclick=async ()=>{
+ if(!canControlRoom() || !timerId)return;
+ clearInterval(timerId);
+ timerId=null;
+ setRunningVisual(false);
+ remaining=Math.max(0,Math.ceil((endAt-Date.now())/1000));
+ showTimer();
+ await syncRoomUpdate({
+  timer: {
+   durationSec: getInputSeconds(),
+   running: false,
+   endAt: 0,
+   remainingSec: remaining
+  }
+ });
+};
+
+document.getElementById('timerReset').onclick=async ()=>{
+ if(!canControlRoom())return;
+ clearInterval(timerId);
+ timerId=null;
+ setTimerFromInputs();
+ await syncRoomUpdate({
+  timer: {
+   durationSec: getInputSeconds(),
+   running: false,
+   endAt: 0,
+   remainingSec: remaining
+  }
+ });
+};
+
+document.getElementById('mins').addEventListener('change',async ()=>{
+ if(!canControlRoom())return;
+ if(!timerId){
+  setTimerFromInputs();
+  await syncRoomUpdate({ timer: { durationSec: remaining, running: false, endAt: 0, remainingSec: remaining } });
+ }
+});
+
+document.getElementById('secs').addEventListener('change',async ()=>{
+ if(!canControlRoom())return;
+ if(!timerId){
+  setTimerFromInputs();
+  await syncRoomUpdate({ timer: { durationSec: remaining, running: false, endAt: 0, remainingSec: remaining } });
+ }
+});
+
+showTimer();
+render();
+</script>
+</body>
+</html>
