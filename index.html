@@ -9,7 +9,7 @@
 :root{--bg:#f3f5fa;--card:#fff;--ink:#172033;--muted:#687386;--accent:#3157c8;--line:#e3e8f1;--soft:#edf2ff;--danger:#b42318;--green:#16834a}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:620px;margin:auto;padding:168px 16px 110px}
+main{max-width:620px;margin:auto;padding:88px 16px 110px}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 0 18px}
 h1{font-size:25px;margin:0;letter-spacing:-.6px}
 .sub{color:var(--muted);font-size:13px;margin-top:3px}
@@ -61,11 +61,12 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .total{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--soft);border-radius:13px;margin:12px 0;font-weight:700}
 .total strong{font-size:22px;color:#2344a0}
 
-/* Cronômetro flutuante no canto superior esquerdo e arrastável */
+/* Cronômetro flutuante no canto superior direito e arrastável */
 .floating-timer{
  position:fixed;
- left:16px;
+ right:16px;
  top:16px;
+ left:auto;
  z-index:35;
  width:212px;
  background:rgba(255,255,255,.94);
@@ -159,8 +160,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 @keyframes pulse{50%{background:#ffd9d5}}
 @media (max-width:480px){
- main{padding-top:158px}
- .floating-timer{left:12px;top:12px;width:186px;padding:9px 10px}
+ main{padding-top:84px}
+ .floating-timer{right:12px;top:12px;left:auto;width:186px;padding:9px 10px}
  .ft-display{font-size:23px}
  .options-cta{padding:12px 15px;font-size:14px}
 }
@@ -178,7 +179,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .room-banner{background:var(--soft);border:1px solid #c7d4f5;border-radius:14px;padding:12px 14px;margin-top:12px}
 .room-code-badge{font-size:20px;font-weight:900;letter-spacing:2px;color:var(--accent);background:#fff;padding:4px 10px;border-radius:10px;border:1.5px solid #c7d4f5}
 .join-row{display:flex;gap:8px;margin-top:10px}
-.join-row input{text-transform:uppercase;letter-spacing:2px;font-weight:800;text-align:center;max-width:160px}
+.join-row input{text-transform:uppercase;letter-spacing:2px;font-weight:800;text-align:center;max-width:140px}
 .members-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .member-pill{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
 .host-tag{background:#e8f7ee;color:var(--green);font-size:10px;padding:2px 6px;border-radius:999px;font-weight:800}
@@ -308,15 +309,15 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
  </div>
 </aside>
 
-<!-- Cronômetro flutuante no canto superior esquerdo (segure e arraste a parte de cima para mover) -->
-<aside class="floating-timer" id="floatingTimer" aria-label="Cronômetro da rodada">
- <div class="ft-top" id="ftHeaderBar" title="Segure e arraste para mover, ou toque para minimizar/expandir">
+<!-- Cronômetro flutuante no canto superior direito e minimizado por padrão -->
+<aside class="floating-timer compact" id="floatingTimer" aria-label="Cronômetro da rodada">
+ <div class="ft-top" id="ftHeaderBar" title="Segure e arraste para mover, ou toque para expandir">
   <span class="ft-label"><span class="ft-grip" aria-hidden="true">⋮⋮</span> ⏱️ Tempo <span class="ft-letter" id="ftLetterBadge" hidden></span></span>
   <span class="ft-mini-time" id="ftMiniTime">02:30</span>
-  <button class="ft-collapse" id="ftToggleCompact" type="button" title="Minimizar ou expandir cronômetro">–</button>
+  <button class="ft-collapse" id="ftToggleCompact" type="button" title="Expandir cronômetro">+</button>
  </div>
  <div class="ft-body">
-  <div class="ft-display" id="timerDisplay" title="Toque aqui para minimizar ou expandir">02:30</div>
+  <div class="ft-display" id="timerDisplay" title="Toque aqui para minimizar">02:30</div>
   <div class="ft-controls">
    <button class="primary" id="timerStart" type="button">Iniciar</button>
    <button class="secondary" id="timerPause" type="button">Pausar</button>
@@ -366,10 +367,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
     <button class="primary" id="createRoomBtn">➕ Criar nova sala</button>
    </div>
    <div class="join-row">
-    <input type="text" id="roomCodeInput" maxlength="6" placeholder="CÓDIGO" aria-label="Código da sala" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
+    <input type="text" id="roomCodeInput" maxlength="4" placeholder="EX: AB12" aria-label="Código da sala" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
     <button class="secondary" id="joinRoomBtn">Entrar na sala</button>
    </div>
-   <p class="hint">Ao criar uma sala, você recebe um código de 6 caracteres e um link de convite para enviar aos amigos.</p>
+   <p class="hint">Ao criar uma sala, você recebe um código de 4 caracteres e um link de convite para enviar aos amigos.</p>
   </div>
 
   <!-- Sala ativa -->
@@ -377,7 +378,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
    <div class="section-head" style="margin-bottom:6px">
     <div>
      <span class="sub" style="display:block;margin-bottom:3px">Código da sala:</span>
-     <span class="room-code-badge" id="activeRoomCode">------</span>
+     <span class="room-code-badge" id="activeRoomCode">----</span>
     </div>
     <div class="actions">
      <button class="secondary small" id="copyLinkBtn">🔗 Copiar link</button>
@@ -486,7 +487,7 @@ const KEY='minha-adedonha-firebase-v1';
 
 function generateRoomCode(){
  let code='';
- for(let i=0;i<6;i++){
+ for(let i=0;i<4;i++){
   code+=CODE_CHARS[Math.floor(Math.random()*CODE_CHARS.length)];
  }
  return code;
@@ -612,8 +613,8 @@ async function createRoom(){
 async function enterRoom(rawCode){
  if(!currentUser || !db) return;
  const code = String(rawCode || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
- if(code.length !== 6){
-  alert('Digite um código de sala válido com 6 caracteres.');
+ if(code.length !== 4){
+  alert('Digite um código de sala válido com 4 caracteres.');
   return;
  }
 
