@@ -9,7 +9,7 @@
 :root{--bg:#f3f5fa;--card:#fff;--ink:#172033;--muted:#687386;--accent:#3157c8;--line:#e3e8f1;--soft:#edf2ff;--danger:#b42318;--green:#16834a;--amber:#b45309}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:620px;margin:auto;padding:84px 16px 110px}
+main{max-width:620px;margin:auto;padding:102px 16px 110px}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 0 18px}
 h1{font-size:25px;margin:0;letter-spacing:-.6px}
 .sub{color:var(--muted);font-size:13px;margin-top:3px}
@@ -67,8 +67,9 @@ h1{font-size:25px;margin:0;letter-spacing:-.6px}
 .section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 h2{font-size:17px;margin:0}
 h3{font-size:15px;margin:0}
-.field{margin:16px 0 20px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.field{margin:16px 0 20px;padding-bottom:14px;border-bottom:1px solid var(--line);border-radius:12px;transition:background-color .2s ease}
 .field:last-child{border-bottom:0;padding-bottom:0}
+.field.missing-score{background:#fff5f5;padding:10px 10px 14px;border:1.5px solid #f3b4ae}
 .field-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 .field label{font-weight:800;font-size:21px;line-height:1.2;color:var(--ink);letter-spacing:-.3px}
 input[type=text],input[type=number],select{width:100%;border:1.5px solid #d7deea;border-radius:12px;padding:13px 14px;font:inherit;background:#fff;color:var(--ink);outline:none}
@@ -89,16 +90,17 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .category-row input{flex:1;min-width:0;padding:10px 12px}
 .empty{color:var(--muted);text-align:center;padding:22px 8px}
 .score-row{display:flex;gap:6px;align-items:center;justify-content:flex-end;margin-top:8px}
-.score-btn{flex:0 0 auto;padding:5px 10px;font-size:11px;border-radius:9px;background:#f1f3f7;color:#39445a;border:1px solid transparent}
+.score-btn{flex:0 0 auto;padding:6px 11px;font-size:12px;font-weight:750;border-radius:9px;background:#f1f3f7;color:#39445a;border:1.5px solid transparent;transition:all .12s ease}
 .score-btn.active[data-score="0"]{background:#fff0ef;color:#a32119;border-color:#e9aaa5}
 .score-btn.active[data-score="5"]{background:#fff6df;color:#895900;border-color:#e8c66c}
 .score-btn.active[data-score="10"]{background:#e8f7ee;color:#11683b;border-color:#8dcba6}
-.score-label{font-size:11px;color:var(--muted);margin-top:5px;text-align:right}
+.score-label{font-size:11px;color:var(--muted);margin-top:5px;text-align:right;font-weight:600}
+.score-label.unscored{color:#b45309}
 .total{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--soft);border-radius:13px;margin:12px 0;font-weight:700}
 .total strong{font-size:22px;color:#2344a0}
 
 /* =========================================================================
-   BOTÃO FLUTUANTE FIXO DO MENU NO CANTO SUPERIOR ESQUERDO (SEMPRE VISÍVEL)
+   BOTÃO FLUTUANTE FIXO DO MENU + ATALHO FLUTUANTE "AO VIVO" LOGO ABAIXO
    ========================================================================= */
 .floating-menu-btn{
  position:fixed;
@@ -110,7 +112,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
  opacity:1 !important;
  align-items:center;
  gap:8px;
- padding:11px 16px;
+ padding:10px 15px;
  font-size:14px;
  font-weight:800;
  border-radius:999px;
@@ -124,6 +126,115 @@ button:disabled{opacity:.45;cursor:not-allowed}
  transition:box-shadow .15s ease
 }
 .floating-menu-btn:active{transform:translate3d(0,var(--vv-offset-y,0px),0) scale(.96)}
+
+/* Atalho flutuante "Ao vivo" abaixo do botão Menu (compacto e expansível) */
+.floating-live-widget{
+ position:fixed;
+ top:calc(max(14px,env(safe-area-inset-top)) + 48px);
+ left:14px;
+ z-index:89;
+ display:block !important;
+ visibility:visible !important;
+ opacity:1 !important;
+ will-change:transform;
+ transform:translate3d(0,0,0);
+ cursor:pointer;
+ user-select:none;
+}
+.flw-pill{
+ display:inline-flex;
+ align-items:center;
+ gap:7px;
+ padding:7px 12px;
+ border-radius:999px;
+ background:rgba(255,255,255,.96);
+ backdrop-filter:blur(8px);
+ -webkit-backdrop-filter:blur(8px);
+ border:1.5px solid #8dcba6;
+ box-shadow:0 6px 18px rgba(15,23,42,.14);
+ font-size:12px;
+ font-weight:850;
+ color:#11683b;
+}
+.flw-card{
+ display:none;
+ width:215px;
+ max-height:220px;
+ overflow-y:auto;
+ background:rgba(255,255,255,.97);
+ backdrop-filter:blur(10px);
+ -webkit-backdrop-filter:blur(10px);
+ border:1.5px solid #b8cbfa;
+ border-radius:15px;
+ padding:9px 11px;
+ box-shadow:0 12px 28px rgba(15,23,42,.22);
+}
+.floating-live-widget.expanded .flw-pill{display:none}
+.floating-live-widget.expanded .flw-card{display:block}
+.flw-card-head{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:6px;
+ padding-bottom:6px;
+ margin-bottom:7px;
+ border-bottom:1px solid var(--line);
+ font-size:11px;
+ font-weight:850;
+ color:#11683b;
+}
+.flw-min-hint{
+ font-size:10px;
+ color:var(--muted);
+ font-weight:700;
+}
+.flw-item{
+ margin-bottom:7px;
+}
+.flw-item:last-child{margin-bottom:0}
+.flw-item-row{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:6px;
+ font-size:12px;
+ font-weight:750;
+ color:var(--ink);
+ margin-bottom:3px;
+}
+.flw-item-name{
+ display:flex;
+ align-items:center;
+ gap:5px;
+ min-width:0;
+}
+.flw-item-name span.txt{
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+}
+.flw-item-frac{
+ font-size:11px;
+ font-weight:900;
+ font-variant-numeric:tabular-nums;
+ color:var(--accent);
+ flex-shrink:0;
+}
+.flw-item-frac.done{color:#15803d}
+.flw-mini-bar{
+ width:100%;
+ height:5px;
+ background:#e2e8f0;
+ border-radius:999px;
+ overflow:hidden;
+}
+.flw-mini-fill{
+ height:100%;
+ background:var(--accent);
+ border-radius:999px;
+ transition:width .25s ease;
+}
+.flw-mini-fill.done{background:#16a34a}
 
 /* =========================================================================
    TELA DE ENTRADA (LOGIN GOOGLE / APELIDO) E LOBBY DE SALAS + REGRAS
@@ -264,7 +375,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
  top:max(10px,env(safe-area-inset-top));
  left:0;
  right:0;
- z-index:95;
+ z-index:96;
  padding:0 12px;
  pointer-events:none;
  display:flex;
@@ -293,6 +404,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .notif-card.type-letter{border-color:#3157c8;background:linear-gradient(135deg,#f4f7ff 0%,#ffffff 65%)}
 .notif-card.type-start{border-color:#16834a;background:linear-gradient(135deg,#edfcf3 0%,#ffffff 65%)}
 .notif-card.type-end{border-color:#dc2626;background:linear-gradient(135deg,#fff2f2 0%,#ffffff 65%);animation:notifCardPop .36s ease}
+.notif-card.type-warn{border-color:#d97706;background:linear-gradient(135deg,#fffbeb 0%,#ffffff 65%);animation:notifCardPop .36s ease}
 @keyframes notifCardPop{
  0%,100%{transform:translateY(0)}
  25%{transform:translateY(3px) translateX(-4px)}
@@ -304,11 +416,13 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .type-letter .notif-badge{background:#dbe6ff;color:#1d40af}
 .type-start .notif-badge{background:#dcfce7;color:#15803d;font-size:15px;letter-spacing:.4px}
 .type-end .notif-badge{background:#fee2e2;color:#b91c1c;font-size:14px;letter-spacing:.3px}
+.type-warn .notif-badge{background:#fef3c7;color:#b45309;font-size:22px}
 .notif-main{flex:1;min-width:0}
 .notif-kicker{font-size:10px;font-weight:850;letter-spacing:.7px;text-transform:uppercase;margin-bottom:2px}
 .type-letter .notif-kicker{color:#2344a0}
 .type-start .notif-kicker{color:#15803d}
 .type-end .notif-kicker{color:#b91c1c}
+.type-warn .notif-kicker{color:#b45309}
 .notif-title{font-size:15px;font-weight:850;color:var(--ink);margin:0;line-height:1.25}
 .notif-desc{font-size:12px;color:#475569;line-height:1.38;margin:3px 0 0}
 .notif-points-inline{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
@@ -323,6 +437,179 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .type-letter .notif-bar{background:#3157c8}
 .type-start .notif-bar{background:#16834a}
 .type-end .notif-bar{background:#dc2626}
+.type-warn .notif-bar{background:#d97706}
+
+/* =========================================================================
+   OVERLAY EM TELA CHEIA: ESPERA DE FINALIZAÇÃO + NOTIFICAÇÃO PRÓXIMA RODADA
+   ========================================================================= */
+.fullscreen-modal{
+ position:fixed;
+ inset:0;
+ z-index:130;
+ background:rgba(15,23,42,.92);
+ backdrop-filter:blur(10px);
+ -webkit-backdrop-filter:blur(10px);
+ color:#fff;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ padding:24px 18px;
+ overflow-y:auto;
+}
+.fullscreen-modal[hidden]{display:none !important}
+.fs-close-btn{
+ position:fixed;
+ top:max(16px,env(safe-area-inset-top));
+ right:16px;
+ width:42px;
+ height:42px;
+ border-radius:50%;
+ background:rgba(255,255,255,.14);
+ color:#fff;
+ font-size:18px;
+ font-weight:900;
+ display:grid;
+ place-items:center;
+ border:1px solid rgba(255,255,255,.25);
+}
+.fs-close-btn:hover{background:rgba(255,255,255,.24)}
+.fs-card{
+ width:100%;
+ max-width:500px;
+ background:#1e293b;
+ border:1px solid rgba(255,255,255,.14);
+ border-radius:24px;
+ padding:24px 20px;
+ box-shadow:0 24px 60px rgba(0,0,0,.45);
+ text-align:center;
+}
+.fs-kicker{
+ display:inline-flex;
+ align-items:center;
+ gap:7px;
+ background:rgba(49,87,200,.35);
+ border:1px solid rgba(147,197,253,.4);
+ color:#bfdbfe;
+ font-size:11px;
+ font-weight:850;
+ letter-spacing:.7px;
+ text-transform:uppercase;
+ padding:5px 12px;
+ border-radius:999px;
+ margin-bottom:12px;
+}
+.fs-title{
+ font-size:23px;
+ font-weight:900;
+ margin:0 0 6px;
+ letter-spacing:-.4px;
+}
+.fs-sub{
+ font-size:13.5px;
+ color:#cbd5e1;
+ margin:0 0 18px;
+ line-height:1.45;
+}
+.fs-scores-grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:10px;
+ margin-bottom:18px;
+}
+.fs-score-box{
+ background:rgba(15,23,42,.65);
+ border:1px solid rgba(255,255,255,.1);
+ border-radius:16px;
+ padding:13px 10px;
+}
+.fs-score-lbl{
+ font-size:11.5px;
+ color:#94a3b8;
+ font-weight:700;
+}
+.fs-score-num{
+ font-size:26px;
+ font-weight:950;
+ color:#fff;
+ margin-top:4px;
+ font-variant-numeric:tabular-nums;
+}
+.fs-score-num.accent{color:#60a5fa}
+.fs-score-num.green{color:#4ade80}
+.fs-players-title{
+ text-align:left;
+ font-size:12px;
+ font-weight:800;
+ text-transform:uppercase;
+ letter-spacing:.6px;
+ color:#94a3b8;
+ margin:0 0 10px;
+}
+.fs-players-list{
+ display:flex;
+ flex-direction:column;
+ gap:8px;
+ text-align:left;
+ max-height:240px;
+ overflow-y:auto;
+}
+.fs-player-row{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ padding:11px 13px;
+ border-radius:14px;
+ background:rgba(15,23,42,.55);
+ border:1px solid rgba(255,255,255,.08);
+}
+.fs-player-row.done{
+ border-color:rgba(74,222,128,.35);
+ background:rgba(22,101,52,.22);
+}
+.fs-player-row.pending{
+ border-color:rgba(251,191,36,.35);
+ background:rgba(146,64,14,.2);
+}
+.fs-p-name{
+ font-weight:800;
+ font-size:14px;
+ color:#f8fafc;
+}
+.fs-p-status{
+ font-size:12px;
+ font-weight:750;
+ margin-top:2px;
+}
+.fs-player-row.done .fs-p-status{color:#4ade80}
+.fs-player-row.pending .fs-p-status{color:#fbbf24}
+.fs-p-badge{
+ font-size:11px;
+ font-weight:850;
+ padding:4px 9px;
+ border-radius:999px;
+ flex-shrink:0;
+}
+.fs-player-row.done .fs-p-badge{background:#16a34a;color:#fff}
+.fs-player-row.pending .fs-p-badge{background:#d97706;color:#fff}
+
+/* Tela cheia de celebração quando todos finalizam */
+.fullscreen-modal.next-round-mode{
+ background:linear-gradient(145deg,#0f172a 0%,#172554 55%,#14532d 100%);
+}
+.fs-next-icon{
+ width:74px;
+ height:74px;
+ border-radius:24px;
+ background:rgba(74,222,128,.18);
+ border:2px solid #4ade80;
+ display:grid;
+ place-items:center;
+ font-size:36px;
+ margin:0 auto 14px;
+ animation:letterLandPop .5s ease;
+}
 
 /* Cronômetro flutuante no canto superior direito e arrastável (SEMPRE VISÍVEL) */
 .floating-timer{
@@ -374,9 +661,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 @keyframes pulse{50%{background:#ffd9d5}}
 @media (max-width:480px){
- main{padding-top:80px}
+ main{padding-top:98px}
  .floating-timer{right:12px;top:max(12px,env(safe-area-inset-top));left:auto;width:186px;padding:9px 10px}
- .floating-menu-btn{left:12px;top:max(12px,env(safe-area-inset-top));padding:10px 14px;font-size:13px}
+ .floating-menu-btn{left:12px;top:max(12px,env(safe-area-inset-top));padding:9px 14px;font-size:13px}
+ .floating-live-widget{left:12px;top:calc(max(12px,env(safe-area-inset-top)) + 44px)}
  .ft-display{font-size:23px}
  .notif-badge{min-width:42px;height:42px;font-size:20px}
  .notif-title{font-size:14px}
@@ -571,7 +859,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
  background:linear-gradient(90deg,#16a34a,#22c55e);
 }
 
-/* Análise e gráfico */
+/* Análise e gráfico + Aproveitamento por categorias */
 .stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .stat-card{background:var(--soft);border-radius:12px;padding:11px 12px}
 .stat-label{font-size:11px;color:var(--muted);font-weight:650}
@@ -586,6 +874,54 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .bar-fill{width:22px;border-radius:7px 7px 0 0;transition:height .25s ease,background-color .2s ease;min-height:4px}
 .bar-axis-label{font-size:13px;font-weight:800;color:var(--accent);padding-top:6px}
 .bar-delta{font-size:10px;color:var(--muted);font-weight:700}
+
+/* Aproveitamento por categoria */
+.cat-perf-list{display:flex;flex-direction:column;gap:8px;margin:8px 0 16px}
+.cat-perf-card{
+ background:#fafbfe;
+ border:1px solid var(--line);
+ border-radius:12px;
+ padding:10px 12px;
+}
+.cat-perf-top{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ margin-bottom:5px;
+}
+.cat-perf-name{
+ font-size:13px;
+ font-weight:800;
+ color:var(--ink);
+}
+.cat-perf-pct{
+ font-size:13px;
+ font-weight:900;
+ font-variant-numeric:tabular-nums;
+ padding:2px 8px;
+ border-radius:999px;
+}
+.cat-perf-pct.high{background:#e8f7ee;color:#11683b}
+.cat-perf-pct.mid{background:#fff6df;color:#895900}
+.cat-perf-pct.low{background:#fff0ef;color:#a32119}
+.cat-perf-meta{
+ font-size:11.5px;
+ color:var(--muted);
+ margin-bottom:6px;
+}
+.cat-perf-track{
+ width:100%;
+ height:7px;
+ background:#e2e8f0;
+ border-radius:999px;
+ overflow:hidden;
+}
+.cat-perf-fill{
+ height:100%;
+ border-radius:999px;
+ transition:width .3s ease;
+}
 
 /* Competidores */
 .color-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;border:1px solid #00000022}
@@ -620,6 +956,53 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
    <button class="notif-close-btn" id="notifCloseBtn" type="button" aria-label="Fechar aviso">✕</button>
   </div>
   <div class="notif-bar-wrap"><div class="notif-bar" id="notifBar"></div></div>
+ </div>
+</div>
+
+<!-- =========================================================================
+     OVERLAY EM TELA CHEIA: ESPERA DOS PARTICIPANTES + PRÓXIMA RODADA
+     ========================================================================= -->
+<div class="fullscreen-modal" id="roundWaitingOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="fsRoundTitle">
+ <button class="fs-close-btn" id="fsCloseBtn" type="button" title="Fechar tela de espera" aria-label="Fechar">✕</button>
+
+ <!-- Estado 1: Aguardando todos concluírem a pontuação -->
+ <div class="fs-card" id="fsWaitingCard">
+  <div class="fs-kicker"><span class="online-pulse-dot"></span> RODADA ENVIADA</div>
+  <h2 class="fs-title" id="fsRoundTitle">Você concluiu a rodada!</h2>
+  <p class="fs-sub" id="fsRoundSub">Aguardando os outros participantes terminarem de marcar as pontuações...</p>
+
+  <div class="fs-scores-grid">
+   <div class="fs-score-box">
+    <div class="fs-score-lbl">Pontos desta rodada</div>
+    <div class="fs-score-num accent" id="fsMyRoundPts">0</div>
+   </div>
+   <div class="fs-score-box">
+    <div class="fs-score-lbl">Total no geral</div>
+    <div class="fs-score-num green" id="fsMyGrandPts">0</div>
+   </div>
+  </div>
+
+  <div class="fs-players-title">Status dos participantes ao vivo</div>
+  <div class="fs-players-list" id="fsPlayersStatusList"></div>
+ </div>
+
+ <!-- Estado 2: Todos finalizaram -> Próxima rodada -->
+ <div class="fs-card" id="fsAllDoneCard" hidden>
+  <div class="fs-next-icon">🎉</div>
+  <div class="fs-kicker" style="background:rgba(22,163,74,.35);border-color:#4ade80;color:#bbf7d0">TODOS CONCLUÍRAM</div>
+  <h2 class="fs-title">Rodada finalizada!</h2>
+  <p class="fs-sub" style="font-size:15px;color:#f1f5f9;font-weight:600">Vamos para a próxima rodada!</p>
+  <div class="fs-scores-grid" style="margin-bottom:14px">
+   <div class="fs-score-box">
+    <div class="fs-score-lbl">Sua rodada</div>
+    <div class="fs-score-num accent" id="fsDoneRoundPts">0</div>
+   </div>
+   <div class="fs-score-box">
+    <div class="fs-score-lbl">Seu total geral</div>
+    <div class="fs-score-num green" id="fsDoneGrandPts">0</div>
+   </div>
+  </div>
+  <button class="primary" id="fsGoNextBtn" type="button" style="width:100%;padding:14px;font-size:15px">Continuar para a próxima rodada</button>
  </div>
 </div>
 
@@ -735,6 +1118,22 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
  <!-- Botão flutuante fixo no canto superior esquerdo (nunca oculta com teclado) -->
  <button class="floating-menu-btn" id="openDrawerBtn" type="button" aria-expanded="false" aria-controls="sideDrawer">☰ Menu</button>
 
+ <!-- Atalho flutuante compacto "Ao vivo" abaixo do Menu (visível mesmo com teclado aberto; toque para expandir/minimizar) -->
+ <div class="floating-live-widget" id="floatingLiveWidget" role="region" aria-label="Progresso ao vivo dos jogadores">
+  <div class="flw-pill" title="Toque para ver o progresso dos jogadores">
+   <span class="online-pulse-dot"></span>
+   <span>Ao vivo</span>
+   <span id="flwPillCount" style="color:var(--accent)">0/11</span>
+  </div>
+  <div class="flw-card" title="Toque em qualquer lugar para minimizar">
+   <div class="flw-card-head">
+    <span style="display:inline-flex;align-items:center;gap:5px"><span class="online-pulse-dot"></span> Ao vivo</span>
+    <span class="flw-min-hint">– minimizar</span>
+   </div>
+   <div id="flwPlayersList"></div>
+  </div>
+ </div>
+
  <!-- Cronômetro flutuante no canto superior direito e minimizado por padrão (nunca oculta com teclado) -->
  <aside class="floating-timer compact" id="floatingTimer" aria-label="Cronômetro da rodada">
   <div class="ft-top" id="ftHeaderBar" title="Segure e arraste para mover, ou toque para expandir">
@@ -829,9 +1228,9 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
     <div id="historyList"></div>
    </div>
 
-   <!-- Aba: Análise -->
+   <!-- Aba: Análise (inclui aproveitamento por categorias + gráfico por letra) -->
    <div class="drawer-section" id="tab-analytics" hidden>
-    <div class="section-head"><h3>Análise por letra e rodadas</h3><span class="sub" id="analyticsRoundsLabel">0 rodadas</span></div>
+    <div class="section-head"><h3>Análise e aproveitamento</h3><span class="sub" id="analyticsRoundsLabel">0 rodadas</span></div>
     <div id="analyticsContent"></div>
    </div>
 
@@ -900,7 +1299,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
 
   <section class="panel">
    <div class="section-head"><h2>Minhas respostas e pontos</h2><span class="sub" id="count"></span></div>
-   <p class="hint">Digite sua resposta no teclado do celular e aperte Enter para ir para a próxima categoria. Depois, escolha a pontuação: 0 se errada ou vazia; 5 se alguém repetiu; 10 se ninguém repetiu.</p>
+   <p class="hint">Digite sua resposta no teclado do celular e aperte Enter para ir para a próxima categoria. Depois, marque obrigatoriamente a pontuação de todas as categorias (0, 5 ou 10 — toque de novo na mesma nota para desmarcar).</p>
    <div id="answers"></div>
    <div class="total"><span>Total desta rodada</span><strong id="roundTotal">0</strong></div>
    <div class="actions"><button class="primary" id="saveRound" type="button">Finalizar e salvar rodada</button><button class="secondary" id="newRound" type="button">Nova rodada</button></div>
@@ -973,11 +1372,10 @@ const RANDOM_CATEGORY_POOL=[
  'Filme','Jogo','Banda ou Cantor','Música','Sentimento','Qualidade','Defeito',
  'Material Escolar','Meio de Transporte','Profissão','Cor','Fruta','Legume'
 ];
-// Letras difíceis incluindo X e Z
 const HARD_LETTERS=['Y','K','W','X','Z'];
 const ALPHABET='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const CODE_CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const KEY='minha-adedonha-firebase-v2';
+const KEY='minha-adedonha-firebase-v3';
 const NICK_KEY='minha-adedonha-guest-nick';
 
 function generateRoomCode(){
@@ -996,7 +1394,7 @@ function createInitialState(){
   usedLetters:[],
   excludedHardLetters:[...HARD_LETTERS],
   answers:{},
-  scores:{},
+  scores:{}, // Sem pontuação padrão (chaves ausentes = nenhuma nota selecionada)
   history:[]
  };
 }
@@ -1019,7 +1417,7 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function normChar(ch){return String(ch||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase()}
 
 // Sessão do jogador (Google ou Apelido)
-let currentUser = null; // { uid, displayName, email, photoURL, isGuest }
+let currentUser = null;
 let guestNickname = localStorage.getItem(NICK_KEY) || '';
 let currentRoomCode = null;
 let roomData = null;
@@ -1031,15 +1429,24 @@ let liveProgressDebounce = null;
 let heartbeatInterval = null;
 let isDrawingAnimation = false;
 
+// Estado da tela cheia de espera de fim de rodada
+let currentRoundNum = 1;
+let isWaitingForOthers = false;
+let lastSubmittedRoundPts = 0;
+let lastSubmittedGrandPts = 0;
+let waitingOverlayDismissedForRound = null;
+let allDoneTransitionScheduled = false;
+
 function isInRoom(){ return Boolean(currentUser && currentRoomCode && roomData); }
 function isHost(){ return Boolean(isInRoom() && roomData.hostUid === currentUser.uid); }
 function canControlRoom(){ return !isInRoom() || isHost(); }
 
 // =========================================================================
-// 2A. GARANTIA DE VISIBILIDADE DO MENU E CRONÔMETRO COM TECLADO ABERTO
+// 2A. GARANTIA DE VISIBILIDADE DO MENU, ATALHO "AO VIVO" E CRONÔMETRO COM TECLADO
 // =========================================================================
 function keepFloatingHudVisible(){
  const menuBtn = document.getElementById('openDrawerBtn');
+ const liveWidget = document.getElementById('floatingLiveWidget');
  const timerBox = document.getElementById('floatingTimer');
  const notifWrap = document.getElementById('notifOverlay');
  if(!menuBtn || !timerBox) return;
@@ -1053,6 +1460,13 @@ function keepFloatingHudVisible(){
  menuBtn.style.visibility = 'visible';
  menuBtn.style.opacity = '1';
  menuBtn.style.transform = `translate3d(0, ${offsetY}px, 0)`;
+
+ if(liveWidget){
+  liveWidget.style.display = 'block';
+  liveWidget.style.visibility = 'visible';
+  liveWidget.style.opacity = '1';
+  liveWidget.style.transform = `translate3d(0, ${offsetY}px, 0)`;
+ }
 
  timerBox.style.display = 'block';
  timerBox.style.visibility = 'visible';
@@ -1080,6 +1494,13 @@ window.addEventListener('focusin', () => {
 });
 window.addEventListener('focusout', () => {
  setTimeout(keepFloatingHudVisible, 120);
+});
+
+// Clique em qualquer lugar do atalho flutuante "Ao vivo" alterna entre compacto e expandido
+const floatingLiveWidget = document.getElementById('floatingLiveWidget');
+floatingLiveWidget.addEventListener('click', (e) => {
+ e.stopPropagation();
+ floatingLiveWidget.classList.toggle('expanded');
 });
 
 // =========================================================================
@@ -1119,7 +1540,6 @@ function updateScreenRouting(){
   return;
  }
 
- // Dentro de uma sala ativa -> mostra tela da partida
  entryScreen.hidden = true;
  gameScreen.hidden = false;
  keepFloatingHudVisible();
@@ -1212,11 +1632,13 @@ function playCue(kind){
    ? [{f:587.33,t:0,d:.14},{f:880,t:.15,d:.24}]
    : kind === 'start'
    ? [{f:659.25,t:0,d:.12},{f:783.99,t:.13,d:.12},{f:1046.5,t:.26,d:.22}]
+   : kind === 'warn'
+   ? [{f:392,t:0,d:.14},{f:311.13,t:.16,d:.22}]
    : [{f:880,t:0,d:.22},{f:659.25,t:.26,d:.22},{f:523.25,t:.52,d:.35}];
   notes.forEach(n=>{
    const o = ctx.createOscillator(), g = ctx.createGain();
    o.connect(g); g.connect(ctx.destination);
-   o.type = kind === 'end' ? 'sawtooth' : 'triangle';
+   o.type = (kind === 'end' || kind === 'warn') ? 'sawtooth' : 'triangle';
    o.frequency.value = n.f;
    g.gain.value = kind === 'tick' ? .04 : .11;
    o.start(ctx.currentTime + n.t);
@@ -1225,14 +1647,22 @@ function playCue(kind){
  }catch(e){}
 }
 
-function showBannerNotification(type, letterValue, durationMs = 4500){
+function showBannerNotification(type, letterValue, durationMs = 4500, customTitle = '', customDesc = ''){
  clearTimeout(notifAutoCloseTimer);
  const ltr = String(letterValue || state.letter || state.drawnLetter || '').trim().toUpperCase();
 
- notifCard.classList.remove('type-letter','type-start','type-end');
+ notifCard.classList.remove('type-letter','type-start','type-end','type-warn');
  notifPointsBox.hidden = true;
 
- if(type === 'letter'){
+ if(type === 'warn'){
+  notifCard.classList.add('type-warn');
+  notifKicker.textContent = '⚠️ PONTUAÇÃO OBRIGATÓRIA';
+  notifBadge.textContent = '!';
+  notifTitle.textContent = customTitle || 'Marque a pontuação de todas as categorias';
+  notifDesc.textContent = customDesc || 'Selecione 0, 5 ou 10 pontos em todas as categorias antes de finalizar a rodada.';
+  playCue('warn');
+  try{if(navigator.vibrate)navigator.vibrate([120,60,120])}catch(e){}
+ } else if(type === 'letter'){
   notifCard.classList.add('type-letter');
   notifKicker.textContent = '🎲 LETRA SORTEADA';
   notifBadge.textContent = ltr || '?';
@@ -1309,6 +1739,10 @@ function getFilledCategoriesCount(){
  return state.categories.filter(c => String(state.answers[c.id] || '').trim().length > 0).length;
 }
 
+function getScoredCategoriesCount(){
+ return state.categories.filter(c => isScoreSelected(c.id)).length;
+}
+
 async function syncRoomUpdate(patch){
  if(!isInRoom() || !isHost()) return;
  try{
@@ -1321,7 +1755,7 @@ async function syncRoomUpdate(patch){
  }
 }
 
-async function syncMyPlayerDoc(){
+async function syncMyPlayerDoc(extraFields = {}){
  if(!isInRoom()) return;
  try{
   const myHistorySummary = [...state.history].reverse().map((r, idx)=>({
@@ -1330,6 +1764,7 @@ async function syncMyPlayerDoc(){
    total: Number(r.total || 0)
   }));
   const filledCount = getFilledCategoriesCount();
+  const scoredCount = getScoredCategoriesCount();
   const totalCats = state.categories.length;
 
   await setDoc(doc(db, 'salas', currentRoomCode, 'jogadores', currentUser.uid), {
@@ -1340,11 +1775,13 @@ async function syncMyPlayerDoc(){
    currentRoundTotal: totals(),
    grandTotal: grand(),
    filledCount,
+   scoredCount,
    totalCategories: totalCats,
    online: true,
    lastSeenMs: Date.now(),
    rounds: myHistorySummary,
-   updatedAt: serverTimestamp()
+   updatedAt: serverTimestamp(),
+   ...extraFields
   }, { merge: true });
  }catch(err){
   console.error('Erro ao sincronizar jogador:', err);
@@ -1388,6 +1825,7 @@ async function createRoom(){
   code,
   hostUid: currentUser.uid,
   hostName: currentUser.displayName || 'Anfitrião',
+  roundNumber: 1,
   letter: '',
   drawnLetter: '',
   usedLetters: state.usedLetters || [],
@@ -1424,6 +1862,8 @@ async function enterRoom(rawCode){
 
  leaveRoomListeners();
  currentRoomCode = code;
+ const initialData = snap.data();
+ currentRoundNum = Number(initialData.roundNumber || 1);
 
  const url = new URL(window.location.href);
  url.searchParams.set('sala', code);
@@ -1437,7 +1877,9 @@ async function enterRoom(rawCode){
   currentRoundTotal: totals(),
   grandTotal: grand(),
   filledCount: getFilledCategoriesCount(),
+  scoredCount: getScoredCategoriesCount(),
   totalCategories: state.categories.length,
+  completedRound: 0,
   online: true,
   lastSeenMs: Date.now(),
   rounds: [...state.history].reverse().map((r, idx)=>({
@@ -1463,6 +1905,7 @@ async function enterRoom(rawCode){
   updateScreenRouting();
   renderOnlineUI();
   render();
+  evaluateWaitingOverlayState();
  });
 
  unsubMembers = onSnapshot(collection(db, 'salas', code, 'jogadores'), (colSnap)=>{
@@ -1470,6 +1913,7 @@ async function enterRoom(rawCode){
   renderOnlineUI();
   renderLiveRoundTab();
   renderCompetitors();
+  evaluateWaitingOverlayState();
  });
 }
 
@@ -1492,6 +1936,8 @@ async function leaveRoom(){
  currentRoomCode = null;
  roomData = null;
  roomMembers = [];
+ isWaitingForOthers = false;
+ hideRoundWaitingOverlay();
  closeDrawer();
  const url = new URL(window.location.href);
  url.searchParams.delete('sala');
@@ -1501,6 +1947,9 @@ async function leaveRoom(){
 
 function applyRemoteRoomState(data){
  if(!data) return;
+ if(typeof data.roundNumber === 'number' && data.roundNumber !== currentRoundNum){
+  currentRoundNum = data.roundNumber;
+ }
  if(!isDrawingAnimation && typeof data.letter === 'string' && state.letter !== data.letter){
   state.letter = data.letter;
  }
@@ -1741,7 +2190,7 @@ window.addEventListener('beforeunload', () => {
 });
 
 // =========================================================================
-// 4. LÓGICA DO JOGO, SORTEADOR (MENU + ATALHO 3S), RODADA ATUAL E PLACARES
+// 4. LÓGICA DO JOGO, PONTUAÇÃO TOGGLE, TELA CHEIA DE ESPERA E ANÁLISE
 // =========================================================================
 function getActivePool(){
  return ALPHABET.filter(ch=>!state.excludedHardLetters.includes(ch));
@@ -1834,79 +2283,136 @@ document.querySelectorAll('.drawer-tab').forEach(btn=>{
  btn.onclick=()=>selectTab(btn.dataset.tab);
 });
 
-const scoreValue=id=>Number(state.scores[id]||0);
-function totals(){return Object.values(state.scores).reduce((a,b)=>a+Number(b||0),0)}
+// Verifica se a categoria tem alguma pontuação explicitamente selecionada (0, 5 ou 10)
+function isScoreSelected(id){
+ const v = state.scores[id];
+ return v === 0 || v === 5 || v === 10;
+}
+const scoreValue=id=>isScoreSelected(id) ? Number(state.scores[id]) : 0;
+function totals(){
+ return state.categories.reduce((sum,c)=> sum + (isScoreSelected(c.id) ? Number(state.scores[c.id]) : 0), 0);
+}
 function grand(){return state.history.reduce((sum,r)=>sum+Number(r.total||0),0)}
 
-function renderLiveRoundTab(){
- const container = document.getElementById('liveRoundPlayersList');
- if(!container) return;
-
- const totalCats = state.categories.length;
- const myFilled = getFilledCategoriesCount();
-
- if(!isInRoom()){
-  const pct = totalCats > 0 ? Math.min(100, Math.round((myFilled / totalCats) * 100)) : 0;
-  const isDone = totalCats > 0 && myFilled >= totalCats;
-  container.innerHTML = `
-   <div class="live-player-card is-me">
-    <div class="live-player-top">
-     <div class="live-player-name">
-      <span class="online-pulse-dot" title="Online"></span>
-      <span class="name-txt">Eu</span>
-     </div>
-     <span class="live-fraction ${isDone ? 'done' : ''}">${myFilled}/${totalCats}</span>
-    </div>
-    <div class="live-progress-track">
-     <div class="live-progress-fill ${isDone ? 'done' : ''}" style="width:${pct}%"></div>
-    </div>
-   </div>
-  `;
-  return;
- }
-
+function getOnlineActiveMembers(){
+ if(!isInRoom()) return [];
  const now = Date.now();
- const activeMembers = roomMembers.filter(m => {
+ const active = roomMembers.filter(m => {
   if(m.uid === currentUser.uid) return true;
   if(m.online === false) return false;
   if(m.lastSeenMs && (now - Number(m.lastSeenMs)) > 120000) return false;
   return true;
  });
-
- activeMembers.sort((a, b) => {
+ active.sort((a, b) => {
   if(a.uid === currentUser.uid) return -1;
   if(b.uid === currentUser.uid) return 1;
   return Number(b.filledCount || 0) - Number(a.filledCount || 0);
  });
+ return active;
+}
 
- if(!activeMembers.length){
-  container.innerHTML = '<div class="empty">Nenhum jogador online no momento.</div>';
+// Atualiza tanto a aba "Rodada atual" no menu quanto o atalho flutuante compacto "Ao vivo"
+function renderLiveRoundTab(){
+ const container = document.getElementById('liveRoundPlayersList');
+ const flwList = document.getElementById('flwPlayersList');
+ const flwPillCount = document.getElementById('flwPillCount');
+
+ const totalCats = state.categories.length;
+ const myFilled = getFilledCategoriesCount();
+
+ if(flwPillCount){
+  flwPillCount.textContent = `${myFilled}/${totalCats}`;
+ }
+
+ if(!isInRoom()){
+  const pct = totalCats > 0 ? Math.min(100, Math.round((myFilled / totalCats) * 100)) : 0;
+  const isDone = totalCats > 0 && myFilled >= totalCats;
+
+  if(container){
+   container.innerHTML = `
+    <div class="live-player-card is-me">
+     <div class="live-player-top">
+      <div class="live-player-name">
+       <span class="online-pulse-dot" title="Online"></span>
+       <span class="name-txt">Eu</span>
+      </div>
+      <span class="live-fraction ${isDone ? 'done' : ''}">${myFilled}/${totalCats}</span>
+     </div>
+     <div class="live-progress-track">
+      <div class="live-progress-fill ${isDone ? 'done' : ''}" style="width:${pct}%"></div>
+     </div>
+    </div>
+   `;
+  }
+
+  if(flwList){
+   flwList.innerHTML = `
+    <div class="flw-item">
+     <div class="flw-item-row">
+      <span class="flw-item-name"><span class="online-pulse-dot"></span><span class="txt">Eu</span></span>
+      <span class="flw-item-frac ${isDone ? 'done' : ''}">${myFilled}/${totalCats}</span>
+     </div>
+     <div class="flw-mini-bar"><div class="flw-mini-fill ${isDone ? 'done' : ''}" style="width:${pct}%"></div></div>
+    </div>
+   `;
+  }
   return;
  }
 
- container.innerHTML = activeMembers.map(m => {
-  const isMe = m.uid === currentUser.uid;
-  const displayName = isMe ? 'Eu' : (m.name || 'Jogador');
-  const filled = isMe ? myFilled : Number(m.filledCount || 0);
-  const denom = totalCats || Number(m.totalCategories || 11);
-  const pct = denom > 0 ? Math.min(100, Math.round((filled / denom) * 100)) : 0;
-  const isDone = denom > 0 && filled >= denom;
+ const activeMembers = getOnlineActiveMembers();
 
-  return `
-   <div class="live-player-card ${isMe ? 'is-me' : ''}">
-    <div class="live-player-top">
-     <div class="live-player-name">
-      <span class="online-pulse-dot" title="Online ao vivo"></span>
-      <span class="name-txt">${esc(displayName)}</span>
+ if(!activeMembers.length){
+  if(container) container.innerHTML = '<div class="empty">Nenhum jogador online no momento.</div>';
+  if(flwList) flwList.innerHTML = '<div style="font-size:11px;color:var(--muted)">Nenhum jogador online.</div>';
+  return;
+ }
+
+ if(container){
+  container.innerHTML = activeMembers.map(m => {
+   const isMe = m.uid === currentUser.uid;
+   const displayName = isMe ? 'Eu' : (m.name || 'Jogador');
+   const filled = isMe ? myFilled : Number(m.filledCount || 0);
+   const denom = totalCats || Number(m.totalCategories || 11);
+   const pct = denom > 0 ? Math.min(100, Math.round((filled / denom) * 100)) : 0;
+   const isDone = denom > 0 && filled >= denom;
+
+   return `
+    <div class="live-player-card ${isMe ? 'is-me' : ''}">
+     <div class="live-player-top">
+      <div class="live-player-name">
+       <span class="online-pulse-dot" title="Online ao vivo"></span>
+       <span class="name-txt">${esc(displayName)}</span>
+      </div>
+      <span class="live-fraction ${isDone ? 'done' : ''}">${filled}/${denom}</span>
      </div>
-     <span class="live-fraction ${isDone ? 'done' : ''}">${filled}/${denom}</span>
+     <div class="live-progress-track">
+      <div class="live-progress-fill ${isDone ? 'done' : ''}" style="width:${pct}%"></div>
+     </div>
     </div>
-    <div class="live-progress-track">
-     <div class="live-progress-fill ${isDone ? 'done' : ''}" style="width:${pct}%"></div>
+   `;
+  }).join('');
+ }
+
+ if(flwList){
+  flwList.innerHTML = activeMembers.map(m => {
+   const isMe = m.uid === currentUser.uid;
+   const displayName = isMe ? 'Eu' : (m.name || 'Jogador');
+   const filled = isMe ? myFilled : Number(m.filledCount || 0);
+   const denom = totalCats || Number(m.totalCategories || 11);
+   const pct = denom > 0 ? Math.min(100, Math.round((filled / denom) * 100)) : 0;
+   const isDone = denom > 0 && filled >= denom;
+
+   return `
+    <div class="flw-item">
+     <div class="flw-item-row">
+      <span class="flw-item-name"><span class="online-pulse-dot"></span><span class="txt">${esc(displayName)}</span></span>
+      <span class="flw-item-frac ${isDone ? 'done' : ''}">${filled}/${denom}</span>
+     </div>
+     <div class="flw-mini-bar"><div class="flw-mini-fill ${isDone ? 'done' : ''}" style="width:${pct}%"></div></div>
     </div>
-   </div>
-  `;
- }).join('');
+   `;
+  }).join('');
+ }
 }
 
 function renderHardChips(){
@@ -1948,7 +2454,31 @@ function render(){
  const catLabel=state.categories.length+' categorias';
  document.getElementById('count').textContent=catLabel;
  document.getElementById('drawerCatCount').textContent=catLabel;
- answers.innerHTML=state.categories.length?state.categories.map((c,i)=>{const score=scoreValue(c.id);const enterHint=i<state.categories.length-1?'next':'done';return `<div class="field"><div class="field-top"><label for="a${c.id}">${i+1}. ${esc(c.name)}</label></div><input type="text" id="a${c.id}" data-answer="${c.id}" data-cat-title="${esc(c.name)}" value="${esc(state.answers[c.id]||'')}" placeholder="Sua resposta..." enterkeyhint="${enterHint}" autocomplete="off" autocorrect="on" autocapitalize="words" spellcheck="true"><div class="letter-warn" data-warn="${c.id}" role="alert"></div><div class="score-row"><button class="score-btn ${score===0?'active':''}" data-pick="${c.id}" data-score="0">0 pts</button><button class="score-btn ${score===5?'active':''}" data-pick="${c.id}" data-score="5">5 pts</button><button class="score-btn ${score===10?'active':''}" data-pick="${c.id}" data-score="10">10 pts</button></div><div class="score-label">${score===0?'Errada ou não preenchida':score===5?'Palavra repetida':score===10?'Palavra válida e exclusiva':'Selecione os pontos'}</div></div>`}).join(''):'<div class="empty">Adicione categorias para começar.</div>';
+
+ answers.innerHTML=state.categories.length?state.categories.map((c,i)=>{
+  const hasScore = isScoreSelected(c.id);
+  const score = hasScore ? Number(state.scores[c.id]) : null;
+  const enterHint=i<state.categories.length-1?'next':'done';
+  const labelTxt = !hasScore
+   ? '⚠️ Selecione 0, 5 ou 10 pontos'
+   : score===0
+   ? 'Errada ou não preenchida (0 pts)'
+   : score===5
+   ? 'Palavra repetida (5 pts)'
+   : 'Palavra válida e exclusiva (10 pts)';
+
+  return `<div class="field" data-field="${c.id}">
+   <div class="field-top"><label for="a${c.id}">${i+1}. ${esc(c.name)}</label></div>
+   <input type="text" id="a${c.id}" data-answer="${c.id}" data-cat-title="${esc(c.name)}" value="${esc(state.answers[c.id]||'')}" placeholder="Sua resposta..." enterkeyhint="${enterHint}" autocomplete="off" autocorrect="on" autocapitalize="words" spellcheck="true">
+   <div class="letter-warn" data-warn="${c.id}" role="alert"></div>
+   <div class="score-row">
+    <button type="button" class="score-btn ${score===0?'active':''}" data-pick="${c.id}" data-score="0">0 pts</button>
+    <button type="button" class="score-btn ${score===5?'active':''}" data-pick="${c.id}" data-score="5">5 pts</button>
+    <button type="button" class="score-btn ${score===10?'active':''}" data-pick="${c.id}" data-score="10">10 pts</button>
+   </div>
+   <div class="score-label ${!hasScore?'unscored':''}">${labelTxt}</div>
+  </div>`;
+ }).join(''):'<div class="empty">Adicione categorias para começar.</div>';
 
  const catDisabled = canControlRoom() ? '' : 'disabled';
  list.innerHTML=state.categories.map((c)=>`<div class="category-row"><input type="text" aria-label="Nome da categoria" data-category="${c.id}" value="${esc(c.name)}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" ${catDisabled}><button class="danger small" data-delete="${c.id}" ${catDisabled}>Excluir</button></div>`).join('');
@@ -1979,6 +2509,9 @@ function renderHistory(){
  el.innerHTML=state.history.map((r,i)=>`<div class="history-item"><div class="section-head"><div class="history-title">Rodada ${state.history.length-i} · Letra ${esc(r.letter||'—')}</div><strong>${Number(r.total||0)} pts</strong></div><div class="sub">${esc(r.date||'')}</div><div class="history-detail">${(r.entries||[]).map(e=>`<b>${esc(e.category)}:</b> ${esc(e.answer||'—')} (${e.score} pts)`).join('<br>')}</div><button class="ghost small" data-restore="${i}">Carregar esta rodada</button></div>`).join('');
 }
 
+// =========================================================================
+// ABA ANÁLISE: APROVEITAMENTO POR CATEGORIAS + PONTOS E EVOLUÇÃO POR LETRA
+// =========================================================================
 function renderAnalytics(){
  const container=document.getElementById('analyticsContent');
  const labelEl=document.getElementById('analyticsRoundsLabel');
@@ -1986,10 +2519,48 @@ function renderAnalytics(){
  labelEl.textContent=ordered.length+(ordered.length===1?' rodada':' rodadas');
 
  if(!ordered.length){
-  container.innerHTML='<div class="empty">Conclua e salve rodadas na folha principal para ver a análise por letra e o gráfico.</div>';
+  container.innerHTML='<div class="empty">Conclua e salve rodadas na folha principal para ver o aproveitamento por categorias, a análise por letra e o gráfico.</div>';
   return;
  }
 
+ // 1. Aproveitamento por categoria (soma dos pontos / (10 * letras jogadas na categoria))
+ const catStatsMap = new Map();
+ ordered.forEach(r => {
+  (r.entries || []).forEach(e => {
+   const catName = String(e.category || '').trim();
+   if(!catName) return;
+   const prev = catStatsMap.get(catName) || { name: catName, earned: 0, maxPossible: 0, count: 0 };
+   prev.earned += Number(e.score || 0);
+   prev.maxPossible += 10;
+   prev.count += 1;
+   catStatsMap.set(catName, prev);
+  });
+ });
+
+ const catPerfArray = Array.from(catStatsMap.values()).map(item => {
+  const pct = item.maxPossible > 0 ? Math.round((item.earned / item.maxPossible) * 100) : 0;
+  return { ...item, pct };
+ }).sort((a, b) => b.pct - a.pct || b.earned - a.earned);
+
+ const catPerfHtml = catPerfArray.map(c => {
+  const tier = c.pct >= 70 ? 'high' : c.pct >= 40 ? 'mid' : 'low';
+  const fillCol = c.pct >= 70 ? 'var(--green)' : c.pct >= 40 ? '#d97706' : 'var(--danger)';
+  const letrasTxt = c.count === 1 ? '1 letra' : `${c.count} letras`;
+  return `
+   <div class="cat-perf-card">
+    <div class="cat-perf-top">
+     <span class="cat-perf-name">${esc(c.name)}</span>
+     <span class="cat-perf-pct ${tier}">${c.pct}%</span>
+    </div>
+    <div class="cat-perf-meta">${c.earned} de ${c.maxPossible} pts possíveis · ${letrasTxt}</div>
+    <div class="cat-perf-track">
+     <div class="cat-perf-fill" style="width:${c.pct}%;background:${fillCol}"></div>
+    </div>
+   </div>
+  `;
+ }).join('');
+
+ // 2. Análise por letra
  const byLetterMap=new Map();
  ordered.forEach(r=>{
   const ltr=(r.letter||'—').trim()||'—';
@@ -2036,6 +2607,11 @@ function renderAnalytics(){
     <div class="stat-val">${esc(minItem.letter)} (${minItem.pts} pts)</div>
    </div>
   </div>
+
+  <div class="sub" style="margin-bottom:4px;font-weight:700">🎯 Aproveitamento por categorias</div>
+  <div class="hint" style="margin:0 0 8px">Percentual calculado com base nos pontos feitos em relação ao máximo (10 pts por letra jogada).</div>
+  <div class="cat-perf-list">${catPerfHtml}</div>
+
   <div class="sub" style="margin-bottom:6px;font-weight:700">Pontos feitos em cada letra</div>
   <div class="letter-pills">${pillsHtml}</div>
   <div class="sub" style="margin-bottom:4px;font-weight:700">Evolução por letra das rodadas (subindo ou descendo)</div>
@@ -2150,8 +2726,6 @@ quickDrawBtn.onclick = () => {
  function animateStep(now){
   const elapsed = now - startTime;
   const progress = Math.min(1, elapsed / totalDurationMs);
-
-  // Intervalo começa rápido (55ms) e desacelera suavemente no final (~260ms)
   const stepInterval = 55 + Math.pow(progress, 2.3) * 210;
 
   if(now - lastStepAt >= stepInterval){
@@ -2301,11 +2875,20 @@ answers.addEventListener('keydown',e=>{
  }
 });
 
+// Clique nos botões de pontuação (0, 5, 10):
+// - Se clicar em um não selecionado -> seleciona
+// - Se clicar no mesmo já selecionado -> desmarca (volta a não selecionar nenhum)
 answers.addEventListener('click',async e=>{
  const id=e.target.dataset.pick;
  if(id===undefined)return;
- const score=Number(e.target.dataset.score);
- state.scores[id]=score;
+ const clickedScore=Number(e.target.dataset.score);
+
+ if(state.scores[id] === clickedScore){
+  delete state.scores[id];
+ } else {
+  state.scores[id] = clickedScore;
+ }
+
  persist();
  render();
  await syncMyPlayerDoc();
@@ -2370,21 +2953,189 @@ async function clearRound(){
  persist();
  render();
  if(canControlRoom()) await syncRoomUpdate({ letter: '' });
- await syncMyPlayerDoc();
+ await syncMyPlayerDoc({
+  filledCount: 0,
+  scoredCount: 0,
+  currentRoundTotal: 0
+ });
  window.scrollTo({top:0,behavior:'smooth'});
 }
 
-document.getElementById('saveRound').onclick=async ()=>{
- if(!state.letter&&!Object.values(state.answers).some(v=>String(v).trim())){
-  alert('Preencha pelo menos a letra ou uma resposta antes de salvar.');
+// =========================================================================
+// TELA CHEIA DE ESPERA E TRANSIÇÃO AUTOMÁTICA PARA A PRÓXIMA RODADA
+// =========================================================================
+const roundWaitingOverlay = document.getElementById('roundWaitingOverlay');
+const fsWaitingCard = document.getElementById('fsWaitingCard');
+const fsAllDoneCard = document.getElementById('fsAllDoneCard');
+const fsCloseBtn = document.getElementById('fsCloseBtn');
+const fsGoNextBtn = document.getElementById('fsGoNextBtn');
+
+function hideRoundWaitingOverlay(){
+ roundWaitingOverlay.hidden = true;
+ roundWaitingOverlay.classList.remove('next-round-mode');
+ fsWaitingCard.hidden = false;
+ fsAllDoneCard.hidden = true;
+}
+
+fsCloseBtn.addEventListener('click', () => {
+ if(confirm('Deseja realmente sair desta tela de acompanhamento da rodada?')){
+  waitingOverlayDismissedForRound = currentRoundNum;
+  isWaitingForOthers = false;
+  hideRoundWaitingOverlay();
+ }
+});
+
+fsGoNextBtn.addEventListener('click', async () => {
+ await advanceToNextRound();
+});
+
+async function advanceToNextRound(){
+ isWaitingForOthers = false;
+ allDoneTransitionScheduled = false;
+ hideRoundWaitingOverlay();
+ await clearRound();
+}
+
+function evaluateWaitingOverlayState(){
+ if(!isWaitingForOthers || waitingOverlayDismissedForRound === currentRoundNum){
   return;
  }
- state.history.unshift(saveCurrent());
+
+ roundWaitingOverlay.hidden = false;
+ document.getElementById('fsMyRoundPts').textContent = lastSubmittedRoundPts;
+ document.getElementById('fsMyGrandPts').textContent = lastSubmittedGrandPts;
+ document.getElementById('fsDoneRoundPts').textContent = lastSubmittedRoundPts;
+ document.getElementById('fsDoneGrandPts').textContent = lastSubmittedGrandPts;
+
+ if(!isInRoom()){
+  // Modo solo/offline: mostra imediatamente "Rodada finalizada! Vamos para a próxima"
+  roundWaitingOverlay.classList.add('next-round-mode');
+  fsWaitingCard.hidden = true;
+  fsAllDoneCard.hidden = false;
+  if(!allDoneTransitionScheduled){
+   allDoneTransitionScheduled = true;
+   playCue('start');
+   setTimeout(() => {
+    if(isWaitingForOthers) advanceToNextRound();
+   }, 2600);
+  }
+  return;
+ }
+
+ const activeMembers = getOnlineActiveMembers();
+ const totalCats = state.categories.length;
+
+ const listHtml = activeMembers.map(m => {
+  const isMe = m.uid === currentUser.uid;
+  const name = isMe ? `${m.name || 'Você'} (Você)` : (m.name || 'Jogador');
+  const finishedThisRound = isMe || Number(m.completedRound || 0) >= currentRoundNum;
+  const scored = Number(m.scoredCount || 0);
+  const denom = totalCats || Number(m.totalCategories || 11);
+
+  if(finishedThisRound){
+   return `
+    <div class="fs-player-row done">
+     <div>
+      <div class="fs-p-name">${esc(name)}</div>
+      <div class="fs-p-status">✓ Já concluiu a rodada e está esperando</div>
+     </div>
+     <span class="fs-p-badge">Concluído</span>
+    </div>
+   `;
+  } else {
+   return `
+    <div class="fs-player-row pending">
+     <div>
+      <div class="fs-p-name">${esc(name)}</div>
+      <div class="fs-p-status">⏳ Marcando as pontuações... (${scored}/${denom})</div>
+     </div>
+     <span class="fs-p-badge">Pontuando</span>
+    </div>
+   `;
+  }
+ }).join('');
+
+ document.getElementById('fsPlayersStatusList').innerHTML = listHtml;
+
+ const allFinished = activeMembers.length > 0 && activeMembers.every(m => {
+  if(m.uid === currentUser.uid) return true;
+  return Number(m.completedRound || 0) >= currentRoundNum;
+ });
+
+ if(allFinished){
+  roundWaitingOverlay.classList.add('next-round-mode');
+  fsWaitingCard.hidden = true;
+  fsAllDoneCard.hidden = false;
+
+  if(!allDoneTransitionScheduled){
+   allDoneTransitionScheduled = true;
+   playCue('start');
+   if(isHost()){
+    syncRoomUpdate({ roundNumber: currentRoundNum + 1 });
+   }
+   setTimeout(() => {
+    if(isWaitingForOthers) advanceToNextRound();
+   }, 2800);
+  }
+ } else {
+  roundWaitingOverlay.classList.remove('next-round-mode');
+  fsWaitingCard.hidden = false;
+  fsAllDoneCard.hidden = true;
+ }
+}
+
+// Botão "Finalizar e salvar rodada" com validação obrigatória de todas as pontuações
+document.getElementById('saveRound').onclick=async ()=>{
+ const missingCats = state.categories.filter(c => !isScoreSelected(c.id));
+
+ if(missingCats.length > 0){
+  // Destaca os campos sem pontuação e leva o usuário até o primeiro pendente
+  answers.querySelectorAll('.field').forEach(f => f.classList.remove('missing-score'));
+  missingCats.forEach(c => {
+   const fieldEl = answers.querySelector(`[data-field="${c.id}"]`);
+   if(fieldEl) fieldEl.classList.add('missing-score');
+  });
+
+  const firstMissingEl = answers.querySelector(`[data-field="${missingCats[0].id}"]`);
+  if(firstMissingEl){
+   firstMissingEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  const faltamTxt = missingCats.length === 1
+   ? `Falta marcar a pontuação em 1 categoria (${missingCats[0].name}).`
+   : `Falta marcar a pontuação em ${missingCats.length} categorias.`;
+
+  showBannerNotification(
+   'warn',
+   '',
+   4500,
+   'Marque todas as pontuações!',
+   `${faltamTxt} Escolha 0, 5 ou 10 pontos em cada categoria para finalizar a rodada.`
+  );
+  return;
+ }
+
+ // Todas as categorias pontuadas -> salva e abre a tela cheia de acompanhamento
+ const roundSnapshot = saveCurrent();
+ lastSubmittedRoundPts = roundSnapshot.total;
+ state.history.unshift(roundSnapshot);
  state.history=state.history.slice(0,200);
+ lastSubmittedGrandPts = grand();
  persist();
- await syncMyPlayerDoc();
- await clearRound();
- alert('Rodada finalizada e salva! A pontuação foi somada ao total geral.');
+
+ isWaitingForOthers = true;
+ waitingOverlayDismissedForRound = null;
+ allDoneTransitionScheduled = false;
+
+ render();
+ await syncMyPlayerDoc({
+  completedRound: currentRoundNum,
+  scoredCount: state.categories.length,
+  currentRoundTotal: lastSubmittedRoundPts,
+  grandTotal: lastSubmittedGrandPts
+ });
+
+ evaluateWaitingOverlayState();
 };
 
 document.getElementById('newRound').onclick=async ()=>{
@@ -2419,6 +3170,9 @@ document.getElementById('resetAllBtn').onclick=async ()=>{
  if(!confirm('Tem certeza que deseja apagar tudo e recomeçar?'))return;
  clearInterval(timerId);
  timerId=null;
+ isWaitingForOthers = false;
+ hideRoundWaitingOverlay();
+ currentRoundNum = 1;
  state=createInitialState();
  persist();
  document.getElementById('mins').value=2;
@@ -2427,6 +3181,7 @@ document.getElementById('resetAllBtn').onclick=async ()=>{
  render();
  if(canControlRoom()){
   await syncRoomUpdate({
+   roundNumber: 1,
    letter: '',
    drawnLetter: '',
    usedLetters: [],
@@ -2434,7 +3189,7 @@ document.getElementById('resetAllBtn').onclick=async ()=>{
    timer: { durationSec: 150, running: false, endAt: 0, remainingSec: 150 }
   });
  }
- await syncMyPlayerDoc();
+ await syncMyPlayerDoc({ completedRound: 0, scoredCount: 0, filledCount: 0 });
  closeDrawer();
  window.scrollTo({top:0,behavior:'smooth'});
 };
