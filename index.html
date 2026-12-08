@@ -9,7 +9,7 @@
 :root{--bg:#f3f5fa;--card:#fff;--ink:#172033;--muted:#687386;--accent:#3157c8;--line:#e3e8f1;--soft:#edf2ff;--danger:#b42318;--green:#16834a;--amber:#b45309}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:620px;margin:auto;padding:88px 16px 110px}
+main{max-width:620px;margin:auto;padding:84px 16px 110px}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 0 18px}
 h1{font-size:25px;margin:0;letter-spacing:-.6px}
 .sub{color:var(--muted);font-size:13px;margin-top:3px}
@@ -46,7 +46,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .ghost{background:#f1f3f7;color:#39445a}
 .danger{background:#fff0ef;color:var(--danger)}
 .small{padding:7px 10px;font-size:12px}
-.options-cta{padding:13px 18px;font-size:15px;font-weight:800;border-radius:14px;box-shadow:0 6px 18px #3157c838;letter-spacing:.2px;white-space:nowrap}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 .hint{font-size:12px;color:var(--muted);line-height:1.45;margin:8px 2px}
 .category-row{display:flex;gap:8px;margin-top:10px}
@@ -61,7 +60,164 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .total{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--soft);border-radius:13px;margin:12px 0;font-weight:700}
 .total strong{font-size:22px;color:#2344a0}
 
-/* Card de notificação flutuante no topo da tela (não bloqueia a página) */
+/* =========================================================================
+   BOTÃO FLUTUANTE FIXO DO MENU NO CANTO SUPERIOR ESQUERDO
+   ========================================================================= */
+.floating-menu-btn{
+ position:fixed;
+ top:max(14px,env(safe-area-inset-top));
+ left:14px;
+ z-index:36;
+ display:inline-flex;
+ align-items:center;
+ gap:8px;
+ padding:11px 16px;
+ font-size:14px;
+ font-weight:800;
+ border-radius:999px;
+ background:var(--accent);
+ color:#fff;
+ box-shadow:0 8px 22px rgba(49,87,200,.35);
+ border:1.5px solid rgba(255,255,255,.22);
+ letter-spacing:.2px;
+ transition:transform .15s ease,box-shadow .15s ease
+}
+.floating-menu-btn:active{transform:scale(.96)}
+
+/* =========================================================================
+   TELA DE ENTRADA (LOGIN GOOGLE / APELIDO) E LOBBY DE SALAS + REGRAS
+   ========================================================================= */
+.entry-shell{
+ max-width:560px;
+ margin:0 auto;
+ padding:24px 16px 60px;
+}
+.entry-hero{
+ text-align:center;
+ margin:8px 0 18px;
+}
+.entry-logo{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ width:56px;
+ height:56px;
+ border-radius:18px;
+ background:linear-gradient(135deg,#3157c8,#1d40af);
+ color:#fff;
+ font-size:26px;
+ font-weight:900;
+ box-shadow:0 10px 24px rgba(49,87,200,.28);
+ margin-bottom:10px;
+}
+.entry-hero h1{font-size:28px;margin:0;letter-spacing:-.7px}
+.entry-hero p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.divider-or{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ margin:14px 0;
+ color:var(--muted);
+ font-size:12px;
+ font-weight:700;
+ text-transform:uppercase;
+ letter-spacing:.6px;
+}
+.divider-or::before,.divider-or::after{
+ content:'';
+ flex:1;
+ height:1px;
+ background:var(--line);
+}
+.google-btn{
+ width:100%;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:10px;
+ background:#fff;
+ color:var(--ink);
+ border:1.5px solid #cbd5e1;
+ padding:13px 16px;
+ font-size:15px;
+ font-weight:750;
+ border-radius:13px;
+ box-shadow:0 2px 8px rgba(15,23,42,.05);
+}
+.google-btn:hover{background:#f8fafc;border-color:#94a3b8}
+.nick-row{display:flex;gap:8px}
+.nick-row input{flex:1}
+
+/* Gaveta minimizada de categorias na criação da sala */
+.cat-accordion{
+ margin-top:12px;
+ border:1px solid var(--line);
+ border-radius:14px;
+ background:#fafbfe;
+ overflow:hidden;
+}
+.cat-accordion summary{
+ list-style:none;
+ cursor:pointer;
+ padding:12px 14px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ font-weight:750;
+ font-size:14px;
+ color:var(--ink);
+ user-select:none;
+}
+.cat-accordion summary::-webkit-details-marker{display:none}
+.cat-accordion[open] summary{
+ border-bottom:1px solid var(--line);
+ background:#f1f5ff;
+}
+.cat-accordion-body{
+ padding:12px 14px 14px;
+}
+.cat-chevron{
+ font-size:12px;
+ color:var(--accent);
+ font-weight:800;
+ transition:transform .2s ease;
+}
+.cat-accordion[open] .cat-chevron{transform:rotate(180deg)}
+
+/* Regras do jogo */
+.rules-card{
+ background:var(--card);
+ border:1px solid var(--line);
+ border-radius:18px;
+ padding:18px;
+ margin-top:16px;
+ box-shadow:0 3px 14px #1b2b4a0a;
+}
+.rules-list{
+ margin:10px 0 0;
+ padding-left:18px;
+ color:#334155;
+ font-size:13.5px;
+ line-height:1.55;
+}
+.rules-list li{margin-bottom:7px}
+.rules-badges{
+ display:flex;
+ gap:6px;
+ flex-wrap:wrap;
+ margin-top:12px;
+ padding-top:12px;
+ border-top:1px solid var(--line);
+}
+.rule-pill{
+ font-size:11.5px;
+ font-weight:750;
+ padding:5px 10px;
+ border-radius:999px;
+}
+
+/* Card de notificação flutuante no topo da tela */
 .notif-banner-wrap{
  position:fixed;
  top:max(10px,env(safe-area-inset-top));
@@ -93,112 +249,36 @@ button:disabled{opacity:.45;cursor:not-allowed}
  opacity:1;
  transform:translateY(0)
 }
-.notif-card.type-letter{
- border-color:#3157c8;
- background:linear-gradient(135deg,#f4f7ff 0%,#ffffff 65%)
-}
-.notif-card.type-start{
- border-color:#16834a;
- background:linear-gradient(135deg,#edfcf3 0%,#ffffff 65%)
-}
-.notif-card.type-end{
- border-color:#dc2626;
- background:linear-gradient(135deg,#fff2f2 0%,#ffffff 65%);
- animation:notifCardPop .36s ease
-}
+.notif-card.type-letter{border-color:#3157c8;background:linear-gradient(135deg,#f4f7ff 0%,#ffffff 65%)}
+.notif-card.type-start{border-color:#16834a;background:linear-gradient(135deg,#edfcf3 0%,#ffffff 65%)}
+.notif-card.type-end{border-color:#dc2626;background:linear-gradient(135deg,#fff2f2 0%,#ffffff 65%);animation:notifCardPop .36s ease}
 @keyframes notifCardPop{
  0%,100%{transform:translateY(0)}
  25%{transform:translateY(3px) translateX(-4px)}
  55%{transform:translateY(3px) translateX(4px)}
  80%{transform:translateY(2px) translateX(-2px)}
 }
-.notif-row{
- display:flex;
- align-items:center;
- gap:12px
-}
-.notif-badge{
- flex-shrink:0;
- min-width:48px;
- height:48px;
- padding:0 8px;
- border-radius:14px;
- display:grid;
- place-items:center;
- font-weight:950;
- font-size:24px;
- line-height:1
-}
+.notif-row{display:flex;align-items:center;gap:12px}
+.notif-badge{flex-shrink:0;min-width:48px;height:48px;padding:0 8px;border-radius:14px;display:grid;place-items:center;font-weight:950;font-size:24px;line-height:1}
 .type-letter .notif-badge{background:#dbe6ff;color:#1d40af}
 .type-start .notif-badge{background:#dcfce7;color:#15803d;font-size:15px;letter-spacing:.4px}
 .type-end .notif-badge{background:#fee2e2;color:#b91c1c;font-size:14px;letter-spacing:.3px}
-.notif-main{
- flex:1;
- min-width:0
-}
-.notif-kicker{
- font-size:10px;
- font-weight:850;
- letter-spacing:.7px;
- text-transform:uppercase;
- margin-bottom:2px
-}
+.notif-main{flex:1;min-width:0}
+.notif-kicker{font-size:10px;font-weight:850;letter-spacing:.7px;text-transform:uppercase;margin-bottom:2px}
 .type-letter .notif-kicker{color:#2344a0}
 .type-start .notif-kicker{color:#15803d}
 .type-end .notif-kicker{color:#b91c1c}
-.notif-title{
- font-size:15px;
- font-weight:850;
- color:var(--ink);
- margin:0;
- line-height:1.25
-}
-.notif-desc{
- font-size:12px;
- color:#475569;
- line-height:1.38;
- margin:3px 0 0
-}
-.notif-points-inline{
- display:flex;
- gap:5px;
- flex-wrap:wrap;
- margin-top:6px
-}
-.notif-pt-pill{
- font-size:10px;
- font-weight:800;
- padding:2px 7px;
- border-radius:7px
-}
+.notif-title{font-size:15px;font-weight:850;color:var(--ink);margin:0;line-height:1.25}
+.notif-desc{font-size:12px;color:#475569;line-height:1.38;margin:3px 0 0}
+.notif-points-inline{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.notif-pt-pill{font-size:10px;font-weight:800;padding:2px 7px;border-radius:7px}
 .notif-pt-0{background:#fff0ef;color:#a32119}
 .notif-pt-5{background:#fff6df;color:#895900}
 .notif-pt-10{background:#e8f7ee;color:#11683b}
-.notif-close-btn{
- flex-shrink:0;
- background:#f1f5f9;
- color:#334155;
- padding:6px 10px;
- font-size:12px;
- font-weight:800;
- border-radius:10px;
- align-self:flex-start
-}
+.notif-close-btn{flex-shrink:0;background:#f1f5f9;color:#334155;padding:6px 10px;font-size:12px;font-weight:800;border-radius:10px;align-self:flex-start}
 .notif-close-btn:hover{background:#e2e8f0;color:var(--ink)}
-.notif-bar-wrap{
- width:100%;
- height:3px;
- background:#e2e8f0;
- border-radius:999px;
- overflow:hidden;
- margin-top:9px
-}
-.notif-bar{
- height:100%;
- width:100%;
- transform-origin:left;
- transition:transform linear
-}
+.notif-bar-wrap{width:100%;height:3px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-top:9px}
+.notif-bar{height:100%;width:100%;transform-origin:left;transition:transform linear}
 .type-letter .notif-bar{background:#3157c8}
 .type-start .notif-bar{background:#16834a}
 .type-end .notif-bar{background:#dc2626}
@@ -206,8 +286,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 /* Cronômetro flutuante no canto superior direito e arrastável */
 .floating-timer{
  position:fixed;
- right:16px;
- top:16px;
+ right:14px;
+ top:max(14px,env(safe-area-inset-top));
  left:auto;
  z-index:35;
  width:212px;
@@ -220,77 +300,23 @@ button:disabled{opacity:.45;cursor:not-allowed}
  box-shadow:0 8px 24px #1720331c;
  transition:border-color .2s ease,background-color .2s ease,box-shadow .2s ease
 }
-.floating-timer.dragging{
- box-shadow:0 14px 32px #17203333;
- border-color:var(--accent);
- user-select:none
-}
+.floating-timer.dragging{box-shadow:0 14px 32px #17203333;border-color:var(--accent);user-select:none}
 .floating-timer.running{border-color:#9fb6f3}
 .floating-timer.expired{border-color:#e58b84;background:#fff7f6}
-.ft-top{
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:6px;
- margin-bottom:4px;
- cursor:grab;
- user-select:none;
- touch-action:none;
- padding:2px 0
-}
+.ft-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;cursor:grab;user-select:none;touch-action:none;padding:2px 0}
 .floating-timer.dragging .ft-top{cursor:grabbing}
 .ft-label{font-size:11px;font-weight:750;color:var(--muted);display:flex;align-items:center;gap:5px;letter-spacing:.2px}
 .ft-grip{font-size:12px;color:#94a3b8;letter-spacing:-1px;line-height:1}
 .ft-letter{background:var(--soft);color:var(--accent);border-radius:6px;padding:1px 6px;font-size:11px;font-weight:800}
 .ft-collapse{background:transparent;color:var(--muted);padding:2px 6px;font-size:11px;border-radius:7px}
 .ft-collapse:hover{background:#f1f3f7;color:var(--ink)}
-.ft-display{
- font-size:26px;
- font-weight:850;
- letter-spacing:.5px;
- font-variant-numeric:tabular-nums;
- text-align:center;
- line-height:1.15;
- padding:2px 0 7px;
- color:var(--ink);
- cursor:pointer;
- user-select:none
-}
+.ft-display{font-size:26px;font-weight:850;letter-spacing:.5px;font-variant-numeric:tabular-nums;text-align:center;line-height:1.15;padding:2px 0 7px;color:var(--ink);cursor:pointer;user-select:none}
 .floating-timer.expired .ft-display{color:var(--danger)}
 .ft-controls{display:flex;gap:5px;justify-content:center}
 .ft-controls button{padding:6px 8px;font-size:11px;border-radius:9px;flex:1}
-.ft-setup{
- display:flex;
- align-items:center;
- justify-content:center;
- gap:4px;
- margin-top:8px;
- padding-top:8px;
- border-top:1px solid var(--line);
- font-size:11px;
- color:var(--muted)
-}
-.ft-setup input{
- width:44px;
- padding:4px 3px;
- font-size:12px;
- font-weight:700;
- text-align:center;
- border-radius:8px;
- border:1px solid #cbd5e1
-}
-.ft-alert{
- display:none;
- margin-top:7px;
- padding:5px 7px;
- border-radius:8px;
- background:#fff0ef;
- color:#a32119;
- font-size:11px;
- font-weight:800;
- text-align:center;
- animation:pulse 1s infinite
-}
+.ft-setup{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+.ft-setup input{width:44px;padding:4px 3px;font-size:12px;font-weight:700;text-align:center;border-radius:8px;border:1px solid #cbd5e1}
+.ft-alert{display:none;margin-top:7px;padding:5px 7px;border-radius:8px;background:#fff0ef;color:#a32119;font-size:11px;font-weight:800;text-align:center;animation:pulse 1s infinite}
 .floating-timer.expired .ft-alert{display:block}
 .floating-timer.compact{width:auto;padding:8px 11px;border-radius:999px}
 .floating-timer.compact .ft-body{display:none}
@@ -302,10 +328,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 @keyframes pulse{50%{background:#ffd9d5}}
 @media (max-width:480px){
- main{padding-top:84px}
- .floating-timer{right:12px;top:12px;left:auto;width:186px;padding:9px 10px}
+ main{padding-top:80px}
+ .floating-timer{right:12px;top:max(12px,env(safe-area-inset-top));left:auto;width:186px;padding:9px 10px}
+ .floating-menu-btn{left:12px;top:max(12px,env(safe-area-inset-top));padding:10px 14px;font-size:13px}
  .ft-display{font-size:23px}
- .options-cta{padding:12px 15px;font-size:14px}
  .notif-badge{min-width:42px;height:42px;font-size:20px}
  .notif-title{font-size:14px}
 }
@@ -315,38 +341,195 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .history-title{font-weight:700}
 .history-detail{font-size:12px;color:var(--muted);line-height:1.6;margin:7px 0}
 
-/* Lobby / Login Google / Sala Online */
+/* Barra de usuário e sala */
 .user-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .user-info{display:flex;align-items:center;gap:10px}
-.avatar{width:36px;height:36px;border-radius:50%;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-weight:800;overflow:hidden;border:1px solid #cbd5e1}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-weight:800;overflow:hidden;border:1px solid #cbd5e1;flex-shrink:0}
 .avatar img{width:100%;height:100%;object-fit:cover}
-.room-banner{background:var(--soft);border:1px solid #c7d4f5;border-radius:14px;padding:12px 14px;margin-top:12px}
+.room-banner{background:var(--soft);border:1px solid #c7d4f5;border-radius:14px;padding:12px 14px;margin-top:8px}
 .room-code-badge{font-size:20px;font-weight:900;letter-spacing:2px;color:var(--accent);background:#fff;padding:4px 10px;border-radius:10px;border:1.5px solid #c7d4f5}
 .join-row{display:flex;gap:8px;margin-top:10px}
-.join-row input{text-transform:uppercase;letter-spacing:2px;font-weight:800;text-align:center;max-width:140px}
+.join-row input{text-transform:uppercase;letter-spacing:2px;font-weight:800;text-align:center;max-width:150px}
 .members-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .member-pill{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
 .host-tag{background:#e8f7ee;color:var(--green);font-size:10px;padding:2px 6px;border-radius:999px;font-weight:800}
 .config-alert{background:#fff6df;border:1px solid #e8c66c;color:#7a4f00;padding:12px;border-radius:12px;font-size:13px;line-height:1.45;margin-top:10px}
 
-/* Barra lateral superior retrátil */
-.drawer-backdrop{position:fixed;inset:0;background:#0f172a73;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s ease}
+/* =========================================================================
+   GAVETA LATERAL ESQUERDA (DA ESQUERDA PARA A DIREITA, ~62% DA TELA, ROLÁVEL)
+   ========================================================================= */
+.drawer-backdrop{
+ position:fixed;
+ inset:0;
+ background:rgba(15,23,42,.48);
+ backdrop-filter:blur(2px);
+ -webkit-backdrop-filter:blur(2px);
+ z-index:45;
+ opacity:0;
+ pointer-events:none;
+ transition:opacity .24s ease;
+}
 .drawer-backdrop.open{opacity:1;pointer-events:auto}
-.top-drawer{position:fixed;top:0;left:0;right:0;max-height:82vh;background:var(--card);border-bottom:1px solid var(--line);border-radius:0 0 22px 22px;box-shadow:0 12px 32px #10182829;z-index:50;transform:translateY(-102%);transition:transform .24s ease;display:flex;flex-direction:column;overflow:hidden}
-.top-drawer.open{transform:translateY(0)}
-.drawer-header{max-width:620px;width:100%;margin:auto;padding:14px 16px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
-.drawer-tabs{max-width:620px;width:100%;margin:auto;padding:10px 16px;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);background:#fafbfe}
-.drawer-tab{background:#f1f3f7;color:#39445a;padding:8px 11px;font-size:12px;border-radius:10px}
+
+.side-drawer{
+ position:fixed;
+ top:0;
+ bottom:0;
+ left:0;
+ width:64vw;
+ min-width:270px;
+ max-width:440px;
+ height:100dvh;
+ background:var(--card);
+ border-right:1px solid var(--line);
+ border-radius:0 22px 22px 0;
+ box-shadow:12px 0 36px rgba(16,24,40,.24);
+ z-index:55;
+ transform:translateX(-104%);
+ transition:transform .26s cubic-bezier(.22,1,.36,1);
+ display:flex;
+ flex-direction:column;
+ overflow:hidden;
+}
+.side-drawer.open{transform:translateX(0)}
+
+.drawer-header{
+ padding:max(14px,env(safe-area-inset-top)) 14px 10px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:8px;
+ border-bottom:1px solid var(--line);
+ flex-shrink:0;
+}
+.drawer-tabs{
+ padding:8px 12px;
+ display:flex;
+ gap:6px;
+ flex-wrap:wrap;
+ border-bottom:1px solid var(--line);
+ background:#fafbfe;
+ flex-shrink:0;
+ max-height:130px;
+ overflow-y:auto;
+}
+.drawer-tab{
+ background:#f1f3f7;
+ color:#39445a;
+ padding:7px 10px;
+ font-size:12px;
+ border-radius:9px;
+}
 .drawer-tab.active{background:var(--accent);color:#fff}
-.drawer-body{max-width:620px;width:100%;margin:auto;padding:14px 16px 22px;overflow-y:auto}
+.drawer-body{
+ flex:1;
+ min-height:0;
+ padding:14px 14px 28px;
+ overflow-y:auto;
+ overscroll-behavior:contain;
+ -webkit-overflow-scrolling:touch;
+}
 .drawer-section[hidden]{display:none}
 .reset-card{background:#fffafa;border:1px solid #f3c4c0;border-radius:14px;padding:14px}
+
+/* =========================================================================
+   ABA RODADA ATUAL (PROGRESSO EM TEMPO REAL + BOLINHA VERDE PISCANDO)
+   ========================================================================= */
+.live-header-badge{
+ display:inline-flex;
+ align-items:center;
+ gap:6px;
+ background:#e8f7ee;
+ color:#11683b;
+ border:1px solid #8dcba6;
+ padding:3px 9px;
+ border-radius:999px;
+ font-size:11px;
+ font-weight:800;
+}
+.online-pulse-dot{
+ width:9px;
+ height:9px;
+ border-radius:50%;
+ background:#16a34a;
+ box-shadow:0 0 0 0 rgba(22,163,74,.7);
+ flex-shrink:0;
+ animation:livePulse 1.5s infinite;
+}
+@keyframes livePulse{
+ 0%{transform:scale(.95);box-shadow:0 0 0 0 rgba(22,163,74,.75)}
+ 70%{transform:scale(1.1);box-shadow:0 0 0 7px rgba(22,163,74,0)}
+ 100%{transform:scale(.95);box-shadow:0 0 0 0 rgba(22,163,74,0)}
+}
+.live-player-card{
+ border:1px solid var(--line);
+ border-radius:14px;
+ padding:11px 12px;
+ margin-bottom:10px;
+ background:#fff;
+ box-shadow:0 2px 8px rgba(15,23,42,.03);
+}
+.live-player-card.is-me{
+ border-color:#b8cbfa;
+ background:linear-gradient(180deg,#f7f9ff 0%,#ffffff 100%);
+}
+.live-player-top{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ margin-bottom:7px;
+}
+.live-player-name{
+ display:flex;
+ align-items:center;
+ gap:7px;
+ font-weight:800;
+ font-size:14px;
+ color:var(--ink);
+ min-width:0;
+}
+.live-player-name span.name-txt{
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+}
+.live-fraction{
+ font-size:14px;
+ font-weight:900;
+ font-variant-numeric:tabular-nums;
+ color:var(--accent);
+ background:var(--soft);
+ padding:3px 9px;
+ border-radius:9px;
+ flex-shrink:0;
+}
+.live-fraction.done{
+ background:#e8f7ee;
+ color:#15803d;
+}
+.live-progress-track{
+ width:100%;
+ height:8px;
+ background:#e2e8f0;
+ border-radius:999px;
+ overflow:hidden;
+}
+.live-progress-fill{
+ height:100%;
+ border-radius:999px;
+ background:linear-gradient(90deg,#3157c8,#4f74e3);
+ transition:width .3s ease;
+}
+.live-progress-fill.done{
+ background:linear-gradient(90deg,#16a34a,#22c55e);
+}
 
 /* Análise e gráfico */
 .stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .stat-card{background:var(--soft);border-radius:12px;padding:11px 12px}
 .stat-label{font-size:11px;color:var(--muted);font-weight:650}
-.stat-val{font-size:18px;font-weight:800;color:var(--ink);margin-top:3px}
+.stat-val{font-size:16px;font-weight:800;color:var(--ink);margin-top:3px}
 .letter-pills{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
 .letter-pill{background:#f1f3f7;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:700}
 .chart-wrap{background:#fafbfe;border:1px solid var(--line);border-radius:14px;padding:12px 10px 8px;margin-top:8px;overflow-x:auto}
@@ -359,12 +542,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .bar-delta{font-size:10px;color:var(--muted);font-weight:700}
 
 /* Competidores */
-.color-dot{width:14px;height:14px;border-radius:50%;flex-shrink:0;border:1px solid #00000022}
-.round-comp-card{border:1px solid var(--line);border-radius:13px;padding:11px 12px;margin-bottom:10px;background:#fff}
-.round-comp-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;font-size:14px}
-.comp-inputs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
-.comp-input-item label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;margin-bottom:4px}
-.comp-input-item input{padding:8px 10px;font-size:13px}
+.color-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;border:1px solid #00000022}
 .legend-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;font-size:12px;font-weight:700}
 .legend-item{display:inline-flex;align-items:center;gap:6px}
 .comp-group-col{min-width:64px;display:flex;flex-direction:column;align-items:center;gap:4px}
@@ -399,214 +577,316 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
  </div>
 </div>
 
-<aside class="top-drawer" id="topDrawer" aria-label="Menu superior de ferramentas" aria-hidden="true">
- <div class="drawer-header">
-  <div>
-   <strong>Menu da partida</strong>
-   <div class="sub" style="margin-top:1px">Sorteio, categorias, análise, competidores e reset</div>
-  </div>
-  <button class="ghost small" id="closeDrawerBtn">Fechar</button>
- </div>
- <div class="drawer-tabs" role="tablist">
-  <button class="drawer-tab active" data-tab="draw" role="tab" aria-selected="true">🎲 Sorteador</button>
-  <button class="drawer-tab" data-tab="categories" role="tab" aria-selected="false">⚙️ Categorias</button>
-  <button class="drawer-tab" data-tab="history" role="tab" aria-selected="false">📜 Histórico / Rodadas</button>
-  <button class="drawer-tab" data-tab="analytics" role="tab" aria-selected="false">📈 Análise</button>
-  <button class="drawer-tab" data-tab="competitors" role="tab" aria-selected="false">👥 Competidores</button>
-  <button class="drawer-tab" data-tab="reset" role="tab" aria-selected="false">🗑️ Recomeçar</button>
- </div>
- <div class="drawer-body">
-  <div class="drawer-section" id="tab-draw">
-   <div class="section-head"><h3>Sorteador de letras (A–Z)</h3><span class="sub" id="drawRemaining"></span></div>
-   <div class="draw-box">
-    <div class="draw-meta">
-     <div class="drawn-letter" id="drawnLetter">?</div>
-     <div>
-      <div style="font-weight:700" id="drawTitle">Nenhuma letra sorteada</div>
-      <div class="draw-status" id="drawStatus">Sorteie uma letra para a rodada.</div>
-     </div>
-    </div>
-    <div class="actions">
-     <button class="primary small" id="drawLetterBtn">Sortear letra</button>
-     <button class="secondary small" id="applyLetterBtn" disabled>Aplicar à rodada</button>
-     <button class="ghost small" id="resetPoolBtn">Reiniciar letras</button>
-    </div>
-    <div class="hard-letters-row">
-     <span class="sub" style="margin:0;font-weight:650">Excluir letras difíceis:</span>
-     <div class="hard-chips" id="hardLetterChips"></div>
-    </div>
-   </div>
-   <p class="hint" id="drawHostHint" hidden>Apenas o anfitrião da sala pode sortear ou aplicar letras para todos.</p>
-  </div>
-
-  <div class="drawer-section" id="tab-categories" hidden>
-   <div class="section-head"><h3>Editar categorias</h3><span class="sub" id="drawerCatCount"></span></div>
-   <div class="actions" style="margin-bottom:10px">
-    <button class="primary small" id="randomCategoriesBtn">🎲 Gerar 10 categorias aleatórias</button>
-   </div>
-   <p class="hint" style="margin-top:0">Em sala online, as alterações nas categorias sincronizam para todos os jogadores.</p>
-   <div id="categoryList"></div>
-   <div class="category-row"><input type="text" id="newCategory" placeholder="Nova categoria" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><button class="secondary" id="addCategory">Adicionar</button></div>
-  </div>
-
-  <div class="drawer-section" id="tab-history" hidden>
-   <div class="section-head"><h3>Rodadas salvas</h3><span class="sub" id="drawerRoundCount">0 rodadas</span></div>
-   <div id="historyList"></div>
-  </div>
-
-  <div class="drawer-section" id="tab-analytics" hidden>
-   <div class="section-head"><h3>Análise por letra e rodadas</h3><span class="sub" id="analyticsRoundsLabel">0 rodadas</span></div>
-   <div id="analyticsContent"></div>
-  </div>
-
-  <div class="drawer-section" id="tab-competitors" hidden>
-   <div class="section-head"><h3>Pontuação dos competidores</h3><span class="sub" id="compRoundsLabel">0 rodadas</span></div>
-   <div id="competitorsContent"></div>
-  </div>
-
-  <div class="drawer-section" id="tab-reset" hidden>
-   <div class="reset-card">
-    <h3 style="color:var(--danger);margin-bottom:6px">Apagar tudo e recomeçar</h3>
-    <p class="hint" style="margin:0 0 12px">Zera o histórico, as rodadas salvas, as pontuações e restaura as 11 categorias iniciais.</p>
-    <button class="danger" id="resetAllBtn">Apagar tudo e recomeçar</button>
-   </div>
-  </div>
- </div>
-</aside>
-
-<!-- Cronômetro flutuante no canto superior direito e minimizado por padrão -->
-<aside class="floating-timer compact" id="floatingTimer" aria-label="Cronômetro da rodada">
- <div class="ft-top" id="ftHeaderBar" title="Segure e arraste para mover, ou toque para expandir">
-  <span class="ft-label"><span class="ft-grip" aria-hidden="true">⋮⋮</span> ⏱️ Tempo <span class="ft-letter" id="ftLetterBadge" hidden></span></span>
-  <span class="ft-mini-time" id="ftMiniTime">02:30</span>
-  <button class="ft-collapse" id="ftToggleCompact" type="button" title="Expandir cronômetro">+</button>
- </div>
- <div class="ft-body">
-  <div class="ft-display" id="timerDisplay" title="Toque aqui para minimizar">02:30</div>
-  <div class="ft-controls">
-   <button class="primary" id="timerStart" type="button">Iniciar</button>
-   <button class="secondary" id="timerPause" type="button">Pausar</button>
-   <button class="ghost" id="timerReset" type="button" title="Reiniciar tempo">↺</button>
-  </div>
-  <div class="ft-setup">
-   <label for="mins">Min</label>
-   <input type="number" id="mins" min="0" max="180" value="2" aria-label="Minutos">
-   <label for="secs">Seg</label>
-   <input type="number" id="secs" min="0" max="59" value="30" aria-label="Segundos">
-  </div>
-  <div class="ft-alert" id="timerDone" role="alert">⏰ TEMPO ESGOTADO!</div>
- </div>
-</aside>
-
-<main>
-<header>
- <div><h1>Minha Adedonha</h1><div class="sub">Folha digital sincronizada</div></div>
- <button class="primary options-cta" id="openDrawerBtn" aria-expanded="false" aria-controls="topDrawer">☰ Opções</button>
-</header>
-
-<!-- Painel de Conta Google e Sala Multiplayer -->
-<section class="panel" id="onlinePanel">
- <div class="user-bar" id="loggedOutBar">
-  <div>
-   <h2 style="margin-bottom:2px">🌐 Jogar online com amigos</h2>
-   <div class="sub">Entre com sua conta Google para criar uma sala ou entrar por código/link.</div>
-  </div>
-  <button class="primary" id="googleLoginBtn">Entrar com Google</button>
- </div>
-
- <div id="loggedInBar" hidden>
-  <div class="user-bar">
-   <div class="user-info">
-    <div class="avatar" id="userAvatar">?</div>
-    <div>
-     <div style="font-weight:700" id="userName">Jogador</div>
-     <div class="sub" id="userEmail" style="margin-top:0"></div>
-    </div>
-   </div>
-   <button class="ghost small" id="logoutBtn">Sair</button>
-  </div>
-
-  <!-- Sem sala ativa -->
-  <div id="noRoomBox" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
-   <div class="actions">
-    <button class="primary" id="createRoomBtn">➕ Criar nova sala</button>
-   </div>
-   <div class="join-row">
-    <input type="text" id="roomCodeInput" maxlength="4" placeholder="EX: AB12" aria-label="Código da sala" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
-    <button class="secondary" id="joinRoomBtn">Entrar na sala</button>
-   </div>
-   <p class="hint">Ao criar uma sala, você recebe um código de 4 caracteres e um link de convite para enviar aos amigos.</p>
-  </div>
-
-  <!-- Sala ativa -->
-  <div class="room-banner" id="activeRoomBox" hidden>
-   <div class="section-head" style="margin-bottom:6px">
-    <div>
-     <span class="sub" style="display:block;margin-bottom:3px">Código da sala:</span>
-     <span class="room-code-badge" id="activeRoomCode">----</span>
-    </div>
-    <div class="actions">
-     <button class="secondary small" id="copyLinkBtn">🔗 Copiar link</button>
-     <button class="ghost small" id="copyCodeBtn">📋 Copiar código</button>
-     <button class="danger small" id="leaveRoomBtn">Sair da sala</button>
-    </div>
-   </div>
-   <div class="sub" id="roleLabel">Conectado</div>
-   <div class="members-pills" id="roomMembersList"></div>
-  </div>
+<!-- =========================================================================
+     1. TELA DE ENTRADA (LOGIN GOOGLE / APELIDO + LOBBY DE SALA + REGRAS)
+     ========================================================================= -->
+<div id="entryScreen" class="entry-shell">
+ <div class="entry-hero">
+  <div class="entry-logo">A·Z</div>
+  <h1>Minha Adedonha</h1>
+  <p>Jogue Stop / Adedonha online em tempo real com seus amigos</p>
  </div>
 
  <div class="config-alert" id="firebaseConfigWarning" hidden>
-  ⚠️ <strong>Falta colar sua configuração do Firebase:</strong> abra o arquivo HTML, localize <code>firebaseConfig</code> no código JavaScript e preencha com os dados do seu projeto no Firebase Console. Enquanto isso, a folha funciona localmente no navegador.
+  ⚠️ <strong>Atenção:</strong> configure suas chaves do Firebase no código para sincronizar salas online.
  </div>
-</section>
 
-<section class="panel">
- <div class="letter-wrap">
-  <div style="display:flex;align-items:center;gap:14px">
-   <label for="letter">Letra da rodada</label>
-   <input class="letter" id="letter" maxlength="1" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="A">
+ <!-- Etapa 1: Identificação (Google ou Apelido) -->
+ <section class="panel" id="stepAuthBox">
+  <h2 style="margin-bottom:4px">Como você quer entrar?</h2>
+  <div class="sub" style="margin-bottom:14px">Escolha sua conta Google ou digite um apelido rápido para jogar.</div>
+
+  <button class="google-btn" id="googleLoginBtn" type="button">
+   <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+   Entrar com o Google
+  </button>
+
+  <div class="divider-or">ou entre com um apelido</div>
+
+  <div class="nick-row">
+   <input type="text" id="nicknameInput" maxlength="22" placeholder="Seu apelido (ex: Renato)" autocomplete="off">
+   <button class="primary" id="nicknameLoginBtn" type="button">Entrar</button>
   </div>
-  <span class="sub" id="letterSyncNote"></span>
- </div>
-</section>
+ </section>
 
-<section class="panel">
- <div class="section-head"><h2>Minhas respostas e pontos</h2><span class="sub" id="count"></span></div>
- <p class="hint">Digite sua resposta no teclado do celular e aperte Enter para ir para a próxima categoria. Depois, escolha a pontuação: 0 se errada ou vazia; 5 se alguém repetiu; 10 se ninguém repetiu.</p>
- <div id="answers"></div>
- <div class="total"><span>Total desta rodada</span><strong id="roundTotal">0</strong></div>
- <div class="actions"><button class="primary" id="saveRound">Finalizar e salvar rodada</button><button class="secondary" id="newRound">Nova rodada</button></div>
- <p class="hint">Ao finalizar, sua pontuação da rodada é salva no seu histórico e sincronizada com a sala (se estiver em uma).</p>
-</section>
+ <!-- Etapa 2: Criar Sala (com gaveta minimizada de categorias) ou Entrar em Sala -->
+ <section class="panel" id="stepLobbyBox" hidden>
+  <div class="user-bar" style="padding-bottom:12px;border-bottom:1px solid var(--line)">
+   <div class="user-info">
+    <div class="avatar" id="lobbyUserAvatar">?</div>
+    <div>
+     <div style="font-weight:800" id="lobbyUserName">Jogador</div>
+     <div class="sub" id="lobbyUserSub" style="margin-top:0">Pronto para jogar</div>
+    </div>
+   </div>
+   <button class="ghost small" id="lobbyLogoutBtn" type="button">Trocar conta</button>
+  </div>
 
-<section class="panel">
- <div class="section-head"><h2>🏆 Pontuação geral</h2><span class="sub" id="roundCount">0 rodadas</span></div>
- <div class="total"><span>Total de todas as rodadas</span><strong id="grandTotal">0</strong></div>
-</section>
+  <!-- Criar nova sala -->
+  <div style="margin-top:14px">
+   <h3 style="margin-bottom:4px">➕ Criar uma nova sala</h3>
+   <div class="sub">Gere um código para convidar amigos. As categorias já vêm prontas, mas você pode personalizar antes de abrir a folha.</div>
 
-<footer>Seus dados locais ficam salvos no navegador e as partidas online sincronizam via Firebase.</footer>
-</main>
+   <!-- Gaveta minimizada de categorias -->
+   <details class="cat-accordion" id="lobbyCatDrawer">
+    <summary>
+     <span>⚙️ Categorias da sala (<span id="lobbyCatCountBadge">11 padrões</span>)</span>
+     <span class="cat-chevron">▼ Alterar</span>
+    </summary>
+    <div class="cat-accordion-body">
+     <div class="actions" style="margin-bottom:8px">
+      <button class="secondary small" id="lobbyRandomCatBtn" type="button">🎲 Gerar 10 aleatórias</button>
+      <button class="ghost small" id="lobbyResetCatBtn" type="button">↺ Restaurar 11 padrões</button>
+     </div>
+     <div id="lobbyCategoryList"></div>
+     <div class="category-row">
+      <input type="text" id="lobbyNewCategory" placeholder="Nova categoria..." autocomplete="off">
+      <button class="secondary small" id="lobbyAddCategoryBtn" type="button">Adicionar</button>
+     </div>
+    </div>
+   </details>
+
+   <button class="primary" id="createRoomBtn" type="button" style="width:100%;margin-top:12px;padding:13px">Criar sala e ir para a partida</button>
+  </div>
+
+  <div class="divider-or">ou entre em uma sala existente</div>
+
+  <!-- Entrar em sala existente -->
+  <div>
+   <h3 style="margin-bottom:4px">🔑 Entrar numa sala</h3>
+   <div class="sub">Digite o código de 4 letras/números enviado pelo anfitrião.</div>
+   <div class="join-row">
+    <input type="text" id="roomCodeInput" maxlength="4" placeholder="EX: AB12" aria-label="Código da sala" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
+    <button class="secondary" id="joinRoomBtn" type="button" style="flex:1">Entrar na sala</button>
+   </div>
+  </div>
+ </section>
+
+ <!-- Regras do Jogo (sempre visíveis na tela de entrada e no lobby) -->
+ <section class="rules-card" aria-label="Regras do jogo">
+  <div class="section-head" style="margin-bottom:6px">
+   <h2>📖 Como jogar Adedonha (Stop)</h2>
+   <span class="sub">Regras básicas</span>
+  </div>
+  <ol class="rules-list">
+   <li><strong>Sorteio da letra:</strong> O anfitrião sorteia uma letra (de A a Z) e inicia o cronômetro da rodada.</li>
+   <li><strong>Preenchimento:</strong> Todos escrevem uma palavra que comece com a letra sorteada para cada categoria antes do tempo acabar.</li>
+   <li><strong>Conferência e pontos:</strong> Quando o tempo termina (ou alguém grita <em>Stop!</em>), todos comparam as respostas de cada categoria e marcam seus pontos.</li>
+   <li><strong>Vitória:</strong> Ao final das rodadas combinadas, vence quem somar mais pontos no placar geral!</li>
+  </ol>
+  <div class="rules-badges">
+   <span class="rule-pill notif-pt-10">10 pts · Resposta válida e exclusiva</span>
+   <span class="rule-pill notif-pt-5">5 pts · Resposta repetida com outro jogador</span>
+   <span class="rule-pill notif-pt-0">0 pts · Em branco ou inválida</span>
+  </div>
+ </section>
+</div>
+
+<!-- =========================================================================
+     2. TELA DA PARTIDA (APARECE APÓS CRIAR OU ENTRAR NUMA SALA)
+     ========================================================================= -->
+<div id="gameScreen" hidden>
+ <!-- Botão flutuante fixo no canto superior esquerdo -->
+ <button class="floating-menu-btn" id="openDrawerBtn" type="button" aria-expanded="false" aria-controls="sideDrawer">☰ Menu</button>
+
+ <!-- Cronômetro flutuante no canto superior direito e minimizado por padrão -->
+ <aside class="floating-timer compact" id="floatingTimer" aria-label="Cronômetro da rodada">
+  <div class="ft-top" id="ftHeaderBar" title="Segure e arraste para mover, ou toque para expandir">
+   <span class="ft-label"><span class="ft-grip" aria-hidden="true">⋮⋮</span> ⏱️ Tempo <span class="ft-letter" id="ftLetterBadge" hidden></span></span>
+   <span class="ft-mini-time" id="ftMiniTime">02:30</span>
+   <button class="ft-collapse" id="ftToggleCompact" type="button" title="Expandir cronômetro">+</button>
+  </div>
+  <div class="ft-body">
+   <div class="ft-display" id="timerDisplay" title="Toque aqui para minimizar">02:30</div>
+   <div class="ft-controls">
+    <button class="primary" id="timerStart" type="button">Iniciar</button>
+    <button class="secondary" id="timerPause" type="button">Pausar</button>
+    <button class="ghost" id="timerReset" type="button" title="Reiniciar tempo">↺</button>
+   </div>
+   <div class="ft-setup">
+    <label for="mins">Min</label>
+    <input type="number" id="mins" min="0" max="180" value="2" aria-label="Minutos">
+    <label for="secs">Seg</label>
+    <input type="number" id="secs" min="0" max="59" value="30" aria-label="Segundos">
+   </div>
+   <div class="ft-alert" id="timerDone" role="alert">⏰ TEMPO ESGOTADO!</div>
+  </div>
+ </aside>
+
+ <!-- Gaveta lateral esquerda (~64% da largura, rola internamente) -->
+ <aside class="side-drawer" id="sideDrawer" aria-label="Menu da partida" aria-hidden="true">
+  <div class="drawer-header">
+   <div>
+    <strong>Menu da partida</strong>
+    <div class="sub" style="margin-top:1px">Ao vivo, sorteio, categorias e placar</div>
+   </div>
+   <button class="ghost small" id="closeDrawerBtn" type="button">✕ Fechar</button>
+  </div>
+  <div class="drawer-tabs" role="tablist">
+   <button class="drawer-tab active" data-tab="live" role="tab" aria-selected="true">🟢 Rodada atual</button>
+   <button class="drawer-tab" data-tab="draw" role="tab" aria-selected="false">🎲 Sorteador</button>
+   <button class="drawer-tab" data-tab="categories" role="tab" aria-selected="false">⚙️ Categorias</button>
+   <button class="drawer-tab" data-tab="history" role="tab" aria-selected="false">📜 Histórico</button>
+   <button class="drawer-tab" data-tab="analytics" role="tab" aria-selected="false">📈 Análise</button>
+   <button class="drawer-tab" data-tab="competitors" role="tab" aria-selected="false">👥 Placar</button>
+   <button class="drawer-tab" data-tab="reset" role="tab" aria-selected="false">🗑️ Recomeçar</button>
+  </div>
+  <div class="drawer-body">
+   <!-- Aba: Rodada Atual (ao vivo com bolinha piscando e progresso X/11) -->
+   <div class="drawer-section" id="tab-live">
+    <div class="section-head">
+     <h3>Progresso na rodada</h3>
+     <span class="live-header-badge"><span class="online-pulse-dot"></span> AO VIVO</span>
+    </div>
+    <p class="hint" style="margin-top:0">Acompanhe em tempo real quantas categorias cada jogador online já preencheu nesta rodada.</p>
+    <div id="liveRoundPlayersList"></div>
+   </div>
+
+   <!-- Aba: Sorteador -->
+   <div class="drawer-section" id="tab-draw" hidden>
+    <div class="section-head"><h3>Sorteador de letras (A–Z)</h3><span class="sub" id="drawRemaining"></span></div>
+    <div class="draw-box">
+     <div class="draw-meta">
+      <div class="drawn-letter" id="drawnLetter">?</div>
+      <div>
+       <div style="font-weight:700" id="drawTitle">Nenhuma letra sorteada</div>
+       <div class="draw-status" id="drawStatus">Sorteie uma letra para a rodada.</div>
+      </div>
+     </div>
+     <div class="actions">
+      <button class="primary small" id="drawLetterBtn" type="button">Sortear letra</button>
+      <button class="secondary small" id="applyLetterBtn" type="button" disabled>Aplicar à rodada</button>
+      <button class="ghost small" id="resetPoolBtn" type="button">Reiniciar letras</button>
+     </div>
+     <div class="hard-letters-row">
+      <span class="sub" style="margin:0;font-weight:650">Excluir letras difíceis:</span>
+      <div class="hard-chips" id="hardLetterChips"></div>
+     </div>
+    </div>
+    <p class="hint" id="drawHostHint" hidden>Apenas o anfitrião da sala pode sortear ou aplicar letras para todos.</p>
+   </div>
+
+   <!-- Aba: Categorias -->
+   <div class="drawer-section" id="tab-categories" hidden>
+    <div class="section-head"><h3>Editar categorias</h3><span class="sub" id="drawerCatCount"></span></div>
+    <div class="actions" style="margin-bottom:10px">
+     <button class="primary small" id="randomCategoriesBtn" type="button">🎲 Gerar 10 categorias aleatórias</button>
+    </div>
+    <p class="hint" style="margin-top:0">As alterações nas categorias sincronizam para todos os jogadores da sala.</p>
+    <div id="categoryList"></div>
+    <div class="category-row"><input type="text" id="newCategory" placeholder="Nova categoria" autocomplete="off"><button class="secondary" id="addCategory" type="button">Adicionar</button></div>
+   </div>
+
+   <!-- Aba: Histórico -->
+   <div class="drawer-section" id="tab-history" hidden>
+    <div class="section-head"><h3>Rodadas salvas</h3><span class="sub" id="drawerRoundCount">0 rodadas</span></div>
+    <div id="historyList"></div>
+   </div>
+
+   <!-- Aba: Análise -->
+   <div class="drawer-section" id="tab-analytics" hidden>
+    <div class="section-head"><h3>Análise por letra e rodadas</h3><span class="sub" id="analyticsRoundsLabel">0 rodadas</span></div>
+    <div id="analyticsContent"></div>
+   </div>
+
+   <!-- Aba: Competidores -->
+   <div class="drawer-section" id="tab-competitors" hidden>
+    <div class="section-head"><h3>Pontuação dos competidores</h3><span class="sub" id="compRoundsLabel">0 rodadas</span></div>
+    <div id="competitorsContent"></div>
+   </div>
+
+   <!-- Aba: Recomeçar -->
+   <div class="drawer-section" id="tab-reset" hidden>
+    <div class="reset-card">
+     <h3 style="color:var(--danger);margin-bottom:6px">Apagar tudo e recomeçar</h3>
+     <p class="hint" style="margin:0 0 12px">Zera o histórico, as rodadas salvas, as pontuações e restaura as 11 categorias iniciais.</p>
+     <button class="danger" id="resetAllBtn" type="button">Apagar tudo e recomeçar</button>
+    </div>
+   </div>
+  </div>
+ </aside>
+
+ <main>
+  <header>
+   <div><h1>Minha Adedonha</h1><div class="sub">Folha digital sincronizada</div></div>
+  </header>
+
+  <!-- Banner da Sala Ativa -->
+  <section class="panel" id="onlinePanel">
+   <div class="user-bar">
+    <div class="user-info">
+     <div class="avatar" id="userAvatar">?</div>
+     <div>
+      <div style="font-weight:700" id="userName">Jogador</div>
+      <div class="sub" id="userEmail" style="margin-top:0"></div>
+     </div>
+    </div>
+    <button class="danger small" id="leaveRoomBtn" type="button">Sair da sala</button>
+   </div>
+
+   <div class="room-banner">
+    <div class="section-head" style="margin-bottom:6px">
+     <div>
+      <span class="sub" style="display:block;margin-bottom:3px">Código da sala:</span>
+      <span class="room-code-badge" id="activeRoomCode">----</span>
+     </div>
+     <div class="actions">
+      <button class="secondary small" id="copyLinkBtn" type="button">🔗 Copiar link</button>
+      <button class="ghost small" id="copyCodeBtn" type="button">📋 Copiar código</button>
+     </div>
+    </div>
+    <div class="sub" id="roleLabel">Conectado</div>
+    <div class="members-pills" id="roomMembersList"></div>
+   </div>
+  </section>
+
+  <section class="panel">
+   <div class="letter-wrap">
+    <div style="display:flex;align-items:center;gap:14px">
+     <label for="letter">Letra da rodada</label>
+     <input class="letter" id="letter" maxlength="1" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="A">
+    </div>
+    <span class="sub" id="letterSyncNote"></span>
+   </div>
+  </section>
+
+  <section class="panel">
+   <div class="section-head"><h2>Minhas respostas e pontos</h2><span class="sub" id="count"></span></div>
+   <p class="hint">Digite sua resposta no teclado do celular e aperte Enter para ir para a próxima categoria. Depois, escolha a pontuação: 0 se errada ou vazia; 5 se alguém repetiu; 10 se ninguém repetiu.</p>
+   <div id="answers"></div>
+   <div class="total"><span>Total desta rodada</span><strong id="roundTotal">0</strong></div>
+   <div class="actions"><button class="primary" id="saveRound" type="button">Finalizar e salvar rodada</button><button class="secondary" id="newRound" type="button">Nova rodada</button></div>
+   <p class="hint">Ao finalizar, sua pontuação da rodada é salva no seu histórico e sincronizada com a sala.</p>
+  </section>
+
+  <section class="panel">
+   <div class="section-head"><h2>🏆 Pontuação geral</h2><span class="sub" id="roundCount">0 rodadas</span></div>
+   <div class="total"><span>Total de todas as rodadas</span><strong id="grandTotal">0</strong></div>
+  </section>
+
+  <footer>Seus dados locais ficam salvos no navegador e as partidas online sincronizam via Firebase.</footer>
+ </main>
+</div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInAnonymously, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
- getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot,
+ getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot,
  collection, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 // =========================================================================
-// 1. COLE AQUI AS CONFIGURAÇÕES DO SEU PROJETO FIREBASE (Firebase Console)
+// 1. CONFIGURAÇÃO DO FIREBASE
 // =========================================================================
 const firebaseConfig = {
-apiKey: "AIzaSyCWrA3axgkVdb4W0oH_7BubIvM9P5zgUeY",
-  authDomain: "jogo-abc-e1d09.firebaseapp.com",
-  projectId: "jogo-abc-e1d09",
-  storageBucket: "jogo-abc-e1d09.firebasestorage.app",
-  messagingSenderId: "833694130926",
-  appId: "1:833694130926:web:f6bf540fd2e8e7345a89ff",
-  measurementId: "G-QGWTPPQ2Q6"
+ apiKey: "AIzaSyCWrA3axgkVdb4W0oH_7BubIvM9P5zgUeY",
+ authDomain: "jogo-abc-e1d09.firebaseapp.com",
+ projectId: "jogo-abc-e1d09",
+ storageBucket: "jogo-abc-e1d09.firebasestorage.app",
+ messagingSenderId: "833694130926",
+ appId: "1:833694130926:web:f6bf540fd2e8e7345a89ff",
+ measurementId: "G-QGWTPPQ2Q6"
 };
 
 const isFirebaseConfigured = firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("COLE_");
@@ -645,10 +925,12 @@ const RANDOM_CATEGORY_POOL=[
  'Filme','Jogo','Banda ou Cantor','Música','Sentimento','Qualidade','Defeito',
  'Material Escolar','Meio de Transporte','Profissão','Cor','Fruta','Legume'
 ];
-const HARD_LETTERS=['Y','K','W'];
+// Letras difíceis incluindo X e Z
+const HARD_LETTERS=['Y','K','W','X','Z'];
 const ALPHABET='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const CODE_CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const KEY='minha-adedonha-firebase-v1';
+const KEY='minha-adedonha-firebase-v2';
+const NICK_KEY='minha-adedonha-guest-nick';
 
 function generateRoomCode(){
  let code='';
@@ -667,8 +949,7 @@ function createInitialState(){
   excludedHardLetters:[...HARD_LETTERS],
   answers:{},
   scores:{},
-  history:[],
-  manualCompetitors:{}
+  history:[]
  };
 }
 
@@ -681,27 +962,136 @@ state.scores ||= {};
 state.drawnLetter ||= '';
 state.usedLetters ||= [];
 state.excludedHardLetters ||= [...HARD_LETTERS];
-state.manualCompetitors ||= {};
+
+// Categorias pré-configuradas na tela de criação de sala
+let draftRoomCategories = DEFAULTS.map((name, id) => ({ id: 'def_' + id, name }));
 
 function persist(){localStorage.setItem(KEY,JSON.stringify(state))}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function normChar(ch){return String(ch||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase()}
 
-// Estado da sessão online (Firebase)
-let currentUser = null;
+// Sessão do jogador (Google ou Apelido)
+let currentUser = null; // { uid, displayName, email, photoURL, isGuest }
+let guestNickname = localStorage.getItem(NICK_KEY) || '';
 let currentRoomCode = null;
 let roomData = null;
 let roomMembers = [];
 let unsubRoom = null;
 let unsubMembers = null;
 let lastHandledEventId = null;
+let liveProgressDebounce = null;
+let heartbeatInterval = null;
 
 function isInRoom(){ return Boolean(currentUser && currentRoomCode && roomData); }
 function isHost(){ return Boolean(isInRoom() && roomData.hostUid === currentUser.uid); }
 function canControlRoom(){ return !isInRoom() || isHost(); }
 
 // =========================================================================
-// 2B. CARDS DE NOTIFICAÇÃO NO TOPO + SONS POR TIPO
+// 2B. NAVEGAÇÃO ENTRE TELAS (ENTRADA -> LOBBY -> PARTIDA)
+// =========================================================================
+const entryScreen = document.getElementById('entryScreen');
+const gameScreen = document.getElementById('gameScreen');
+const stepAuthBox = document.getElementById('stepAuthBox');
+const stepLobbyBox = document.getElementById('stepLobbyBox');
+
+function updateScreenRouting(){
+ if(!currentUser){
+  entryScreen.hidden = false;
+  gameScreen.hidden = true;
+  stepAuthBox.hidden = false;
+  stepLobbyBox.hidden = true;
+  return;
+ }
+
+ if(!isInRoom()){
+  entryScreen.hidden = false;
+  gameScreen.hidden = true;
+  stepAuthBox.hidden = true;
+  stepLobbyBox.hidden = false;
+
+  document.getElementById('lobbyUserName').textContent = currentUser.displayName || 'Jogador';
+  document.getElementById('lobbyUserSub').textContent = currentUser.isGuest
+   ? 'Entrou com apelido'
+   : (currentUser.email || 'Conta Google conectada');
+  const av = document.getElementById('lobbyUserAvatar');
+  if(currentUser.photoURL){
+   av.innerHTML = `<img src="${esc(currentUser.photoURL)}" alt="">`;
+  } else {
+   av.textContent = (currentUser.displayName || 'J').charAt(0).toUpperCase();
+  }
+  renderLobbyDraftCategories();
+  return;
+ }
+
+ // Dentro de uma sala ativa -> mostra tela da partida
+ entryScreen.hidden = true;
+ gameScreen.hidden = false;
+}
+
+// =========================================================================
+// 2C. GAVETA MINIMIZADA DE CATEGORIAS NA CRIAÇÃO DA SALA
+// =========================================================================
+function renderLobbyDraftCategories(){
+ const countBadge = document.getElementById('lobbyCatCountBadge');
+ const listEl = document.getElementById('lobbyCategoryList');
+ const isExactDefault = draftRoomCategories.length === DEFAULTS.length &&
+  draftRoomCategories.every((c, i) => c.name === DEFAULTS[i]);
+
+ countBadge.textContent = isExactDefault
+  ? '11 padrões'
+  : `${draftRoomCategories.length} ${draftRoomCategories.length === 1 ? 'categoria' : 'categorias'}`;
+
+ listEl.innerHTML = draftRoomCategories.map((c) => `
+  <div class="category-row">
+   <input type="text" data-draft-cat="${esc(c.id)}" value="${esc(c.name)}" aria-label="Nome da categoria" autocomplete="off">
+   <button class="danger small" data-draft-del="${esc(c.id)}" type="button">Excluir</button>
+  </div>
+ `).join('');
+}
+
+document.getElementById('lobbyCategoryList').addEventListener('change', (e) => {
+ const id = e.target.dataset.draftCat;
+ if(!id) return;
+ const item = draftRoomCategories.find(c => c.id === id);
+ if(item){
+  item.name = e.target.value.trim() || item.name;
+  renderLobbyDraftCategories();
+ }
+});
+
+document.getElementById('lobbyCategoryList').addEventListener('click', (e) => {
+ const id = e.target.dataset.draftDel;
+ if(!id) return;
+ if(draftRoomCategories.length <= 1){
+  alert('Mantenha pelo menos 1 categoria na sala.');
+  return;
+ }
+ draftRoomCategories = draftRoomCategories.filter(c => c.id !== id);
+ renderLobbyDraftCategories();
+});
+
+document.getElementById('lobbyAddCategoryBtn').addEventListener('click', () => {
+ const inp = document.getElementById('lobbyNewCategory');
+ const name = inp.value.trim();
+ if(!name) return;
+ draftRoomCategories.push({ id: 'cust_' + Date.now() + '_' + Math.random().toString(36).slice(2,5), name });
+ inp.value = '';
+ renderLobbyDraftCategories();
+});
+
+document.getElementById('lobbyRandomCatBtn').addEventListener('click', () => {
+ const shuffled = [...RANDOM_CATEGORY_POOL].sort(() => Math.random() - 0.5).slice(0, 10);
+ draftRoomCategories = shuffled.map((name, idx) => ({ id: 'rnd_' + idx + '_' + Date.now(), name }));
+ renderLobbyDraftCategories();
+});
+
+document.getElementById('lobbyResetCatBtn').addEventListener('click', () => {
+ draftRoomCategories = DEFAULTS.map((name, id) => ({ id: 'def_' + id, name }));
+ renderLobbyDraftCategories();
+});
+
+// =========================================================================
+// 2D. CARDS DE NOTIFICAÇÃO NO TOPO + SONS POR TIPO
 // =========================================================================
 const notifOverlay = document.getElementById('notifOverlay');
 const notifCard = document.getElementById('notifCard');
@@ -814,8 +1204,12 @@ async function broadcastRoomNotification(type, letterValue){
 }
 
 // =========================================================================
-// 3. SINCRONIZAÇÃO COM FIRESTORE (SALAS E JOGADORES)
+// 3. SINCRONIZAÇÃO COM FIRESTORE (SALAS, JOGADORES E PROGRESSO AO VIVO)
 // =========================================================================
+function getFilledCategoriesCount(){
+ return state.categories.filter(c => String(state.answers[c.id] || '').trim().length > 0).length;
+}
+
 async function syncRoomUpdate(patch){
  if(!isInRoom() || !isHost()) return;
  try{
@@ -836,6 +1230,9 @@ async function syncMyPlayerDoc(){
    letter: r.letter || '—',
    total: Number(r.total || 0)
   }));
+  const filledCount = getFilledCategoriesCount();
+  const totalCats = state.categories.length;
+
   await setDoc(doc(db, 'salas', currentRoomCode, 'jogadores', currentUser.uid), {
    uid: currentUser.uid,
    name: currentUser.displayName || 'Jogador',
@@ -843,12 +1240,25 @@ async function syncMyPlayerDoc(){
    color: getUserColor(currentUser.uid),
    currentRoundTotal: totals(),
    grandTotal: grand(),
+   filledCount,
+   totalCategories: totalCats,
+   online: true,
+   lastSeenMs: Date.now(),
    rounds: myHistorySummary,
    updatedAt: serverTimestamp()
   }, { merge: true });
  }catch(err){
-  console.error('Erro ao sincronizar pontuação do jogador:', err);
+  console.error('Erro ao sincronizar jogador:', err);
  }
+}
+
+function scheduleLiveProgressSync(){
+ renderLiveRoundTab();
+ if(!isInRoom()) return;
+ clearTimeout(liveProgressDebounce);
+ liveProgressDebounce = setTimeout(() => {
+  syncMyPlayerDoc();
+ }, 250);
 }
 
 function getUserColor(uid){
@@ -860,6 +1270,15 @@ function getUserColor(uid){
 
 async function createRoom(){
  if(!currentUser || !db) return;
+
+ // Aplica as categorias escolhidas na gaveta da criação da sala
+ state.categories = draftRoomCategories.map((c, idx) => ({ id: idx, name: c.name }));
+ state.answers = {};
+ state.scores = {};
+ state.letter = '';
+ state.drawnLetter = '';
+ persist();
+
  let code = generateRoomCode();
  for(let attempt=0; attempt<5; attempt++){
   const snap = await getDoc(doc(db, 'salas', code));
@@ -871,8 +1290,8 @@ async function createRoom(){
   code,
   hostUid: currentUser.uid,
   hostName: currentUser.displayName || 'Anfitrião',
-  letter: state.letter || '',
-  drawnLetter: state.drawnLetter || '',
+  letter: '',
+  drawnLetter: '',
   usedLetters: state.usedLetters || [],
   excludedHardLetters: state.excludedHardLetters || [...HARD_LETTERS],
   categories: state.categories,
@@ -919,6 +1338,10 @@ async function enterRoom(rawCode){
   color: getUserColor(currentUser.uid),
   currentRoundTotal: totals(),
   grandTotal: grand(),
+  filledCount: getFilledCategoriesCount(),
+  totalCategories: state.categories.length,
+  online: true,
+  lastSeenMs: Date.now(),
   rounds: [...state.history].reverse().map((r, idx)=>({
    roundIndex: idx,
    letter: r.letter || '—',
@@ -926,6 +1349,11 @@ async function enterRoom(rawCode){
   })),
   joinedAt: serverTimestamp()
  }, { merge: true });
+
+ // Heartbeat a cada 15s para manter status online ativo
+ heartbeatInterval = setInterval(() => {
+  if(isInRoom()) syncMyPlayerDoc();
+ }, 15000);
 
  unsubRoom = onSnapshot(roomRef, (docSnap)=>{
   if(!docSnap.exists()){
@@ -935,6 +1363,7 @@ async function enterRoom(rawCode){
   }
   roomData = docSnap.data();
   applyRemoteRoomState(roomData);
+  updateScreenRouting();
   renderOnlineUI();
   render();
  });
@@ -942,6 +1371,7 @@ async function enterRoom(rawCode){
  unsubMembers = onSnapshot(collection(db, 'salas', code, 'jogadores'), (colSnap)=>{
   roomMembers = colSnap.docs.map(d=>d.data());
   renderOnlineUI();
+  renderLiveRoundTab();
   renderCompetitors();
  });
 }
@@ -949,18 +1379,27 @@ async function enterRoom(rawCode){
 function leaveRoomListeners(){
  if(unsubRoom){ unsubRoom(); unsubRoom = null; }
  if(unsubMembers){ unsubMembers(); unsubMembers = null; }
+ if(heartbeatInterval){ clearInterval(heartbeatInterval); heartbeatInterval = null; }
 }
 
-function leaveRoom(){
+async function leaveRoom(){
+ if(isInRoom() && db && currentUser){
+  try{
+   await updateDoc(doc(db, 'salas', currentRoomCode, 'jogadores', currentUser.uid), {
+    online: false,
+    lastSeenMs: Date.now()
+   });
+  }catch(e){}
+ }
  leaveRoomListeners();
  currentRoomCode = null;
  roomData = null;
  roomMembers = [];
+ closeDrawer();
  const url = new URL(window.location.href);
  url.searchParams.delete('sala');
  window.history.replaceState({}, '', url);
- renderOnlineUI();
- render();
+ updateScreenRouting();
 }
 
 function applyRemoteRoomState(data){
@@ -1024,24 +1463,12 @@ function applyRemoteRoomState(data){
 }
 
 function renderOnlineUI(){
- const loggedOutBar = document.getElementById('loggedOutBar');
- const loggedInBar = document.getElementById('loggedInBar');
- const noRoomBox = document.getElementById('noRoomBox');
- const activeRoomBox = document.getElementById('activeRoomBox');
+ if(!currentUser || !isInRoom()) return;
 
- if(!currentUser){
-  loggedOutBar.hidden = false;
-  loggedOutBar.style.display = '';
-  loggedInBar.hidden = true;
-  updatePermissionsUI();
-  return;
- }
-
- loggedOutBar.hidden = true;
- loggedOutBar.style.display = 'none';
- loggedInBar.hidden = false;
  document.getElementById('userName').textContent = currentUser.displayName || 'Jogador';
- document.getElementById('userEmail').textContent = currentUser.email || '';
+ document.getElementById('userEmail').textContent = currentUser.isGuest
+  ? 'Jogando com apelido'
+  : (currentUser.email || '');
  const avatarEl = document.getElementById('userAvatar');
  if(currentUser.photoURL){
   avatarEl.innerHTML = `<img src="${esc(currentUser.photoURL)}" alt="">`;
@@ -1049,23 +1476,16 @@ function renderOnlineUI(){
   avatarEl.textContent = (currentUser.displayName || 'J').charAt(0).toUpperCase();
  }
 
- if(!isInRoom()){
-  noRoomBox.hidden = false;
-  activeRoomBox.hidden = true;
- }else{
-  noRoomBox.hidden = true;
-  activeRoomBox.hidden = false;
-  document.getElementById('activeRoomCode').textContent = currentRoomCode;
-  document.getElementById('roleLabel').textContent = isHost()
-   ? '👑 Você é o anfitrião (sorteia letras, edita categorias e controla o tempo)'
-   : `🎮 Conectado na sala de ${roomData.hostName || 'Anfitrião'} (letra e tempo sincronizados)`;
+ document.getElementById('activeRoomCode').textContent = currentRoomCode;
+ document.getElementById('roleLabel').textContent = isHost()
+  ? '👑 Você é o anfitrião (sorteia letras, edita categorias e controla o tempo)'
+  : `🎮 Conectado na sala de ${roomData.hostName || 'Anfitrião'} (letra e tempo sincronizados)`;
 
-  const membersEl = document.getElementById('roomMembersList');
-  membersEl.innerHTML = roomMembers.map(m=>{
-   const hostBadge = m.uid === roomData.hostUid ? '<span class="host-tag">Anfitrião</span>' : '';
-   return `<span class="member-pill"><span class="color-dot" style="background:${esc(m.color||'#3157c8')}"></span>${esc(m.name||'Jogador')} (${Number(m.grandTotal||0)} pts) ${hostBadge}</span>`;
-  }).join('');
- }
+ const membersEl = document.getElementById('roomMembersList');
+ membersEl.innerHTML = roomMembers.map(m=>{
+  const hostBadge = m.uid === roomData.hostUid ? '<span class="host-tag">Anfitrião</span>' : '';
+  return `<span class="member-pill"><span class="color-dot" style="background:${esc(m.color||'#3157c8')}"></span>${esc(m.name||'Jogador')} (${Number(m.grandTotal||0)} pts) ${hostBadge}</span>`;
+ }).join('');
 
  updatePermissionsUI();
 }
@@ -1090,21 +1510,68 @@ function updatePermissionsUI(){
   : '';
 }
 
+// Login com Google
 document.getElementById('googleLoginBtn').onclick = async ()=>{
  if(!isFirebaseConfigured){
   alert('Configure primeiro suas chaves do Firebase no código para ativar o login com Google.');
   return;
  }
  try{
+  guestNickname = '';
+  localStorage.removeItem(NICK_KEY);
   await signInWithPopup(auth, provider);
  }catch(err){
   alert('Não foi possível entrar com o Google: ' + (err.message || err));
  }
 };
 
-document.getElementById('logoutBtn').onclick = async ()=>{
- leaveRoom();
- if(auth) await signOut(auth);
+// Login com Apelido (autenticação anônima do Firebase para permitir Firestore)
+document.getElementById('nicknameLoginBtn').onclick = async ()=>{
+ const raw = document.getElementById('nicknameInput').value.trim();
+ if(!raw){
+  alert('Digite um apelido para entrar.');
+  return;
+ }
+ if(!isFirebaseConfigured){
+  alert('Configure primeiro suas chaves do Firebase no código.');
+  return;
+ }
+ try{
+  guestNickname = raw;
+  localStorage.setItem(NICK_KEY, guestNickname);
+  if(auth.currentUser && auth.currentUser.isAnonymous){
+   currentUser = {
+    uid: auth.currentUser.uid,
+    displayName: guestNickname,
+    email: '',
+    photoURL: '',
+    isGuest: true
+   };
+   updateScreenRouting();
+   const urlRoom = new URLSearchParams(window.location.search).get('sala');
+   if(urlRoom && !currentRoomCode) await enterRoom(urlRoom);
+  } else {
+   await signInAnonymously(auth);
+  }
+ }catch(err){
+  alert('Não foi possível entrar com apelido. Verifique se o login Anônimo está ativado no Firebase Authentication: ' + (err.message || err));
+ }
+};
+
+document.getElementById('nicknameInput').addEventListener('keydown', (e)=>{
+ if(e.key === 'Enter'){
+  e.preventDefault();
+  document.getElementById('nicknameLoginBtn').click();
+ }
+});
+
+document.getElementById('lobbyLogoutBtn').onclick = async ()=>{
+ await leaveRoom();
+ guestNickname = '';
+ localStorage.removeItem(NICK_KEY);
+ currentUser = null;
+ if(auth && auth.currentUser) await signOut(auth);
+ updateScreenRouting();
 };
 
 document.getElementById('createRoomBtn').onclick = ()=> createRoom();
@@ -1135,17 +1602,48 @@ document.getElementById('copyCodeBtn').onclick = async ()=>{
 
 if(auth){
  onAuthStateChanged(auth, async (user)=>{
-  currentUser = user;
-  renderOnlineUI();
+  if(user){
+   if(user.isAnonymous){
+    const savedNick = localStorage.getItem(NICK_KEY) || guestNickname || 'Convidado';
+    currentUser = {
+     uid: user.uid,
+     displayName: savedNick,
+     email: '',
+     photoURL: '',
+     isGuest: true
+    };
+   } else {
+    currentUser = {
+     uid: user.uid,
+     displayName: user.displayName || 'Jogador',
+     email: user.email || '',
+     photoURL: user.photoURL || '',
+     isGuest: false
+    };
+   }
+  } else {
+   currentUser = null;
+  }
+
+  updateScreenRouting();
   const urlRoom = new URLSearchParams(window.location.search).get('sala');
-  if(user && urlRoom && !currentRoomCode){
+  if(currentUser && urlRoom && !currentRoomCode){
    await enterRoom(urlRoom);
   }
  });
 }
 
+window.addEventListener('beforeunload', () => {
+ if(isInRoom() && db && currentUser){
+  updateDoc(doc(db, 'salas', currentRoomCode, 'jogadores', currentUser.uid), {
+   online: false,
+   lastSeenMs: Date.now()
+  }).catch(()=>{});
+ }
+});
+
 // =========================================================================
-// 4. LÓGICA DO JOGO, SORTEADOR, AVISO DE LETRA, ANÁLISE E COMPETIDORES
+// 4. LÓGICA DO JOGO, SORTEADOR, ABA RODADA ATUAL, ANÁLISE E COMPETIDORES
 // =========================================================================
 function getActivePool(){
  return ALPHABET.filter(ch=>!state.excludedHardLetters.includes(ch));
@@ -1197,22 +1695,23 @@ function syncFloatingLetterBadge(){
 
 const answers=document.getElementById('answers'), list=document.getElementById('categoryList'), letter=document.getElementById('letter');
 const drawnLetterEl=document.getElementById('drawnLetter'), drawTitleEl=document.getElementById('drawTitle'), drawStatusEl=document.getElementById('drawStatus'), drawRemainingEl=document.getElementById('drawRemaining'), applyLetterBtn=document.getElementById('applyLetterBtn');
-const topDrawer=document.getElementById('topDrawer'), drawerBackdrop=document.getElementById('drawerBackdrop'), openDrawerBtn=document.getElementById('openDrawerBtn');
+const sideDrawer=document.getElementById('sideDrawer'), drawerBackdrop=document.getElementById('drawerBackdrop'), openDrawerBtn=document.getElementById('openDrawerBtn');
 
 function openDrawer(tabName){
  if(tabName)selectTab(tabName);
- topDrawer.classList.add('open');
+ sideDrawer.classList.add('open');
  drawerBackdrop.classList.add('open');
- topDrawer.setAttribute('aria-hidden','false');
+ sideDrawer.setAttribute('aria-hidden','false');
  openDrawerBtn.setAttribute('aria-expanded','true');
+ renderLiveRoundTab();
  renderAnalytics();
  renderCompetitors();
 }
 
 function closeDrawer(){
- topDrawer.classList.remove('open');
+ sideDrawer.classList.remove('open');
  drawerBackdrop.classList.remove('open');
- topDrawer.setAttribute('aria-hidden','true');
+ sideDrawer.setAttribute('aria-hidden','true');
  openDrawerBtn.setAttribute('aria-expanded','false');
 }
 
@@ -1225,6 +1724,7 @@ function selectTab(tabName){
  document.querySelectorAll('.drawer-section').forEach(sec=>{
   sec.hidden=sec.id!=='tab-'+tabName;
  });
+ if(tabName==='live')renderLiveRoundTab();
  if(tabName==='analytics')renderAnalytics();
  if(tabName==='competitors')renderCompetitors();
 }
@@ -1239,6 +1739,80 @@ document.querySelectorAll('.drawer-tab').forEach(btn=>{
 const scoreValue=id=>Number(state.scores[id]||0);
 function totals(){return Object.values(state.scores).reduce((a,b)=>a+Number(b||0),0)}
 function grand(){return state.history.reduce((sum,r)=>sum+Number(r.total||0),0)}
+
+// Renderiza a aba "Rodada atual" com progresso em tempo real (Eu: 5/11, etc.) + bolinha verde piscando
+function renderLiveRoundTab(){
+ const container = document.getElementById('liveRoundPlayersList');
+ if(!container) return;
+
+ const totalCats = state.categories.length;
+ const myFilled = getFilledCategoriesCount();
+
+ if(!isInRoom()){
+  const pct = totalCats > 0 ? Math.min(100, Math.round((myFilled / totalCats) * 100)) : 0;
+  const isDone = totalCats > 0 && myFilled >= totalCats;
+  container.innerHTML = `
+   <div class="live-player-card is-me">
+    <div class="live-player-top">
+     <div class="live-player-name">
+      <span class="online-pulse-dot" title="Online"></span>
+      <span class="name-txt">Eu</span>
+     </div>
+     <span class="live-fraction ${isDone ? 'done' : ''}">${myFilled}/${totalCats}</span>
+    </div>
+    <div class="live-progress-track">
+     <div class="live-progress-fill ${isDone ? 'done' : ''}" style="width:${pct}%"></div>
+    </div>
+   </div>
+  `;
+  return;
+ }
+
+ const now = Date.now();
+ // Considera online quem não saiu explicitamente e teve atividade recente (< 2 min)
+ const activeMembers = roomMembers.filter(m => {
+  if(m.uid === currentUser.uid) return true;
+  if(m.online === false) return false;
+  if(m.lastSeenMs && (now - Number(m.lastSeenMs)) > 120000) return false;
+  return true;
+ });
+
+ // Coloca "Eu" sempre no topo da lista
+ activeMembers.sort((a, b) => {
+  if(a.uid === currentUser.uid) return -1;
+  if(b.uid === currentUser.uid) return 1;
+  return Number(b.filledCount || 0) - Number(a.filledCount || 0);
+ });
+
+ if(!activeMembers.length){
+  container.innerHTML = '<div class="empty">Nenhum jogador online no momento.</div>';
+  return;
+ }
+
+ container.innerHTML = activeMembers.map(m => {
+  const isMe = m.uid === currentUser.uid;
+  const displayName = isMe ? 'Eu' : (m.name || 'Jogador');
+  const filled = isMe ? myFilled : Number(m.filledCount || 0);
+  const denom = totalCats || Number(m.totalCategories || 11);
+  const pct = denom > 0 ? Math.min(100, Math.round((filled / denom) * 100)) : 0;
+  const isDone = denom > 0 && filled >= denom;
+
+  return `
+   <div class="live-player-card ${isMe ? 'is-me' : ''}">
+    <div class="live-player-top">
+     <div class="live-player-name">
+      <span class="online-pulse-dot" title="Online ao vivo"></span>
+      <span class="name-txt">${esc(displayName)}</span>
+     </div>
+     <span class="live-fraction ${isDone ? 'done' : ''}">${filled}/${denom}</span>
+    </div>
+    <div class="live-progress-track">
+     <div class="live-progress-fill ${isDone ? 'done' : ''}" style="width:${pct}%"></div>
+    </div>
+   </div>
+  `;
+ }).join('');
+}
 
 function renderHardChips(){
  const chipsEl=document.getElementById('hardLetterChips');
@@ -1288,6 +1862,7 @@ function render(){
  document.getElementById('roundCount').textContent=roundsLabel;
  document.getElementById('drawerRoundCount').textContent=roundsLabel;
  updateAllWarnings();
+ renderLiveRoundTab();
  renderDraw();
  renderHistory();
  renderAnalytics();
@@ -1380,7 +1955,7 @@ function renderCompetitors(){
 
  if(!isInRoom()){
   labelEl.textContent='Modo offline';
-  container.innerHTML='<div class="empty">Entre com sua conta Google e crie ou entre em uma sala para comparar automaticamente suas pontuações por letra com os outros jogadores conectados.</div>';
+  container.innerHTML='<div class="empty">Entre em uma sala para comparar suas pontuações com os outros jogadores.</div>';
   return;
  }
 
@@ -1516,10 +2091,10 @@ answers.addEventListener('input',e=>{
   state.answers[id]=e.target.value;
   persist();
   updateAnswerWarning(id);
+  scheduleLiveProgressSync();
  }
 });
 
-// Avançar para a próxima categoria ao pressionar Enter no teclado do celular
 answers.addEventListener('keydown',e=>{
  const inp=e.target.closest('[data-answer]');
  if(!inp)return;
@@ -1529,6 +2104,7 @@ answers.addEventListener('keydown',e=>{
   state.answers[id]=inp.value;
   persist();
   updateAnswerWarning(id);
+  scheduleLiveProgressSync();
 
   const allInputs=Array.from(answers.querySelectorAll('[data-answer]'));
   const idx=allInputs.indexOf(inp);
@@ -1561,6 +2137,7 @@ list.addEventListener('change',async e=>{
    persist();
    render();
    await syncRoomUpdate({ categories: state.categories });
+   await syncMyPlayerDoc();
   }
  }
 });
@@ -1575,6 +2152,7 @@ list.addEventListener('click',async e=>{
   persist();
   render();
   await syncRoomUpdate({ categories: state.categories });
+  await syncMyPlayerDoc();
  }
 });
 
@@ -1587,6 +2165,7 @@ document.getElementById('addCategory').onclick=async ()=>{
  persist();
  render();
  await syncRoomUpdate({ categories: state.categories });
+ await syncMyPlayerDoc();
 };
 
 document.getElementById('randomCategoriesBtn').onclick=async ()=>{
@@ -1598,6 +2177,7 @@ document.getElementById('randomCategoriesBtn').onclick=async ()=>{
  persist();
  render();
  await syncRoomUpdate({ categories: state.categories });
+ await syncMyPlayerDoc();
 };
 
 async function clearRound(){
@@ -1647,6 +2227,7 @@ document.getElementById('historyList').addEventListener('click',e=>{
  });
  persist();
  render();
+ syncMyPlayerDoc();
  closeDrawer();
  window.scrollTo({top:0,behavior:'smooth'});
 });
@@ -1731,7 +2312,6 @@ function toggleCompactMode(){
  requestAnimationFrame(clampFloatingTimerPosition);
 }
 
-// Arrastar cronômetro pela parte superior (toque no celular ou mouse)
 let dragPointerId = null;
 let dragStartX = 0;
 let dragStartY = 0;
@@ -1903,6 +2483,7 @@ document.getElementById('secs').addEventListener('change',async ()=>{
 });
 
 showTimer();
+updateScreenRouting();
 render();
 </script>
 </body>
