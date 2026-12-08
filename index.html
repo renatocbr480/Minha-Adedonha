@@ -9,7 +9,7 @@
 :root{--bg:#f3f5fa;--card:#fff;--ink:#172033;--muted:#687386;--accent:#3157c8;--line:#e3e8f1;--soft:#edf2ff;--danger:#b42318;--green:#16834a}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:620px;margin:auto;padding:20px 16px 110px}
+main{max-width:620px;margin:auto;padding:168px 16px 110px}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 0 18px}
 h1{font-size:25px;margin:0;letter-spacing:-.6px}
 .sub{color:var(--muted);font-size:13px;margin-top:3px}
@@ -61,26 +61,43 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .total{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--soft);border-radius:13px;margin:12px 0;font-weight:700}
 .total strong{font-size:22px;color:#2344a0}
 
-/* Cronômetro discreto e flutuante à direita */
+/* Cronômetro flutuante no canto superior esquerdo e arrastável */
 .floating-timer{
  position:fixed;
- right:16px;
- bottom:16px;
- z-index:30;
+ left:16px;
+ top:16px;
+ z-index:35;
  width:212px;
- background:rgba(255,255,255,.92);
+ background:rgba(255,255,255,.94);
  backdrop-filter:blur(8px);
  -webkit-backdrop-filter:blur(8px);
  border:1px solid #d5deee;
  border-radius:16px;
  padding:10px 12px;
  box-shadow:0 8px 24px #1720331c;
- transition:bottom .2s ease,transform .2s ease,border-color .2s ease,background-color .2s ease
+ transition:border-color .2s ease,background-color .2s ease,box-shadow .2s ease
+}
+.floating-timer.dragging{
+ box-shadow:0 14px 32px #17203333;
+ border-color:var(--accent);
+ user-select:none
 }
 .floating-timer.running{border-color:#9fb6f3}
 .floating-timer.expired{border-color:#e58b84;background:#fff7f6}
-.ft-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;cursor:pointer;user-select:none}
+.ft-top{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:6px;
+ margin-bottom:4px;
+ cursor:grab;
+ user-select:none;
+ touch-action:none;
+ padding:2px 0
+}
+.floating-timer.dragging .ft-top{cursor:grabbing}
 .ft-label{font-size:11px;font-weight:750;color:var(--muted);display:flex;align-items:center;gap:5px;letter-spacing:.2px}
+.ft-grip{font-size:12px;color:#94a3b8;letter-spacing:-1px;line-height:1}
 .ft-letter{background:var(--soft);color:var(--accent);border-radius:6px;padding:1px 6px;font-size:11px;font-weight:800}
 .ft-collapse{background:transparent;color:var(--muted);padding:2px 6px;font-size:11px;border-radius:7px}
 .ft-collapse:hover{background:#f1f3f7;color:var(--ink)}
@@ -142,7 +159,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 @keyframes pulse{50%{background:#ffd9d5}}
 @media (max-width:480px){
- .floating-timer{right:12px;bottom:12px;width:186px;padding:9px 10px}
+ main{padding-top:158px}
+ .floating-timer{left:12px;top:12px;width:186px;padding:9px 10px}
  .ft-display{font-size:23px}
  .options-cta{padding:12px 15px;font-size:14px}
 }
@@ -290,10 +308,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
  </div>
 </aside>
 
-<!-- Cronômetro flutuante discreto à direita -->
+<!-- Cronômetro flutuante no canto superior esquerdo (segure e arraste a parte de cima para mover) -->
 <aside class="floating-timer" id="floatingTimer" aria-label="Cronômetro da rodada">
- <div class="ft-top" id="ftHeaderBar" title="Toque aqui para minimizar ou expandir">
-  <span class="ft-label">⏱️ Tempo <span class="ft-letter" id="ftLetterBadge" hidden></span></span>
+ <div class="ft-top" id="ftHeaderBar" title="Segure e arraste para mover, ou toque para minimizar/expandir">
+  <span class="ft-label"><span class="ft-grip" aria-hidden="true">⋮⋮</span> ⏱️ Tempo <span class="ft-letter" id="ftLetterBadge" hidden></span></span>
   <span class="ft-mini-time" id="ftMiniTime">02:30</span>
   <button class="ft-collapse" id="ftToggleCompact" type="button" title="Minimizar ou expandir cronômetro">–</button>
  </div>
@@ -1365,7 +1383,7 @@ document.getElementById('resetAllBtn').onclick=async ()=>{
 };
 
 // =========================================================================
-// 5. CRONÔMETRO FLUTUANTE SINCRONIZADO (PADRÃO: 2 MIN E 30 S)
+// 5. CRONÔMETRO FLUTUANTE ARRASTÁVEL E SINCRONIZADO (PADRÃO: 2 MIN E 30 S)
 // =========================================================================
 let remaining=150, timerId=null, endAt=0;
 const floatingTimer=document.getElementById('floatingTimer');
@@ -1391,11 +1409,23 @@ function setRunningVisual(isRunning){
  floatingTimer.classList.toggle('running', Boolean(isRunning));
 }
 
+function clampFloatingTimerPosition(){
+ if(!floatingTimer.dataset.customPos) return;
+ const rect = floatingTimer.getBoundingClientRect();
+ const maxLeft = Math.max(8, window.innerWidth - rect.width - 8);
+ const maxTop = Math.max(8, window.innerHeight - rect.height - 8);
+ const nextLeft = Math.min(Math.max(8, rect.left), maxLeft);
+ const nextTop = Math.min(Math.max(8, rect.top), maxTop);
+ floatingTimer.style.left = nextLeft + 'px';
+ floatingTimer.style.top = nextTop + 'px';
+}
+
 function setExpiredVisual(isExpired){
  floatingTimer.classList.toggle('expired', Boolean(isExpired));
  if(isExpired){
   floatingTimer.classList.remove('compact');
   toggleCompactBtn.textContent = '–';
+  requestAnimationFrame(clampFloatingTimerPosition);
  }
 }
 
@@ -1403,20 +1433,83 @@ function toggleCompactMode(){
  const isCompact = floatingTimer.classList.toggle('compact');
  toggleCompactBtn.textContent = isCompact ? '+' : '–';
  toggleCompactBtn.title = isCompact ? 'Expandir cronômetro' : 'Minimizar cronômetro';
- ftHeaderBar.title = isCompact ? 'Toque aqui para expandir' : 'Toque aqui para minimizar';
+ ftHeaderBar.title = isCompact ? 'Segure e arraste para mover, ou toque para expandir' : 'Segure e arraste para mover, ou toque para minimizar';
  display.title = isCompact ? 'Toque aqui para expandir' : 'Toque aqui para minimizar';
+ requestAnimationFrame(clampFloatingTimerPosition);
 }
 
-ftHeaderBar.addEventListener('click', (e)=>{
- if(e.target.closest('#ftToggleCompact')){
-  e.preventDefault();
+// Arrastar cronômetro pela parte superior (toque no celular ou mouse)
+let dragPointerId = null;
+let dragStartX = 0;
+let dragStartY = 0;
+let dragOriginLeft = 0;
+let dragOriginTop = 0;
+let dragMoved = false;
+
+ftHeaderBar.addEventListener('pointerdown', (e)=>{
+ if(e.target.closest('#ftToggleCompact')) return;
+ if(e.pointerType === 'mouse' && e.button !== 0) return;
+ const rect = floatingTimer.getBoundingClientRect();
+ dragPointerId = e.pointerId;
+ dragStartX = e.clientX;
+ dragStartY = e.clientY;
+ dragOriginLeft = rect.left;
+ dragOriginTop = rect.top;
+ dragMoved = false;
+ ftHeaderBar.setPointerCapture(e.pointerId);
+});
+
+ftHeaderBar.addEventListener('pointermove', (e)=>{
+ if(e.pointerId !== dragPointerId) return;
+ const dx = e.clientX - dragStartX;
+ const dy = e.clientY - dragStartY;
+ if(!dragMoved && Math.hypot(dx, dy) < 6) return;
+
+ if(!dragMoved){
+  dragMoved = true;
+  floatingTimer.classList.add('dragging');
+  floatingTimer.dataset.customPos = '1';
  }
+
+ const rect = floatingTimer.getBoundingClientRect();
+ const maxLeft = Math.max(8, window.innerWidth - rect.width - 8);
+ const maxTop = Math.max(8, window.innerHeight - rect.height - 8);
+ const nextLeft = Math.min(Math.max(8, dragOriginLeft + dx), maxLeft);
+ const nextTop = Math.min(Math.max(8, dragOriginTop + dy), maxTop);
+
+ floatingTimer.style.left = nextLeft + 'px';
+ floatingTimer.style.top = nextTop + 'px';
+ floatingTimer.style.right = 'auto';
+ floatingTimer.style.bottom = 'auto';
+});
+
+function endTimerDrag(e){
+ if(e.pointerId !== dragPointerId) return;
+ if(ftHeaderBar.hasPointerCapture(e.pointerId)){
+  ftHeaderBar.releasePointerCapture(e.pointerId);
+ }
+ const wasDragged = dragMoved;
+ dragPointerId = null;
+ dragMoved = false;
+ floatingTimer.classList.remove('dragging');
+ if(!wasDragged){
+  toggleCompactMode();
+ }
+}
+
+ftHeaderBar.addEventListener('pointerup', endTimerDrag);
+ftHeaderBar.addEventListener('pointercancel', endTimerDrag);
+
+toggleCompactBtn.addEventListener('click', (e)=>{
+ e.stopPropagation();
  toggleCompactMode();
 });
 
 display.addEventListener('click', ()=>{
  toggleCompactMode();
 });
+
+window.addEventListener('resize', clampFloatingTimerPosition);
 
 function setTimerFromInputs(){
  remaining=getInputSeconds();
