@@ -6,10 +6,11 @@
 <meta name="theme-color" content="#172554">
 <title>Minha Adedonha · Online</title>
 <style>
-:root{--bg:#f3f5fa;--card:#fff;--ink:#172033;--muted:#687386;--accent:#3157c8;--line:#e3e8f1;--soft:#edf2ff;--danger:#b42318;--green:#16834a;--amber:#b45309}
+:root{--bg:#f3f5fa;--card:#fff;--ink:#172033;--muted:#687386;--accent:#3157c8;--line:#e3e8f1;--soft:#edf2ff;--danger:#b42318;--green:#16834a;--amber:#b45309;--kb-h:40dvh}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:620px;margin:auto;padding:102px 16px 110px}
+body.game-kb-open main{padding-bottom:calc(var(--kb-h) + 28px)}
+main{max-width:620px;margin:auto;padding:102px 16px 110px;transition:padding-bottom .2s ease}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 0 18px}
 h1{font-size:25px;margin:0;letter-spacing:-.6px}
 .sub{color:var(--muted);font-size:13px;margin-top:3px}
@@ -74,6 +75,7 @@ h3{font-size:15px;margin:0}
 .field label{font-weight:800;font-size:21px;line-height:1.2;color:var(--ink);letter-spacing:-.3px}
 input[type=text],input[type=number],select{width:100%;border:1.5px solid #d7deea;border-radius:12px;padding:13px 14px;font:inherit;background:#fff;color:var(--ink);outline:none}
 input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #3157c81a}
+input.active-game-input{border-color:var(--accent);background:#f8faff;box-shadow:0 0 0 3px #3157c824}
 input.mismatch{border-color:#e0867e;background:#fffafa}
 .letter-warn{display:none;margin-top:6px;padding:8px 10px;border-radius:10px;background:#fff0ef;color:var(--danger);font-size:12px;font-weight:600;line-height:1.4}
 .letter-warn.show{display:block}
@@ -98,6 +100,204 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .score-label.unscored{color:#b45309}
 .total{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--soft);border-radius:13px;margin:12px 0;font-weight:700}
 .total strong{font-size:22px;color:#2344a0}
+
+/* =========================================================================
+   SELETOR DE MODO DE TECLADO (ANFITRIÃO)
+   ========================================================================= */
+.kb-mode-card{
+ background:#f8faff;
+ border:1px solid #cbd5e1;
+ border-radius:14px;
+ padding:12px;
+ margin-bottom:14px;
+}
+.kb-mode-btns{
+ display:flex;
+ flex-direction:column;
+ gap:7px;
+ margin-top:8px;
+}
+.kb-mode-btn{
+ width:100%;
+ text-align:left;
+ padding:10px 12px;
+ border-radius:11px;
+ font-size:13px;
+ font-weight:800;
+ background:#f1f3f7;
+ color:#334155;
+ border:1.5px solid #cbd5e1;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+}
+.kb-mode-btn.active{
+ background:var(--soft);
+ color:#1d40af;
+ border-color:var(--accent);
+ box-shadow:0 0 0 2px rgba(49,87,200,.14);
+}
+
+/* =========================================================================
+   TECLADO DO JOGO (ESTILO GBORD SEM PREVISÃO/CORREÇÃO, ~40% DA TELA)
+   ========================================================================= */
+.game-keyboard{
+ position:fixed;
+ left:0;
+ right:0;
+ bottom:0;
+ z-index:115;
+ height:var(--kb-h);
+ min-height:250px;
+ max-height:420px;
+ background:#dfe5ef;
+ border-top:1.5px solid #b8c2d4;
+ box-shadow:0 -10px 30px rgba(15,23,42,.22);
+ padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+ display:flex;
+ flex-direction:column;
+ gap:4px;
+ user-select:none;
+ -webkit-user-select:none;
+ touch-action:manipulation;
+}
+.game-keyboard[hidden]{display:none !important}
+
+.gkb-top-bar{
+ flex:0 0 auto;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ background:#ffffff;
+ border:1px solid #c7d1e2;
+ border-radius:10px;
+ padding:5px 10px;
+ min-height:32px;
+}
+.gkb-category-info{
+ display:flex;
+ align-items:center;
+ gap:6px;
+ min-width:0;
+ font-size:12.5px;
+ font-weight:800;
+ color:var(--ink);
+}
+.gkb-cat-tag{
+ background:var(--soft);
+ color:#1d40af;
+ padding:2px 7px;
+ border-radius:6px;
+ font-size:11px;
+ font-weight:850;
+ flex-shrink:0;
+}
+.gkb-cat-name{
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+}
+.gkb-remaining{
+ flex-shrink:0;
+ font-size:11.5px;
+ font-weight:850;
+ padding:2px 8px;
+ border-radius:999px;
+ background:#fff6df;
+ color:#895900;
+}
+.gkb-remaining.all-filled{
+ background:#e8f7ee;
+ color:#11683b;
+}
+.gkb-hide-btn{
+ flex-shrink:0;
+ padding:3px 8px;
+ font-size:11px;
+ font-weight:800;
+ border-radius:7px;
+ background:#f1f3f7;
+ color:#475569;
+}
+
+.gkb-rows{
+ flex:1 1 auto;
+ min-height:0;
+ display:flex;
+ flex-direction:column;
+ gap:4px;
+}
+.gkb-row{
+ flex:1 1 0;
+ min-height:0;
+ display:flex;
+ gap:4px;
+ width:100%;
+}
+.gkb-key{
+ flex:1 1 0;
+ min-width:0;
+ height:100%;
+ padding:0 2px;
+ border-radius:8px;
+ background:#ffffff;
+ color:#0f172a;
+ font-size:clamp(16px, 3.8vw, 22px);
+ font-weight:750;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ box-shadow:0 1.5px 0 #9aa6bc;
+ border:1px solid #cbd5e1;
+ line-height:1;
+}
+.gkb-key.num-key{
+ background:#eef2f8;
+ font-size:clamp(14px, 3.2vw, 18px);
+ font-weight:700;
+ color:#1e293b;
+}
+.gkb-key.fn-key{
+ background:#c7d0e0;
+ color:#1e293b;
+ font-size:clamp(14px, 3.4vw, 18px);
+ font-weight:800;
+ flex:1.35 1 0;
+}
+.gkb-key.enter-key{
+ background:var(--accent);
+ color:#ffffff;
+ border-color:#2344a0;
+ box-shadow:0 1.5px 0 #1e3a8a;
+ font-size:clamp(13px, 3vw, 16px);
+ font-weight:850;
+ flex:1.45 1 0;
+}
+.gkb-key.space-key{
+ flex:4.4 1 0;
+ background:#ffffff;
+ color:#334155;
+ font-size:14px;
+ font-weight:750;
+ letter-spacing:.3px;
+}
+.gkb-key.punct-key{
+ flex:1.15 1 0;
+ background:#eef2f8;
+ color:#0f172a;
+ font-size:clamp(18px, 4.2vw, 24px);
+ font-weight:850;
+}
+.gkb-key:active{
+ background:#cbd5e1;
+ transform:translateY(1px);
+ box-shadow:none;
+}
+.gkb-key.enter-key:active{
+ background:#2344a0;
+}
 
 /* =========================================================================
    BOTÃO FLUTUANTE FIXO DO MENU + ATALHO FLUTUANTE "AO VIVO" LOGO ABAIXO
@@ -237,7 +437,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .flw-mini-fill.done{background:#16a34a}
 
 /* =========================================================================
-   TELA DE ENTRADA (LOGIN GOOGLE / APELIDO) E LOBBY DE SALAS + REGRAS
+   TELA DE ENTRADA (LOGIN GOOGLE) E LOBBY DE SALAS + REGRAS
    ========================================================================= */
 .entry-shell{
  max-width:560px;
@@ -268,7 +468,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
  display:flex;
  align-items:center;
  gap:10px;
- margin:14px 0;
+ margin:16px 0;
  color:var(--muted);
  font-size:12px;
  font-weight:700;
@@ -297,45 +497,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
  box-shadow:0 2px 8px rgba(15,23,42,.05);
 }
 .google-btn:hover{background:#f8fafc;border-color:#94a3b8}
-.nick-row{display:flex;gap:8px}
-.nick-row input{flex:1}
-
-/* Gaveta minimizada de categorias na criação da sala */
-.cat-accordion{
- margin-top:12px;
- border:1px solid var(--line);
- border-radius:14px;
- background:#fafbfe;
- overflow:hidden;
-}
-.cat-accordion summary{
- list-style:none;
- cursor:pointer;
- padding:12px 14px;
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:8px;
- font-weight:750;
- font-size:14px;
- color:var(--ink);
- user-select:none;
-}
-.cat-accordion summary::-webkit-details-marker{display:none}
-.cat-accordion[open] summary{
- border-bottom:1px solid var(--line);
- background:#f1f5ff;
-}
-.cat-accordion-body{
- padding:12px 14px 14px;
-}
-.cat-chevron{
- font-size:12px;
- color:var(--accent);
- font-weight:800;
- transition:transform .2s ease;
-}
-.cat-accordion[open] .cat-chevron{transform:rotate(180deg)}
+.join-row{display:flex;gap:8px;margin-top:10px}
+.join-row input{text-transform:uppercase;letter-spacing:2px;font-weight:800;text-align:center;max-width:150px}
 
 /* Regras do jogo */
 .rules-card{
@@ -621,7 +784,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
  display:block !important;
  visibility:visible !important;
  opacity:1 !important;
- width:212px;
+ width:224px;
  background:rgba(255,255,255,.96);
  backdrop-filter:blur(8px);
  -webkit-backdrop-filter:blur(8px);
@@ -647,8 +810,24 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .floating-timer.expired .ft-display{color:var(--danger)}
 .ft-controls{display:flex;gap:5px;justify-content:center}
 .ft-controls button{padding:6px 8px;font-size:11px;border-radius:9px;flex:1}
-.ft-setup{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
-.ft-setup input{width:44px;padding:4px 3px;font-size:12px;font-weight:700;text-align:center;border-radius:8px;border:1px solid #cbd5e1}
+.ft-setup{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.ft-step-btn{
+ padding:6px 9px;
+ font-size:11.5px;
+ font-weight:850;
+ border-radius:9px;
+ background:var(--soft);
+ color:#2344a0;
+ border:1px solid #c7d4f5;
+ flex-shrink:0;
+}
+.ft-step-center{
+ font-size:11px;
+ font-weight:750;
+ color:var(--muted);
+ text-align:center;
+ line-height:1.25;
+}
 .ft-alert{display:none;margin-top:7px;padding:5px 7px;border-radius:8px;background:#fff0ef;color:#a32119;font-size:11px;font-weight:800;text-align:center;animation:pulse 1s infinite}
 .floating-timer.expired .ft-alert{display:block}
 .floating-timer.compact{width:auto;padding:8px 11px;border-radius:999px}
@@ -662,7 +841,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 @keyframes pulse{50%{background:#ffd9d5}}
 @media (max-width:480px){
  main{padding-top:98px}
- .floating-timer{right:12px;top:max(12px,env(safe-area-inset-top));left:auto;width:186px;padding:9px 10px}
+ .floating-timer{right:12px;top:max(12px,env(safe-area-inset-top));left:auto;width:198px;padding:9px 10px}
  .floating-menu-btn{left:12px;top:max(12px,env(safe-area-inset-top));padding:9px 14px;font-size:13px}
  .floating-live-widget{left:12px;top:calc(max(12px,env(safe-area-inset-top)) + 44px)}
  .ft-display{font-size:23px}
@@ -682,8 +861,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .room-banner{background:var(--soft);border:1px solid #c7d4f5;border-radius:14px;padding:12px 14px;margin-top:8px}
 .room-code-badge{font-size:20px;font-weight:900;letter-spacing:2px;color:var(--accent);background:#fff;padding:4px 10px;border-radius:10px;border:1.5px solid #c7d4f5}
-.join-row{display:flex;gap:8px;margin-top:10px}
-.join-row input{text-transform:uppercase;letter-spacing:2px;font-weight:800;text-align:center;max-width:150px}
 .members-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .member-pill{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
 .host-tag{background:#e8f7ee;color:var(--green);font-size:10px;padding:2px 6px;border-radius:999px;font-weight:800}
@@ -897,7 +1074,6 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
 <div class="fullscreen-modal" id="roundWaitingOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="fsRoundTitle">
  <button class="fs-close-btn" id="fsCloseBtn" type="button" title="Fechar tela de espera" aria-label="Fechar">✕</button>
 
- <!-- Estado 1: Aguardando todos concluírem a pontuação -->
  <div class="fs-card" id="fsWaitingCard">
   <div class="fs-kicker"><span class="online-pulse-dot"></span> RODADA ENVIADA</div>
   <h2 class="fs-title" id="fsRoundTitle">Você concluiu a rodada!</h2>
@@ -918,7 +1094,6 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
   <div class="fs-players-list" id="fsPlayersStatusList"></div>
  </div>
 
- <!-- Estado 2: Todos finalizaram -> Próxima rodada -->
  <div class="fs-card" id="fsAllDoneCard" hidden>
   <div class="fs-next-icon">🎉</div>
   <div class="fs-kicker" style="background:rgba(22,163,74,.35);border-color:#4ade80;color:#bbf7d0">TODOS CONCLUÍRAM</div>
@@ -939,7 +1114,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
 </div>
 
 <!-- =========================================================================
-     1. TELA DE ENTRADA (LOGIN GOOGLE / APELIDO + LOBBY DE SALA + REGRAS)
+     1. TELA DE ENTRADA (SOMENTE GOOGLE + LOBBY DE SALA + REGRAS)
      ========================================================================= -->
 <div id="entryScreen" class="entry-shell">
  <div class="entry-hero">
@@ -952,32 +1127,25 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
   ⚠️ <strong>Atenção:</strong> configure suas chaves do Firebase no código para sincronizar salas online.
  </div>
 
- <!-- Etapa 1: Identificação (Google ou Apelido) -->
+ <!-- Etapa 1: Entrada apenas com Google -->
  <section class="panel" id="stepAuthBox">
-  <h2 style="margin-bottom:4px">Como você quer entrar?</h2>
-  <div class="sub" style="margin-bottom:14px">Escolha sua conta Google ou digite um apelido rápido para jogar.</div>
+  <h2 style="margin-bottom:4px">Entrar na conta</h2>
+  <div class="sub" style="margin-bottom:14px">Entre com sua conta Google para criar ou acessar salas.</div>
 
   <button class="google-btn" id="googleLoginBtn" type="button">
    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
    Entrar com o Google
   </button>
-
-  <div class="divider-or">ou entre com um apelido</div>
-
-  <div class="nick-row">
-   <input type="text" id="nicknameInput" maxlength="22" placeholder="Seu apelido (ex: Renato)" autocomplete="off">
-   <button class="primary" id="nicknameLoginBtn" type="button">Entrar</button>
-  </div>
  </section>
 
- <!-- Etapa 2: Criar Sala (com gaveta minimizada de categorias) ou Entrar em Sala -->
+ <!-- Etapa 2: Criar Sala ou Entrar em Sala -->
  <section class="panel" id="stepLobbyBox" hidden>
   <div class="user-bar" style="padding-bottom:12px;border-bottom:1px solid var(--line)">
    <div class="user-info">
     <div class="avatar" id="lobbyUserAvatar">?</div>
     <div>
      <div style="font-weight:800" id="lobbyUserName">Jogador</div>
-     <div class="sub" id="lobbyUserSub" style="margin-top:0">Pronto para jogar</div>
+     <div class="sub" id="lobbyUserSub" style="margin-top:0">Conta Google conectada</div>
     </div>
    </div>
    <button class="ghost small" id="lobbyLogoutBtn" type="button">Trocar conta</button>
@@ -986,26 +1154,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
   <!-- Criar nova sala -->
   <div style="margin-top:14px">
    <h3 style="margin-bottom:4px">➕ Criar uma nova sala</h3>
-   <div class="sub">Gere um código para convidar amigos. As categorias já vêm prontas, mas você pode personalizar antes de abrir a folha.</div>
-
-   <!-- Gaveta minimizada de categorias -->
-   <details class="cat-accordion" id="lobbyCatDrawer">
-    <summary>
-     <span>⚙️ Categorias da sala (<span id="lobbyCatCountBadge">10 padrões</span>)</span>
-     <span class="cat-chevron">▼ Alterar</span>
-    </summary>
-    <div class="cat-accordion-body">
-     <div class="actions" style="margin-bottom:8px">
-      <button class="secondary small" id="lobbyRandomCatBtn" type="button">🎲 Gerar 10 aleatórias</button>
-      <button class="ghost small" id="lobbyResetCatBtn" type="button">↺ Restaurar padrão</button>
-     </div>
-     <div id="lobbyCategoryList"></div>
-     <div class="category-row">
-      <input type="text" id="lobbyNewCategory" placeholder="Nova categoria..." autocomplete="off">
-      <button class="secondary small" id="lobbyAddCategoryBtn" type="button">Adicionar</button>
-     </div>
-    </div>
-   </details>
+   <div class="sub">Gere um código de 4 caracteres para convidar amigos.</div>
 
    <button class="primary" id="createRoomBtn" type="button" style="width:100%;margin-top:12px;padding:13px">Criar sala e ir para a partida</button>
   </div>
@@ -1032,7 +1181,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
   <ol class="rules-list">
    <li><strong>Sorteio da letra:</strong> O anfitrião sorteia uma letra (de A a Z) e inicia o cronômetro da rodada.</li>
    <li><strong>Preenchimento:</strong> Todos escrevem uma palavra que comece com a letra sorteada para cada categoria antes do tempo acabar.</li>
-   <li><strong>Conferência e pontos:</strong> Quando o tempo termina (ou alguém grita <em>Stop!</em>), todos comparam as respostas de cada categoria e marcam seus pontos.</li>
+   <li><strong>Conferência e pontos:</strong> Quando o tempo termina, todos comparam as respostas de cada categoria e marcam seus pontos.</li>
    <li><strong>Vitória:</strong> Ao final das rodadas combinadas, vence quem somar mais pontos no placar geral!</li>
   </ol>
   <div class="rules-badges">
@@ -1047,10 +1196,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
      2. TELA DA PARTIDA (APARECE APÓS CRIAR OU ENTRAR NUMA SALA)
      ========================================================================= -->
 <div id="gameScreen" hidden>
- <!-- Botão flutuante fixo no canto superior esquerdo (nunca oculta com teclado) -->
+ <!-- Botão flutuante fixo no canto superior esquerdo -->
  <button class="floating-menu-btn" id="openDrawerBtn" type="button" aria-expanded="false" aria-controls="sideDrawer">☰ Menu</button>
 
- <!-- Atalho flutuante compacto "Ao vivo" abaixo do Menu (visível mesmo com teclado aberto; toque para expandir/minimizar) -->
+ <!-- Atalho flutuante compacto "Ao vivo" abaixo do Menu -->
  <div class="floating-live-widget" id="floatingLiveWidget" role="region" aria-label="Progresso ao vivo dos jogadores">
   <div class="flw-pill" title="Toque para ver o progresso dos jogadores">
    <span class="online-pulse-dot"></span>
@@ -1066,7 +1215,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
   </div>
  </div>
 
- <!-- Cronômetro flutuante no canto superior direito e minimizado por padrão (nunca oculta com teclado) -->
+ <!-- Cronômetro flutuante no canto superior direito com botões -15s e +15s -->
  <aside class="floating-timer compact" id="floatingTimer" aria-label="Cronômetro da rodada">
   <div class="ft-top" id="ftHeaderBar" title="Segure e arraste para mover, ou toque para expandir">
    <span class="ft-label"><span class="ft-grip" aria-hidden="true">⋮⋮</span> ⏱️ Tempo <span class="ft-letter" id="ftLetterBadge" hidden></span></span>
@@ -1081,10 +1230,9 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
     <button class="ghost" id="timerReset" type="button" title="Reiniciar tempo">↺</button>
    </div>
    <div class="ft-setup">
-    <label for="mins">Min</label>
-    <input type="number" id="mins" min="0" max="180" value="2" aria-label="Minutos">
-    <label for="secs">Seg</label>
-    <input type="number" id="secs" min="0" max="59" value="30" aria-label="Segundos">
+    <button class="ft-step-btn" id="timeMinus15Btn" type="button" title="Reduzir 15 segundos">-15s</button>
+    <span class="ft-step-center" id="timerDefaultHint">Padrão: 02:30</span>
+    <button class="ft-step-btn" id="timePlus15Btn" type="button" title="Aumentar 15 segundos">+15s</button>
    </div>
    <div class="ft-alert" id="timerDone" role="alert">⏰ TEMPO ESGOTADO!</div>
   </div>
@@ -1095,21 +1243,36 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
   <div class="drawer-header">
    <div>
     <strong>Menu da partida</strong>
-    <div class="sub" style="margin-top:1px">Sorteio, categorias, histórico e placar</div>
+    <div class="sub" style="margin-top:1px">Configurações, categorias, histórico e placar</div>
    </div>
    <button class="ghost small" id="closeDrawerBtn" type="button">✕ Fechar</button>
   </div>
   <div class="drawer-tabs" role="tablist">
-   <button class="drawer-tab active" data-tab="draw" role="tab" aria-selected="true">🎲 Sorteio e recomeço</button>
-   <button class="drawer-tab" data-tab="categories" role="tab" aria-selected="false">⚙️ Categorias</button>
+   <button class="drawer-tab active" data-tab="settings" role="tab" aria-selected="true">⚙️ Configurações</button>
+   <button class="drawer-tab" data-tab="categories" role="tab" aria-selected="false">📋 Categorias</button>
    <button class="drawer-tab" data-tab="history" role="tab" aria-selected="false">📜 Histórico</button>
    <button class="drawer-tab" data-tab="analytics" role="tab" aria-selected="false">📈 Análise</button>
    <button class="drawer-tab" data-tab="competitors" role="tab" aria-selected="false">👥 Placar</button>
   </div>
   <div class="drawer-body">
-   <!-- Aba: Sorteio e recomeço -->
-   <div class="drawer-section" id="tab-draw">
-    <div class="section-head"><h3>Sorteador de letras (A–Z)</h3><span class="sub" id="drawRemaining"></span></div>
+   <!-- Aba: Configurações (Teclado da sala no topo + Sorteador + Recomeçar) -->
+   <div class="drawer-section" id="tab-settings">
+    <div class="kb-mode-card">
+     <h3>⌨️ Teclado da sala</h3>
+     <div class="sub" style="margin-top:2px" id="kbModeHostHint">Escolha qual teclado todos os jogadores usarão na sala:</div>
+     <div class="kb-mode-btns">
+      <button class="kb-mode-btn active" id="btnEnableGameKb" type="button">
+       <span>Ativar teclado do Jogo</span>
+       <span id="badgeGameKb">Ativo</span>
+      </button>
+      <button class="kb-mode-btn" id="btnEnableSystemKb" type="button">
+       <span>Ativar teclado padrão</span>
+       <span id="badgeSystemKb"></span>
+      </button>
+     </div>
+    </div>
+
+    <div class="section-head"><h3>🎲 Sorteador de letras (A–Z)</h3><span class="sub" id="drawRemaining"></span></div>
     <div class="draw-box">
      <div class="draw-meta">
       <div class="drawn-letter" id="drawnLetter">?</div>
@@ -1128,7 +1291,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
       <div class="hard-chips" id="hardLetterChips"></div>
      </div>
     </div>
-    <p class="hint" id="drawHostHint" hidden>Apenas o anfitrião da sala pode sortear ou aplicar letras para todos.</p>
+    <p class="hint" id="drawHostHint" hidden>Apenas o anfitrião da sala pode alterar o teclado da sala, sortear ou aplicar letras.</p>
 
     <div class="reset-card">
      <h3 style="color:var(--danger);margin-bottom:6px">🗑️ Apagar tudo e recomeçar</h3>
@@ -1155,7 +1318,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
     <div id="historyList"></div>
    </div>
 
-   <!-- Aba: Análise (inclui aproveitamento por categorias + gráfico por letra) -->
+   <!-- Aba: Análise -->
    <div class="drawer-section" id="tab-analytics" hidden>
     <div class="section-head"><h3>Análise e aproveitamento</h3><span class="sub" id="analyticsRoundsLabel">0 rodadas</span></div>
     <div id="analyticsContent"></div>
@@ -1217,7 +1380,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
 
   <section class="panel">
    <div class="section-head"><h2>Minhas respostas e pontos</h2><span class="sub" id="count"></span></div>
-   <p class="hint">Digite sua resposta no teclado do celular e aperte Enter para ir para a próxima categoria. Depois, marque obrigatoriamente a pontuação de todas as categorias (0, 5 ou 10 — toque de novo na mesma nota para desmarcar).</p>
+   <p class="hint">Toque na categoria para digitar e aperte Enter para ir para a próxima. Depois, marque obrigatoriamente a pontuação de todas as categorias (0, 5 ou 10 — toque de novo na mesma nota para desmarcar).</p>
    <div id="answers"></div>
    <div class="total"><span>Total desta rodada</span><strong id="roundTotal">0</strong></div>
    <div class="actions"><button class="primary" id="saveRound" type="button">Finalizar e salvar rodada</button><button class="secondary" id="newRound" type="button">Nova rodada</button></div>
@@ -1231,13 +1394,78 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
 
   <footer>Seus dados locais ficam salvos no navegador e as partidas online sincronizam via Firebase.</footer>
  </main>
+
+ <!-- Teclado do Jogo (40% da altura da tela, estilo Gboard sem previsão/correção) -->
+ <div class="game-keyboard" id="gameKeyboard" hidden role="region" aria-label="Teclado do jogo">
+  <div class="gkb-top-bar">
+   <div class="gkb-category-info">
+    <span class="gkb-cat-tag">CATEGORIA</span>
+    <span class="gkb-cat-name" id="gkbActiveCatName">—</span>
+   </div>
+   <span class="gkb-remaining" id="gkbRemainingCount">Faltam 10</span>
+   <button class="gkb-hide-btn" id="gkbHideBtn" type="button" aria-label="Ocultar teclado">▼</button>
+  </div>
+  <div class="gkb-rows" id="gkbRows">
+   <div class="gkb-row">
+    <button type="button" class="gkb-key num-key" data-gkb-char="1">1</button>
+    <button type="button" class="gkb-key num-key" data-gkb-char="2">2</button>
+    <button type="button" class="gkb-key num-key" data-gkb-char="3">3</button>
+    <button type="button" class="gkb-key num-key" data-gkb-char="4">4</button>
+    <button type="button" class="gkb-key num-key" data-gkb-char="5">5</button>
+    <button type="button" class="gkb-key num-key" data-gkb-char="6">6</button>
+    <button type="button" class="gkb-key num-key" data-gkb-char="7">7</button>
+    <button type="button" class="gkb-key num-key" data-gkb-char="8">8</button>
+    <button type="button" class="gkb-key num-key" data-gkb-char="9">9</button>
+    <button type="button" class="gkb-key num-key" data-gkb-char="0">0</button>
+   </div>
+   <div class="gkb-row">
+    <button type="button" class="gkb-key" data-gkb-char="Q">Q</button>
+    <button type="button" class="gkb-key" data-gkb-char="W">W</button>
+    <button type="button" class="gkb-key" data-gkb-char="E">E</button>
+    <button type="button" class="gkb-key" data-gkb-char="R">R</button>
+    <button type="button" class="gkb-key" data-gkb-char="T">T</button>
+    <button type="button" class="gkb-key" data-gkb-char="Y">Y</button>
+    <button type="button" class="gkb-key" data-gkb-char="U">U</button>
+    <button type="button" class="gkb-key" data-gkb-char="I">I</button>
+    <button type="button" class="gkb-key" data-gkb-char="O">O</button>
+    <button type="button" class="gkb-key" data-gkb-char="P">P</button>
+   </div>
+   <div class="gkb-row">
+    <button type="button" class="gkb-key" data-gkb-char="A">A</button>
+    <button type="button" class="gkb-key" data-gkb-char="S">S</button>
+    <button type="button" class="gkb-key" data-gkb-char="D">D</button>
+    <button type="button" class="gkb-key" data-gkb-char="F">F</button>
+    <button type="button" class="gkb-key" data-gkb-char="G">G</button>
+    <button type="button" class="gkb-key" data-gkb-char="H">H</button>
+    <button type="button" class="gkb-key" data-gkb-char="J">J</button>
+    <button type="button" class="gkb-key" data-gkb-char="K">K</button>
+    <button type="button" class="gkb-key" data-gkb-char="L">L</button>
+   </div>
+   <div class="gkb-row">
+    <button type="button" class="gkb-key" data-gkb-char="Z">Z</button>
+    <button type="button" class="gkb-key" data-gkb-char="X">X</button>
+    <button type="button" class="gkb-key" data-gkb-char="C">C</button>
+    <button type="button" class="gkb-key" data-gkb-char="V">V</button>
+    <button type="button" class="gkb-key" data-gkb-char="B">B</button>
+    <button type="button" class="gkb-key" data-gkb-char="N">N</button>
+    <button type="button" class="gkb-key" data-gkb-char="M">M</button>
+    <button type="button" class="gkb-key fn-key" data-gkb-action="backspace" aria-label="Apagar">⌫</button>
+   </div>
+   <div class="gkb-row">
+    <button type="button" class="gkb-key punct-key" data-gkb-char="," aria-label="Vírgula">,</button>
+    <button type="button" class="gkb-key space-key" data-gkb-char=" ">Espaço</button>
+    <button type="button" class="gkb-key punct-key" data-gkb-char="." aria-label="Ponto">.</button>
+    <button type="button" class="gkb-key enter-key" data-gkb-action="enter">Enter ↵</button>
+   </div>
+  </div>
+ </div>
 </div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInAnonymously, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
- getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot,
+ getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot,
  collection, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
@@ -1292,8 +1520,7 @@ const RANDOM_CATEGORY_POOL=[
 const HARD_LETTERS=['Y','K','W','X','Z'];
 const ALPHABET='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const CODE_CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const KEY='minha-adedonha-firebase-v3';
-const NICK_KEY='minha-adedonha-guest-nick';
+const KEY='minha-adedonha-firebase-v4';
 
 function generateRoomCode(){
  let code='';
@@ -1312,7 +1539,9 @@ function createInitialState(){
   excludedHardLetters:[...HARD_LETTERS],
   answers:{},
   scores:{},
-  history:[]
+  history:[],
+  keyboardMode:'game', // 'game' (padrão ativado) | 'system'
+  defaultDurationSec:150
  };
 }
 
@@ -1325,15 +1554,14 @@ state.scores ||= {};
 state.drawnLetter ||= '';
 state.usedLetters ||= [];
 state.excludedHardLetters ||= [...HARD_LETTERS];
-
-let draftRoomCategories = DEFAULTS.map((name, id) => ({ id: 'def_' + id, name }));
+state.keyboardMode = state.keyboardMode === 'system' ? 'system' : 'game';
+state.defaultDurationSec = Number(state.defaultDurationSec) > 0 ? Number(state.defaultDurationSec) : 150;
 
 function persist(){localStorage.setItem(KEY,JSON.stringify(state))}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function normChar(ch){return String(ch||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase()}
 
 let currentUser = null;
-let guestNickname = localStorage.getItem(NICK_KEY) || '';
 let currentRoomCode = null;
 let roomData = null;
 let roomMembers = [];
@@ -1354,48 +1582,61 @@ let allDoneTransitionScheduled = false;
 function isInRoom(){ return Boolean(currentUser && currentRoomCode && roomData); }
 function isHost(){ return Boolean(isInRoom() && roomData.hostUid === currentUser.uid); }
 function canControlRoom(){ return !isInRoom() || isHost(); }
-function isGoogleAccount(){ return Boolean(currentUser && !currentUser.isGuest && db); }
+function isGoogleAccount(){ return Boolean(currentUser && db); }
+function getRoomKeyboardMode(){
+ if(isInRoom() && roomData && (roomData.keyboardMode === 'game' || roomData.keyboardMode === 'system')){
+  return roomData.keyboardMode;
+ }
+ return state.keyboardMode === 'system' ? 'system' : 'game';
+}
 
-async function saveCategoriesToGoogleAccount(catList){
- if(!isGoogleAccount() || !Array.isArray(catList) || !catList.length) return;
+async function saveUserPrefsToGoogleAccount(extra = {}){
+ if(!isGoogleAccount()) return;
  try{
-  const names = catList.map(c => String(c.name || '').trim()).filter(Boolean);
-  if(!names.length) return;
+  const names = state.categories.map(c => String(c.name || '').trim()).filter(Boolean);
   await setDoc(doc(db, 'usuarios', currentUser.uid), {
    uid: currentUser.uid,
    email: currentUser.email || '',
    name: currentUser.displayName || '',
    savedCategories: names,
-   updatedAt: serverTimestamp()
+   defaultDurationSec: Number(state.defaultDurationSec || 150),
+   updatedAt: serverTimestamp(),
+   ...extra
   }, { merge: true });
  }catch(err){
-  console.error('Erro ao salvar categorias na conta Google:', err);
+  console.error('Erro ao salvar preferências na conta Google:', err);
  }
 }
 
-async function loadCategoriesFromGoogleAccount(){
+async function loadUserPrefsFromGoogleAccount(){
  if(!isGoogleAccount()) return;
  try{
   const snap = await getDoc(doc(db, 'usuarios', currentUser.uid));
   if(!snap.exists()) return;
   const data = snap.data();
-  if(Array.isArray(data.savedCategories) && data.savedCategories.length){
-   const loaded = data.savedCategories.map((name, idx) => ({ id: 'gcat_' + idx, name }));
-   draftRoomCategories = loaded;
-   if(!isInRoom()){
-    state.categories = loaded.map((c, idx) => ({ id: idx, name: c.name }));
-    state.answers = {};
-    state.scores = {};
-    persist();
+
+  if(Array.isArray(data.savedCategories) && data.savedCategories.length && !isInRoom()){
+   state.categories = data.savedCategories.map((name, idx) => ({ id: idx, name }));
+   state.answers = {};
+   state.scores = {};
+  }
+
+  if(typeof data.defaultDurationSec === 'number' && data.defaultDurationSec >= 15){
+   state.defaultDurationSec = Math.min(10800, Math.max(15, Math.round(data.defaultDurationSec)));
+   if(!isInRoom() && !timerId){
+    remaining = state.defaultDurationSec;
+    showTimer();
+    updateDefaultDurationLabel();
    }
   }
+  persist();
  }catch(err){
-  console.error('Erro ao carregar categorias da conta Google:', err);
+  console.error('Erro ao carregar preferências da conta Google:', err);
  }
 }
 
 // =========================================================================
-// 2A. GARANTIA DE VISIBILIDADE DO MENU, ATALHO "AO VIVO" E CRONÔMETRO COM TECLADO
+// 2A. GARANTIA DE VISIBILIDADE DO MENU, ATALHO "AO VIVO" E CRONÔMETRO
 // =========================================================================
 function keepFloatingHudVisible(){
  const menuBtn = document.getElementById('openDrawerBtn');
@@ -1456,7 +1697,7 @@ floatingLiveWidget.addEventListener('click', (e) => {
 });
 
 // =========================================================================
-// 2B. NAVEGAÇÃO ENTRE TELAS (ENTRADA -> LOBBY -> PARTIDA)
+// 2B. NAVEGAÇÃO ENTRE TELAS (ENTRADA GOOGLE -> LOBBY -> PARTIDA)
 // =========================================================================
 const entryScreen = document.getElementById('entryScreen');
 const gameScreen = document.getElementById('gameScreen');
@@ -1465,6 +1706,7 @@ const stepLobbyBox = document.getElementById('stepLobbyBox');
 
 function updateScreenRouting(){
  if(!currentUser){
+  hideGameKeyboard();
   entryScreen.hidden = false;
   gameScreen.hidden = true;
   stepAuthBox.hidden = false;
@@ -1473,22 +1715,20 @@ function updateScreenRouting(){
  }
 
  if(!isInRoom()){
+  hideGameKeyboard();
   entryScreen.hidden = false;
   gameScreen.hidden = true;
   stepAuthBox.hidden = true;
   stepLobbyBox.hidden = false;
 
   document.getElementById('lobbyUserName').textContent = currentUser.displayName || 'Jogador';
-  document.getElementById('lobbyUserSub').textContent = currentUser.isGuest
-   ? 'Entrou com apelido'
-   : (currentUser.email || 'Conta Google conectada');
+  document.getElementById('lobbyUserSub').textContent = currentUser.email || 'Conta Google conectada';
   const av = document.getElementById('lobbyUserAvatar');
   if(currentUser.photoURL){
    av.innerHTML = `<img src="${esc(currentUser.photoURL)}" alt="">`;
   } else {
    av.textContent = (currentUser.displayName || 'J').charAt(0).toUpperCase();
   }
-  renderLobbyDraftCategories();
   return;
  }
 
@@ -1498,70 +1738,168 @@ function updateScreenRouting(){
 }
 
 // =========================================================================
-// 2C. GAVETA MINIMIZADA DE CATEGORIAS NA CRIAÇÃO DA SALA
+// 2C. TECLADO DO JOGO (ESTILO GBORD, ~40% DA TELA, SEM PREVISÃO/CORREÇÃO)
 // =========================================================================
-function renderLobbyDraftCategories(){
- const countBadge = document.getElementById('lobbyCatCountBadge');
- const listEl = document.getElementById('lobbyCategoryList');
- const isExactDefault = draftRoomCategories.length === DEFAULTS.length &&
-  draftRoomCategories.every((c, i) => c.name === DEFAULTS[i]);
+const gameKeyboard = document.getElementById('gameKeyboard');
+const gkbActiveCatName = document.getElementById('gkbActiveCatName');
+const gkbRemainingCount = document.getElementById('gkbRemainingCount');
+const gkbHideBtn = document.getElementById('gkbHideBtn');
+let activeGameInput = null;
 
- countBadge.textContent = isExactDefault
-  ? '10 padrões'
-  : `${draftRoomCategories.length} ${draftRoomCategories.length === 1 ? 'categoria' : 'categorias'}`;
-
- listEl.innerHTML = draftRoomCategories.map((c) => `
-  <div class="category-row">
-   <input type="text" data-draft-cat="${esc(c.id)}" value="${esc(c.name)}" aria-label="Nome da categoria" autocomplete="off">
-   <button class="danger small" data-draft-del="${esc(c.id)}" type="button">Excluir</button>
-  </div>
- `).join('');
+function getUnfilledCategoriesCount(){
+ const total = state.categories.length;
+ const filled = state.categories.filter(c => String(state.answers[c.id] || '').trim().length > 0).length;
+ return Math.max(0, total - filled);
 }
 
-document.getElementById('lobbyCategoryList').addEventListener('change', (e) => {
- const id = e.target.dataset.draftCat;
- if(!id) return;
- const item = draftRoomCategories.find(c => c.id === id);
- if(item){
-  item.name = e.target.value.trim() || item.name;
-  renderLobbyDraftCategories();
-  saveCategoriesToGoogleAccount(draftRoomCategories);
+function updateGameKeyboardHeader(){
+ if(!activeGameInput || !activeGameInput.isConnected){
+  gkbActiveCatName.textContent = '—';
+ } else {
+  const catTitle = activeGameInput.dataset.catTitle || 'Categoria';
+  gkbActiveCatName.textContent = catTitle;
  }
+
+ const remainingCats = getUnfilledCategoriesCount();
+ if(remainingCats === 0){
+  gkbRemainingCount.textContent = 'Todas preenchidas!';
+  gkbRemainingCount.classList.add('all-filled');
+ } else {
+  gkbRemainingCount.textContent = remainingCats === 1 ? 'Falta 1 categoria' : `Faltam ${remainingCats} categorias`;
+  gkbRemainingCount.classList.remove('all-filled');
+ }
+}
+
+function setActiveInputHighlight(inp){
+ answers.querySelectorAll('input[data-answer]').forEach(el => {
+  el.classList.toggle('active-game-input', el === inp);
+ });
+}
+
+function showGameKeyboardForInput(inp){
+ if(!inp || getRoomKeyboardMode() !== 'game') return;
+ activeGameInput = inp;
+ setActiveInputHighlight(inp);
+ gameKeyboard.hidden = false;
+ document.body.classList.add('game-kb-open');
+ updateGameKeyboardHeader();
+ requestAnimationFrame(() => {
+  inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+ });
+}
+
+function hideGameKeyboard(){
+ activeGameInput = null;
+ setActiveInputHighlight(null);
+ gameKeyboard.hidden = true;
+ document.body.classList.remove('game-kb-open');
+}
+
+function applyInputModeByRoomSetting(){
+ const mode = getRoomKeyboardMode();
+ const isGameKb = mode === 'game';
+
+ document.querySelectorAll('#btnEnableGameKb, #btnEnableSystemKb').forEach(btn => {
+  btn.disabled = !canControlRoom();
+ });
+ document.getElementById('btnEnableGameKb').classList.toggle('active', isGameKb);
+ document.getElementById('btnEnableSystemKb').classList.toggle('active', !isGameKb);
+ document.getElementById('badgeGameKb').textContent = isGameKb ? 'Ativo' : '';
+ document.getElementById('badgeSystemKb').textContent = !isGameKb ? 'Ativo' : '';
+
+ answers.querySelectorAll('input[data-answer]').forEach(inp => {
+  if(isGameKb){
+   inp.setAttribute('inputmode', 'none');
+   inp.setAttribute('readonly', 'true');
+  } else {
+   inp.removeAttribute('inputmode');
+   inp.removeAttribute('readonly');
+  }
+ });
+
+ if(!isGameKb){
+  hideGameKeyboard();
+ } else if(activeGameInput && activeGameInput.isConnected){
+  gameKeyboard.hidden = false;
+  document.body.classList.add('game-kb-open');
+  updateGameKeyboardHeader();
+ }
+}
+
+gkbHideBtn.addEventListener('click', (e) => {
+ e.preventDefault();
+ hideGameKeyboard();
 });
 
-document.getElementById('lobbyCategoryList').addEventListener('click', (e) => {
- const id = e.target.dataset.draftDel;
- if(!id) return;
- if(draftRoomCategories.length <= 1){
-  alert('Mantenha pelo menos 1 categoria na sala.');
+gameKeyboard.addEventListener('pointerdown', (e) => {
+ e.preventDefault();
+});
+
+gameKeyboard.addEventListener('click', (e) => {
+ const keyBtn = e.target.closest('[data-gkb-char], [data-gkb-action]');
+ if(!keyBtn) return;
+ if(!activeGameInput || !activeGameInput.isConnected){
+  const firstInp = answers.querySelector('input[data-answer]');
+  if(firstInp) showGameKeyboardForInput(firstInp);
+  if(!activeGameInput) return;
+ }
+
+ const id = activeGameInput.dataset.answer;
+ const action = keyBtn.dataset.gkbAction;
+ const ch = keyBtn.dataset.gkbChar;
+
+ if(action === 'backspace'){
+  const currentVal = String(state.answers[id] || '');
+  state.answers[id] = currentVal.slice(0, -1);
+  activeGameInput.value = state.answers[id];
+  persist();
+  updateAnswerWarning(id);
+  updateGameKeyboardHeader();
+  scheduleLiveProgressSync();
   return;
  }
- draftRoomCategories = draftRoomCategories.filter(c => c.id !== id);
- renderLobbyDraftCategories();
- saveCategoriesToGoogleAccount(draftRoomCategories);
+
+ if(action === 'enter'){
+  const allInputs = Array.from(answers.querySelectorAll('input[data-answer]'));
+  const idx = allInputs.indexOf(activeGameInput);
+  const nextInp = allInputs[idx + 1];
+  if(nextInp){
+   showGameKeyboardForInput(nextInp);
+  } else {
+   hideGameKeyboard();
+  }
+  return;
+ }
+
+ if(typeof ch === 'string' && ch.length > 0){
+  const currentVal = String(state.answers[id] || '');
+  state.answers[id] = currentVal + ch;
+  activeGameInput.value = state.answers[id];
+  persist();
+  updateAnswerWarning(id);
+  updateGameKeyboardHeader();
+  scheduleLiveProgressSync();
+ }
 });
 
-document.getElementById('lobbyAddCategoryBtn').addEventListener('click', () => {
- const inp = document.getElementById('lobbyNewCategory');
- const name = inp.value.trim();
- if(!name) return;
- draftRoomCategories.push({ id: 'cust_' + Date.now() + '_' + Math.random().toString(36).slice(2,5), name });
- inp.value = '';
- renderLobbyDraftCategories();
- saveCategoriesToGoogleAccount(draftRoomCategories);
+document.getElementById('btnEnableGameKb').addEventListener('click', async () => {
+ if(!canControlRoom()) return;
+ state.keyboardMode = 'game';
+ persist();
+ applyInputModeByRoomSetting();
+ if(isInRoom() && isHost()){
+  await syncRoomUpdate({ keyboardMode: 'game' });
+ }
 });
 
-document.getElementById('lobbyRandomCatBtn').addEventListener('click', () => {
- const shuffled = [...RANDOM_CATEGORY_POOL].sort(() => Math.random() - 0.5).slice(0, 10);
- draftRoomCategories = shuffled.map((name, idx) => ({ id: 'rnd_' + idx + '_' + Date.now(), name }));
- renderLobbyDraftCategories();
- saveCategoriesToGoogleAccount(draftRoomCategories);
-});
-
-document.getElementById('lobbyResetCatBtn').addEventListener('click', () => {
- draftRoomCategories = DEFAULTS.map((name, id) => ({ id: 'def_' + id, name }));
- renderLobbyDraftCategories();
- saveCategoriesToGoogleAccount(draftRoomCategories);
+document.getElementById('btnEnableSystemKb').addEventListener('click', async () => {
+ if(!canControlRoom()) return;
+ state.keyboardMode = 'system';
+ persist();
+ applyInputModeByRoomSetting();
+ if(isInRoom() && isHost()){
+  await syncRoomUpdate({ keyboardMode: 'system' });
+ }
 });
 
 // =========================================================================
@@ -1747,6 +2085,7 @@ async function syncMyPlayerDoc(extraFields = {}){
 
 function scheduleLiveProgressSync(){
  renderLiveFloatingWidget();
+ updateGameKeyboardHeader();
  if(!isInRoom()) return;
  clearTimeout(liveProgressDebounce);
  liveProgressDebounce = setTimeout(() => {
@@ -1764,13 +2103,9 @@ function getUserColor(uid){
 async function createRoom(){
  if(!currentUser || !db) return;
 
- state.categories = draftRoomCategories.map((c, idx) => ({ id: idx, name: c.name }));
- state.answers = {};
- state.scores = {};
- state.letter = '';
- state.drawnLetter = '';
- persist();
- saveCategoriesToGoogleAccount(state.categories);
+ const baseDuration = Number(state.defaultDurationSec || 150);
+ remaining = baseDuration;
+ showTimer();
 
  let code = generateRoomCode();
  for(let attempt=0; attempt<5; attempt++){
@@ -1789,12 +2124,13 @@ async function createRoom(){
   usedLetters: state.usedLetters || [],
   excludedHardLetters: state.excludedHardLetters || [...HARD_LETTERS],
   categories: state.categories,
+  keyboardMode: state.keyboardMode === 'system' ? 'system' : 'game',
   roomEvent: null,
   timer: {
-   durationSec: getInputSeconds(),
+   durationSec: baseDuration,
    running: false,
    endAt: 0,
-   remainingSec: getInputSeconds()
+   remainingSec: baseDuration
   },
   createdAt: serverTimestamp()
  };
@@ -1895,6 +2231,7 @@ async function leaveRoom(){
  roomData = null;
  roomMembers = [];
  isWaitingForOthers = false;
+ hideGameKeyboard();
  hideRoundWaitingOverlay();
  closeDrawer();
  const url = new URL(window.location.href);
@@ -1936,11 +2273,8 @@ function applyRemoteRoomState(data){
 
  if(data.timer){
   const t = data.timer;
-  const minsEl = document.getElementById('mins');
-  const secsEl = document.getElementById('secs');
-  const dur = Number(t.durationSec || 150);
-  minsEl.value = Math.floor(dur / 60);
-  secsEl.value = dur % 60;
+  const dur = Number(t.durationSec || state.defaultDurationSec || 150);
+  updateDefaultDurationLabel(dur);
 
   clearInterval(timerId);
   timerId = null;
@@ -1970,9 +2304,7 @@ function renderOnlineUI(){
  if(!currentUser || !isInRoom()) return;
 
  document.getElementById('userName').textContent = currentUser.displayName || 'Jogador';
- document.getElementById('userEmail').textContent = currentUser.isGuest
-  ? 'Jogando com apelido'
-  : (currentUser.email || '');
+ document.getElementById('userEmail').textContent = currentUser.email || '';
  const avatarEl = document.getElementById('userAvatar');
  if(currentUser.photoURL){
   avatarEl.innerHTML = `<img src="${esc(currentUser.photoURL)}" alt="">`;
@@ -2004,13 +2336,18 @@ function updatePermissionsUI(){
  document.getElementById('restoreDefaultCategoriesBtn').disabled = !allowed;
  document.getElementById('addCategory').disabled = !allowed;
  document.getElementById('newCategory').disabled = !allowed;
- document.getElementById('mins').disabled = !allowed;
- document.getElementById('secs').disabled = !allowed;
+ document.getElementById('timeMinus15Btn').disabled = !allowed;
+ document.getElementById('timePlus15Btn').disabled = !allowed;
  document.getElementById('timerStart').disabled = !allowed;
  document.getElementById('timerPause').disabled = !allowed;
  document.getElementById('timerReset').disabled = !allowed;
+ document.getElementById('btnEnableGameKb').disabled = !allowed;
+ document.getElementById('btnEnableSystemKb').disabled = !allowed;
 
  document.getElementById('drawHostHint').hidden = allowed;
+ document.getElementById('kbModeHostHint').textContent = allowed
+  ? 'Escolha qual teclado todos os jogadores usarão na sala:'
+  : `Definido pelo anfitrião (${getRoomKeyboardMode() === 'game' ? 'Teclado do Jogo' : 'Teclado padrão'}).`;
  document.getElementById('letterSyncNote').textContent = isInRoom()
   ? (allowed ? 'Sincronizando com a sala' : 'Controlada pelo anfitrião')
   : '';
@@ -2022,57 +2359,14 @@ document.getElementById('googleLoginBtn').onclick = async ()=>{
   return;
  }
  try{
-  guestNickname = '';
-  localStorage.removeItem(NICK_KEY);
   await signInWithPopup(auth, provider);
  }catch(err){
   alert('Não foi possível entrar com o Google: ' + (err.message || err));
  }
 };
 
-document.getElementById('nicknameLoginBtn').onclick = async ()=>{
- const raw = document.getElementById('nicknameInput').value.trim();
- if(!raw){
-  alert('Digite um apelido para entrar.');
-  return;
- }
- if(!isFirebaseConfigured){
-  alert('Configure primeiro suas chaves do Firebase no código.');
-  return;
- }
- try{
-  guestNickname = raw;
-  localStorage.setItem(NICK_KEY, guestNickname);
-  if(auth.currentUser && auth.currentUser.isAnonymous){
-   currentUser = {
-    uid: auth.currentUser.uid,
-    displayName: guestNickname,
-    email: '',
-    photoURL: '',
-    isGuest: true
-   };
-   updateScreenRouting();
-   const urlRoom = new URLSearchParams(window.location.search).get('sala');
-   if(urlRoom && !currentRoomCode) await enterRoom(urlRoom);
-  } else {
-   await signInAnonymously(auth);
-  }
- }catch(err){
-  alert('Não foi possível entrar com apelido. Verifique se o login Anônimo está ativado no Firebase Authentication: ' + (err.message || err));
- }
-};
-
-document.getElementById('nicknameInput').addEventListener('keydown', (e)=>{
- if(e.key === 'Enter'){
-  e.preventDefault();
-  document.getElementById('nicknameLoginBtn').click();
- }
-});
-
 document.getElementById('lobbyLogoutBtn').onclick = async ()=>{
  await leaveRoom();
- guestNickname = '';
- localStorage.removeItem(NICK_KEY);
  currentUser = null;
  if(auth && auth.currentUser) await signOut(auth);
  updateScreenRouting();
@@ -2106,26 +2400,15 @@ document.getElementById('copyCodeBtn').onclick = async ()=>{
 
 if(auth){
  onAuthStateChanged(auth, async (user)=>{
-  if(user){
-   if(user.isAnonymous){
-    const savedNick = localStorage.getItem(NICK_KEY) || guestNickname || 'Convidado';
-    currentUser = {
-     uid: user.uid,
-     displayName: savedNick,
-     email: '',
-     photoURL: '',
-     isGuest: true
-    };
-   } else {
-    currentUser = {
-     uid: user.uid,
-     displayName: user.displayName || 'Jogador',
-     email: user.email || '',
-     photoURL: user.photoURL || '',
-     isGuest: false
-    };
-    await loadCategoriesFromGoogleAccount();
-   }
+  if(user && !user.isAnonymous){
+   currentUser = {
+    uid: user.uid,
+    displayName: user.displayName || 'Jogador',
+    email: user.email || '',
+    photoURL: user.photoURL || '',
+    isGuest: false
+   };
+   await loadUserPrefsFromGoogleAccount();
   } else {
    currentUser = null;
   }
@@ -2400,7 +2683,9 @@ function render(){
  document.getElementById('roundCount').textContent=roundsLabel;
  document.getElementById('drawerRoundCount').textContent=roundsLabel;
  updateAllWarnings();
+ applyInputModeByRoomSetting();
  renderLiveFloatingWidget();
+ updateGameKeyboardHeader();
  renderDraw();
  renderHistory();
  renderAnalytics();
@@ -2614,7 +2899,7 @@ quickDrawBtn.onclick = () => {
 
  const pool = getActivePool().filter(ch => !state.usedLetters.includes(ch));
  if(!pool.length){
-  alert('Todas as letras disponíveis já foram sorteadas! Abra o Menu > Sorteio e recomeço e clique em "Reiniciar letras".');
+  alert('Todas as letras disponíveis já foram sorteadas! Abra o Menu > Configurações e clique em "Reiniciar letras".');
   return;
  }
 
@@ -2750,12 +3035,31 @@ letter.addEventListener('input',async ()=>{
  await syncRoomUpdate({ letter: state.letter });
 });
 
+answers.addEventListener('focusin', (e) => {
+ const inp = e.target.closest('input[data-answer]');
+ if(!inp) return;
+ if(getRoomKeyboardMode() === 'game'){
+  showGameKeyboardForInput(inp);
+ } else {
+  hideGameKeyboard();
+ }
+});
+
+answers.addEventListener('click', (e) => {
+ const inp = e.target.closest('input[data-answer]');
+ if(!inp) return;
+ if(getRoomKeyboardMode() === 'game'){
+  showGameKeyboardForInput(inp);
+ }
+});
+
 answers.addEventListener('input',e=>{
  if(e.target.dataset.answer){
   const id=e.target.dataset.answer;
   state.answers[id]=e.target.value;
   persist();
   updateAnswerWarning(id);
+  updateGameKeyboardHeader();
   scheduleLiveProgressSync();
  }
 });
@@ -2769,6 +3073,7 @@ answers.addEventListener('keydown',e=>{
   state.answers[id]=inp.value;
   persist();
   updateAnswerWarning(id);
+  updateGameKeyboardHeader();
   scheduleLiveProgressSync();
 
   const allInputs=Array.from(answers.querySelectorAll('[data-answer]'));
@@ -2807,7 +3112,7 @@ list.addEventListener('change',async e=>{
    c.name=e.target.value.trim()||c.name;
    persist();
    render();
-   saveCategoriesToGoogleAccount(state.categories);
+   saveUserPrefsToGoogleAccount();
    await syncRoomUpdate({ categories: state.categories });
    await syncMyPlayerDoc();
   }
@@ -2823,7 +3128,7 @@ list.addEventListener('click',async e=>{
   delete state.scores[id];
   persist();
   render();
-  saveCategoriesToGoogleAccount(state.categories);
+  saveUserPrefsToGoogleAccount();
   await syncRoomUpdate({ categories: state.categories });
   await syncMyPlayerDoc();
  }
@@ -2837,7 +3142,7 @@ document.getElementById('addCategory').onclick=async ()=>{
  input.value='';
  persist();
  render();
- saveCategoriesToGoogleAccount(state.categories);
+ saveUserPrefsToGoogleAccount();
  await syncRoomUpdate({ categories: state.categories });
  await syncMyPlayerDoc();
 };
@@ -2850,7 +3155,7 @@ document.getElementById('randomCategoriesBtn').onclick=async ()=>{
  state.scores={};
  persist();
  render();
- saveCategoriesToGoogleAccount(state.categories);
+ saveUserPrefsToGoogleAccount();
  await syncRoomUpdate({ categories: state.categories });
  await syncMyPlayerDoc();
 };
@@ -2862,12 +3167,13 @@ document.getElementById('restoreDefaultCategoriesBtn').onclick=async ()=>{
  state.scores={};
  persist();
  render();
- saveCategoriesToGoogleAccount(state.categories);
+ saveUserPrefsToGoogleAccount();
  await syncRoomUpdate({ categories: state.categories });
  await syncMyPlayerDoc();
 };
 
 async function clearRound(){
+ hideGameKeyboard();
  state.answers={};
  state.scores={};
  if(canControlRoom()) state.letter='';
@@ -3005,6 +3311,7 @@ function evaluateWaitingOverlayState(){
 }
 
 document.getElementById('saveRound').onclick=async ()=>{
+ hideGameKeyboard();
  const missingCats = state.categories.filter(c => !isScoreSelected(c.id));
 
  if(missingCats.length > 0){
@@ -3087,14 +3394,21 @@ document.getElementById('resetAllBtn').onclick=async ()=>{
  if(!confirm('Tem certeza que deseja apagar tudo e recomeçar?'))return;
  clearInterval(timerId);
  timerId=null;
+ hideGameKeyboard();
  isWaitingForOthers = false;
  hideRoundWaitingOverlay();
  currentRoundNum = 1;
+ const keepMode = state.keyboardMode;
+ const keepDur = state.defaultDurationSec;
  state=createInitialState();
+ state.keyboardMode = keepMode;
+ state.defaultDurationSec = keepDur;
  persist();
- document.getElementById('mins').value=2;
- document.getElementById('secs').value=30;
- setTimerFromInputs();
+ remaining = state.defaultDurationSec;
+ showTimer();
+ updateDefaultDurationLabel(state.defaultDurationSec);
+ setExpiredVisual(false);
+ setRunningVisual(false);
  render();
  if(canControlRoom()){
   await syncRoomUpdate({
@@ -3103,7 +3417,7 @@ document.getElementById('resetAllBtn').onclick=async ()=>{
    drawnLetter: '',
    usedLetters: [],
    categories: state.categories,
-   timer: { durationSec: 150, running: false, endAt: 0, remainingSec: 150 }
+   timer: { durationSec: state.defaultDurationSec, running: false, endAt: 0, remainingSec: state.defaultDurationSec }
   });
  }
  await syncMyPlayerDoc({ completedRound: 0, scoredCount: 0, filledCount: 0 });
@@ -3112,22 +3426,28 @@ document.getElementById('resetAllBtn').onclick=async ()=>{
 };
 
 // =========================================================================
-// 5. CRONÔMETRO FLUTUANTE ARRASTÁVEL E SINCRONIZADO (PADRÃO: 2 MIN E 30 S)
+// 5. CRONÔMETRO FLUTUANTE (-15S / +15S + PADRÃO NA CONTA GOOGLE)
 // =========================================================================
-let remaining=150, timerId=null, endAt=0;
+let remaining = state.defaultDurationSec || 150, timerId = null, endAt = 0;
 const floatingTimer=document.getElementById('floatingTimer');
 const ftHeaderBar=document.getElementById('ftHeaderBar');
 const display=document.getElementById('timerDisplay');
 const miniTime=document.getElementById('ftMiniTime');
 const toggleCompactBtn=document.getElementById('ftToggleCompact');
+const timerDefaultHint=document.getElementById('timerDefaultHint');
 
-function getInputSeconds(){
- const m=Math.max(0,Math.min(180,Number(document.getElementById('mins').value)||0));
- const s=Math.max(0,Math.min(59,Number(document.getElementById('secs').value)||0));
- return m*60+s;
+function fmt(n){
+ const safe = Math.max(0, Math.floor(Number(n) || 0));
+ return String(Math.floor(safe/60)).padStart(2,'0')+':'+String(safe%60).padStart(2,'0');
 }
 
-function fmt(n){return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+function updateDefaultDurationLabel(secVal){
+ const val = Number(secVal || state.defaultDurationSec || 150);
+ if(timerDefaultHint){
+  timerDefaultHint.textContent = `Padrão: ${fmt(val)}`;
+ }
+}
+
 function showTimer(){
  const formatted = fmt(remaining);
  display.textContent = formatted;
@@ -3249,12 +3569,45 @@ display.addEventListener('click', ()=>{
 
 window.addEventListener('resize', clampFloatingTimerPosition);
 
-function setTimerFromInputs(){
- remaining=getInputSeconds();
- showTimer();
- setExpiredVisual(false);
- setRunningVisual(false);
+async function adjustTimerBySeconds(deltaSec){
+ if(!canControlRoom()) return;
+ const currentBase = Number(state.defaultDurationSec || remaining || 150);
+ const nextDefault = Math.min(10800, Math.max(15, currentBase + deltaSec));
+ state.defaultDurationSec = nextDefault;
+ persist();
+ updateDefaultDurationLabel(nextDefault);
+ saveUserPrefsToGoogleAccount({ defaultDurationSec: nextDefault });
+
+ if(timerId){
+  remaining = Math.min(10800, Math.max(1, remaining + deltaSec));
+  endAt = Date.now() + remaining * 1000;
+  showTimer();
+  await syncRoomUpdate({
+   timer: {
+    durationSec: nextDefault,
+    running: true,
+    endAt,
+    remainingSec: remaining
+   }
+  });
+ } else {
+  remaining = nextDefault;
+  setExpiredVisual(false);
+  setRunningVisual(false);
+  showTimer();
+  await syncRoomUpdate({
+   timer: {
+    durationSec: nextDefault,
+    running: false,
+    endAt: 0,
+    remainingSec: remaining
+   }
+  });
+ }
 }
+
+document.getElementById('timeMinus15Btn').onclick = () => adjustTimerBySeconds(-15);
+document.getElementById('timePlus15Btn').onclick = () => adjustTimerBySeconds(15);
 
 async function finishTimer(){
  clearInterval(timerId);
@@ -3279,8 +3632,10 @@ async function startRoundTimer(resetIfRunning = false){
   clearInterval(timerId);
   timerId=null;
  }
- setTimerFromInputs();
- if(remaining<=0)return;
+ if(remaining <= 0){
+  remaining = Number(state.defaultDurationSec || 150);
+ }
+ showTimer();
  setExpiredVisual(false);
  setRunningVisual(true);
  endAt=Date.now()+remaining*1000;
@@ -3288,7 +3643,7 @@ async function startRoundTimer(resetIfRunning = false){
  tick();
  await syncRoomUpdate({
   timer: {
-   durationSec: getInputSeconds(),
+   durationSec: Number(state.defaultDurationSec || 150),
    running: true,
    endAt,
    remainingSec: remaining
@@ -3308,7 +3663,7 @@ document.getElementById('timerPause').onclick=async ()=>{
  showTimer();
  await syncRoomUpdate({
   timer: {
-   durationSec: getInputSeconds(),
+   durationSec: Number(state.defaultDurationSec || 150),
    running: false,
    endAt: 0,
    remainingSec: remaining
@@ -3320,10 +3675,13 @@ document.getElementById('timerReset').onclick=async ()=>{
  if(!canControlRoom())return;
  clearInterval(timerId);
  timerId=null;
- setTimerFromInputs();
+ remaining = Number(state.defaultDurationSec || 150);
+ setExpiredVisual(false);
+ setRunningVisual(false);
+ showTimer();
  await syncRoomUpdate({
   timer: {
-   durationSec: getInputSeconds(),
+   durationSec: remaining,
    running: false,
    endAt: 0,
    remainingSec: remaining
@@ -3331,22 +3689,7 @@ document.getElementById('timerReset').onclick=async ()=>{
  });
 };
 
-document.getElementById('mins').addEventListener('change',async ()=>{
- if(!canControlRoom())return;
- if(!timerId){
-  setTimerFromInputs();
-  await syncRoomUpdate({ timer: { durationSec: remaining, running: false, endAt: 0, remainingSec: remaining } });
- }
-});
-
-document.getElementById('secs').addEventListener('change',async ()=>{
- if(!canControlRoom())return;
- if(!timerId){
-  setTimerFromInputs();
-  await syncRoomUpdate({ timer: { durationSec: remaining, running: false, endAt: 0, remainingSec: remaining } });
- }
-});
-
+updateDefaultDurationLabel(state.defaultDurationSec);
 showTimer();
 updateScreenRouting();
 render();
