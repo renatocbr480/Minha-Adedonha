@@ -1059,13 +1059,13 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
    <!-- Gaveta minimizada de categorias -->
    <details class="cat-accordion" id="lobbyCatDrawer">
     <summary>
-     <span>⚙️ Categorias da sala (<span id="lobbyCatCountBadge">11 padrões</span>)</span>
+     <span>⚙️ Categorias da sala (<span id="lobbyCatCountBadge">10 padrões</span>)</span>
      <span class="cat-chevron">▼ Alterar</span>
     </summary>
     <div class="cat-accordion-body">
      <div class="actions" style="margin-bottom:8px">
       <button class="secondary small" id="lobbyRandomCatBtn" type="button">🎲 Gerar 10 aleatórias</button>
-      <button class="ghost small" id="lobbyResetCatBtn" type="button">↺ Restaurar 11 padrões</button>
+      <button class="ghost small" id="lobbyResetCatBtn" type="button">↺ Restaurar 10 padrões</button>
      </div>
      <div id="lobbyCategoryList"></div>
      <div class="category-row">
@@ -1123,7 +1123,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
   <div class="flw-pill" title="Toque para ver o progresso dos jogadores">
    <span class="online-pulse-dot"></span>
    <span>Ao vivo</span>
-   <span id="flwPillCount" style="color:var(--accent)">0/11</span>
+   <span id="flwPillCount" style="color:var(--accent)">0/10</span>
   </div>
   <div class="flw-card" title="Toque em qualquer lugar para minimizar">
    <div class="flw-card-head">
@@ -1177,7 +1177,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
    <button class="drawer-tab" data-tab="reset" role="tab" aria-selected="false">🗑️ Recomeçar</button>
   </div>
   <div class="drawer-body">
-   <!-- Aba: Rodada Atual (ao vivo com bolinha piscando e progresso X/11) -->
+   <!-- Aba: Rodada Atual (ao vivo com bolinha piscando e progresso X/10) -->
    <div class="drawer-section" id="tab-live">
     <div class="section-head">
      <h3>Progresso na rodada</h3>
@@ -1244,7 +1244,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
    <div class="drawer-section" id="tab-reset" hidden>
     <div class="reset-card">
      <h3 style="color:var(--danger);margin-bottom:6px">Apagar tudo e recomeçar</h3>
-     <p class="hint" style="margin:0 0 12px">Zera o histórico, as rodadas salvas, as pontuações e restaura as 11 categorias iniciais.</p>
+     <p class="hint" style="margin:0 0 12px">Zera o histórico, as rodadas salvas, as pontuações e restaura as 10 categorias iniciais.</p>
      <button class="danger" id="resetAllBtn" type="button">Apagar tudo e recomeçar</button>
     </div>
    </div>
@@ -1359,10 +1359,9 @@ const DEFAULTS=[
  'Objeto',
  'Famoso',
  'Parte do corpo',
- 'Comida/Fruta/Legumes/Bebidas',
+ 'Comida/Fruta/Legumes',
  'Programa de TV',
- 'Personagem Ficticio',
- 'Profissão'
+ 'Personagem Ficticio'
 ];
 const RANDOM_CATEGORY_POOL=[
  'País','Estado','Capital','Rio','Montanha','Ilha','Esporte','Time de Futebol',
@@ -1555,7 +1554,7 @@ function renderLobbyDraftCategories(){
   draftRoomCategories.every((c, i) => c.name === DEFAULTS[i]);
 
  countBadge.textContent = isExactDefault
-  ? '11 padrões'
+  ? '10 padrões'
   : `${draftRoomCategories.length} ${draftRoomCategories.length === 1 ? 'categoria' : 'categorias'}`;
 
  listEl.innerHTML = draftRoomCategories.map((c) => `
@@ -2372,7 +2371,7 @@ function renderLiveRoundTab(){
    const isMe = m.uid === currentUser.uid;
    const displayName = isMe ? 'Eu' : (m.name || 'Jogador');
    const filled = isMe ? myFilled : Number(m.filledCount || 0);
-   const denom = totalCats || Number(m.totalCategories || 11);
+   const denom = totalCats || Number(m.totalCategories || 10);
    const pct = denom > 0 ? Math.min(100, Math.round((filled / denom) * 100)) : 0;
    const isDone = denom > 0 && filled >= denom;
 
@@ -2398,7 +2397,7 @@ function renderLiveRoundTab(){
    const isMe = m.uid === currentUser.uid;
    const displayName = isMe ? 'Eu' : (m.name || 'Jogador');
    const filled = isMe ? myFilled : Number(m.filledCount || 0);
-   const denom = totalCats || Number(m.totalCategories || 11);
+   const denom = totalCats || Number(m.totalCategories || 10);
    const pct = denom > 0 ? Math.min(100, Math.round((filled / denom) * 100)) : 0;
    const isDone = denom > 0 && filled >= denom;
 
@@ -3008,7 +3007,6 @@ function evaluateWaitingOverlayState(){
  document.getElementById('fsDoneGrandPts').textContent = lastSubmittedGrandPts;
 
  if(!isInRoom()){
-  // Modo solo/offline: mostra imediatamente "Rodada finalizada! Vamos para a próxima"
   roundWaitingOverlay.classList.add('next-round-mode');
   fsWaitingCard.hidden = true;
   fsAllDoneCard.hidden = false;
@@ -3030,7 +3028,7 @@ function evaluateWaitingOverlayState(){
   const name = isMe ? `${m.name || 'Você'} (Você)` : (m.name || 'Jogador');
   const finishedThisRound = isMe || Number(m.completedRound || 0) >= currentRoundNum;
   const scored = Number(m.scoredCount || 0);
-  const denom = totalCats || Number(m.totalCategories || 11);
+  const denom = totalCats || Number(m.totalCategories || 10);
 
   if(finishedThisRound){
    return `
@@ -3089,7 +3087,6 @@ document.getElementById('saveRound').onclick=async ()=>{
  const missingCats = state.categories.filter(c => !isScoreSelected(c.id));
 
  if(missingCats.length > 0){
-  // Destaca os campos sem pontuação e leva o usuário até o primeiro pendente
   answers.querySelectorAll('.field').forEach(f => f.classList.remove('missing-score'));
   missingCats.forEach(c => {
    const fieldEl = answers.querySelector(`[data-field="${c.id}"]`);
@@ -3115,7 +3112,6 @@ document.getElementById('saveRound').onclick=async ()=>{
   return;
  }
 
- // Todas as categorias pontuadas -> salva e abre a tela cheia de acompanhamento
  const roundSnapshot = saveCurrent();
  lastSubmittedRoundPts = roundSnapshot.total;
  state.history.unshift(roundSnapshot);
