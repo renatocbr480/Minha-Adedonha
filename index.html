@@ -140,7 +140,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 }
 
 /* =========================================================================
-   TECLADO DO JOGO (ESTILO GBORD SEM PREVISÃO/CORREÇÃO, ~40% DA TELA)
+   TECLADO DO JOGO (ESTILO GBORD PT-BR, ~40% DA TELA, SEM PREVISÃO/CORREÇÃO)
    ========================================================================= */
 .game-keyboard{
  position:fixed;
@@ -149,7 +149,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
  bottom:0;
  z-index:115;
  height:var(--kb-h);
- min-height:250px;
+ min-height:255px;
  max-height:420px;
  background:#dfe5ef;
  border-top:1.5px solid #b8c2d4;
@@ -160,9 +160,46 @@ button:disabled{opacity:.45;cursor:not-allowed}
  gap:4px;
  user-select:none;
  -webkit-user-select:none;
+ -webkit-touch-callout:none;
  touch-action:manipulation;
 }
 .game-keyboard[hidden]{display:none !important}
+
+/* Popup flutuante de acentos/variantes acima da tecla pressionada */
+.gkb-accent-popup{
+ position:fixed;
+ z-index:125;
+ display:flex;
+ align-items:center;
+ gap:4px;
+ padding:5px 6px;
+ border-radius:12px;
+ background:#0f172a;
+ border:1.5px solid #60a5fa;
+ box-shadow:0 10px 26px rgba(15,23,42,.38);
+ transform:translate(-50%, -100%);
+}
+.gkb-accent-popup[hidden]{display:none !important}
+.gkb-accent-opt{
+ min-width:34px;
+ height:38px;
+ padding:0 8px;
+ border-radius:8px;
+ background:#1e293b;
+ color:#ffffff;
+ font-size:19px;
+ font-weight:800;
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ border:1px solid rgba(255,255,255,.15);
+ line-height:1;
+}
+.gkb-accent-opt:hover,.gkb-accent-opt:active{
+ background:var(--accent);
+ border-color:#93c5fd;
+ transform:scale(1.06);
+}
 
 .gkb-top-bar{
  flex:0 0 auto;
@@ -265,6 +302,18 @@ button:disabled{opacity:.45;cursor:not-allowed}
  font-size:clamp(14px, 3.4vw, 18px);
  font-weight:800;
  flex:1.35 1 0;
+}
+.gkb-key.case-key{
+ background:#c7d0e0;
+ color:#1e293b;
+ font-size:clamp(14px, 3.4vw, 18px);
+ font-weight:850;
+ flex:1.35 1 0;
+}
+.gkb-key.case-key.upper-active{
+ background:var(--soft);
+ color:#1d40af;
+ border-color:var(--accent);
 }
 .gkb-key.enter-key{
  background:var(--accent);
@@ -968,21 +1017,37 @@ button:disabled{opacity:.45;cursor:not-allowed}
  100%{transform:scale(.95);box-shadow:0 0 0 0 rgba(22,163,74,0)}
 }
 
-/* Análise e gráfico + Aproveitamento por categorias */
+/* Análise e gráfico de linha + Aproveitamento por categorias */
 .stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .stat-card{background:var(--soft);border-radius:12px;padding:11px 12px}
 .stat-label{font-size:11px;color:var(--muted);font-weight:650}
 .stat-val{font-size:16px;font-weight:800;color:var(--ink);margin-top:3px}
 .letter-pills{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
 .letter-pill{background:#f1f3f7;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:700}
-.chart-wrap{background:#fafbfe;border:1px solid var(--line);border-radius:14px;padding:12px 10px 8px;margin-top:8px;overflow-x:auto}
-.bars-area{display:flex;align-items:flex-end;gap:10px;min-height:165px;padding:18px 6px 6px;border-bottom:1.5px solid #cbd5e1}
-.bar-col{flex:1;min-width:34px;display:flex;flex-direction:column;align-items:center;gap:6px}
-.bar-val{font-size:11px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
-.bar-track{width:100%;height:120px;display:flex;align-items:flex-end;justify-content:center}
-.bar-fill{width:22px;border-radius:7px 7px 0 0;transition:height .25s ease,background-color .2s ease;min-height:4px}
-.bar-axis-label{font-size:13px;font-weight:800;color:var(--accent);padding-top:6px}
-.bar-delta{font-size:10px;color:var(--muted);font-weight:700}
+
+.line-chart-box{
+ background:#fafbfe;
+ border:1px solid var(--line);
+ border-radius:14px;
+ padding:12px 10px 10px;
+ margin-top:8px;
+ overflow-x:auto;
+}
+.line-chart-legend{
+ display:flex;
+ flex-wrap:wrap;
+ gap:10px;
+ font-size:11px;
+ font-weight:750;
+ color:var(--muted);
+ margin-bottom:8px;
+}
+.line-chart-legend span{display:inline-flex;align-items:center;gap:4px}
+.line-chart-svg{
+ display:block;
+ height:175px;
+ min-width:100%;
+}
 
 /* Aproveitamento por categoria */
 .cat-perf-list{display:flex;flex-direction:column;gap:8px;margin:8px 0 16px}
@@ -1032,14 +1097,50 @@ button:disabled{opacity:.45;cursor:not-allowed}
  transition:width .3s ease;
 }
 
-/* Competidores */
+/* Ranking geral (Ouro, Prata, Bronze e demais) */
 .color-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;border:1px solid #00000022}
-.legend-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;font-size:12px;font-weight:700}
-.legend-item{display:inline-flex;align-items:center;gap:6px}
-.comp-group-col{min-width:64px;display:flex;flex-direction:column;align-items:center;gap:4px}
-.comp-bars-pair{height:120px;display:flex;align-items:flex-end;justify-content:center;gap:3px}
-.comp-bar{width:11px;border-radius:5px 5px 0 0;min-height:4px;transition:height .2s ease}
-.winner-tag{font-size:10px;font-weight:800;color:var(--green);background:#e8f7ee;padding:2px 6px;border-radius:999px;margin-top:2px;white-space:nowrap}
+.rank-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.rank-row{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ padding:11px 12px;
+ border-radius:14px;
+ border:1.5px solid var(--line);
+ background:#fafbfe;
+}
+.rank-row.gold{
+ background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%);
+ border-color:#f59e0b;
+}
+.rank-row.silver{
+ background:linear-gradient(135deg,#f8fafc 0%,#e2e8f0 100%);
+ border-color:#94a3b8;
+}
+.rank-row.bronze{
+ background:linear-gradient(135deg,#fff7ed 0%,#ffedd5 100%);
+ border-color:#fb923c;
+}
+.rank-left{display:flex;align-items:center;gap:10px;min-width:0}
+.rank-medal{
+ width:32px;
+ height:32px;
+ border-radius:10px;
+ display:grid;
+ place-items:center;
+ font-size:15px;
+ font-weight:900;
+ background:#ffffff;
+ border:1px solid rgba(15,23,42,.12);
+ flex-shrink:0;
+}
+.rank-name{font-size:14px;font-weight:850;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank-sub{font-size:11px;color:var(--muted);font-weight:700}
+.rank-pts{font-size:16px;font-weight:950;color:var(--accent);font-variant-numeric:tabular-nums;flex-shrink:0}
+.rank-row.gold .rank-pts{color:#92400e}
+.rank-row.silver .rank-pts{color:#334155}
+.rank-row.bronze .rank-pts{color:#9a3412}
 
 footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
 </style>
@@ -1069,7 +1170,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
 </div>
 
 <!-- =========================================================================
-     OVERLAY EM TELA CHEIA: ESPERA DE FINALIZAÇÃO + PRÓXIMA RODADA
+     OVERLAY EM TELA CHEIA: ESPERA DE FINALIZAÇÃO + NOTIFICAÇÃO PRÓXIMA RODADA
      ========================================================================= -->
 <div class="fullscreen-modal" id="roundWaitingOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="fsRoundTitle">
  <button class="fs-close-btn" id="fsCloseBtn" type="button" title="Fechar tela de espera" aria-label="Fechar">✕</button>
@@ -1324,9 +1425,9 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
     <div id="analyticsContent"></div>
    </div>
 
-   <!-- Aba: Competidores -->
+   <!-- Aba: Placar (Ranking geral) -->
    <div class="drawer-section" id="tab-competitors" hidden>
-    <div class="section-head"><h3>Pontuação dos competidores</h3><span class="sub" id="compRoundsLabel">0 rodadas</span></div>
+    <div class="section-head"><h3>Ranking geral</h3><span class="sub" id="compRoundsLabel">0 rodadas</span></div>
     <div id="competitorsContent"></div>
    </div>
   </div>
@@ -1395,7 +1496,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
   <footer>Seus dados locais ficam salvos no navegador e as partidas online sincronizam via Firebase.</footer>
  </main>
 
- <!-- Teclado do Jogo (40% da altura da tela, estilo Gboard sem previsão/correção) -->
+ <!-- Popup flutuante de acentos / caracteres brasileiros -->
+ <div class="gkb-accent-popup" id="gkbAccentPopup" hidden role="listbox" aria-label="Opções de acento"></div>
+
+ <!-- Teclado do Jogo (40% da altura da tela, padrão brasileiro sem previsão/correção) -->
  <div class="game-keyboard" id="gameKeyboard" hidden role="region" aria-label="Teclado do jogo">
   <div class="gkb-top-bar">
    <div class="gkb-category-info">
@@ -1419,36 +1523,37 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
     <button type="button" class="gkb-key num-key" data-gkb-char="0">0</button>
    </div>
    <div class="gkb-row">
-    <button type="button" class="gkb-key" data-gkb-char="Q">Q</button>
-    <button type="button" class="gkb-key" data-gkb-char="W">W</button>
-    <button type="button" class="gkb-key" data-gkb-char="E">E</button>
-    <button type="button" class="gkb-key" data-gkb-char="R">R</button>
-    <button type="button" class="gkb-key" data-gkb-char="T">T</button>
-    <button type="button" class="gkb-key" data-gkb-char="Y">Y</button>
-    <button type="button" class="gkb-key" data-gkb-char="U">U</button>
-    <button type="button" class="gkb-key" data-gkb-char="I">I</button>
-    <button type="button" class="gkb-key" data-gkb-char="O">O</button>
-    <button type="button" class="gkb-key" data-gkb-char="P">P</button>
+    <button type="button" class="gkb-key alpha-key" data-gkb-base="q">q</button>
+    <button type="button" class="gkb-key alpha-key" data-gkb-base="w">w</button>
+    <button type="button" class="gkb-key alpha-key" data-gkb-base="e">e</button>
+    <button type="button" class="gkb-key alpha-key" data-gkb-base="r">r</button>
+    <button type="button" class="gkb-key alpha-key" data-gkb-base="t">t</button>
+    <button type="button" class="gkb-key alpha-key" data-gkb-base="y">y</button>
+    <button type="button" class="gkb-key alpha-key" data-gkb-base="u">u</button>
+    <button type="button" class="gkb-key alpha-key" data-gkb-base="i">i</button>
+    <button type="button" class="gkb-key alpha-key" data-gkb-base="o">o</button>
+    <button type="button" class="gkb-key alpha-key" data-gkb-base="p">p</button>
    </div>
    <div class="gkb-row">
-    <button type="button" class="gkb-key" data-gkb-char="A">A</button>
-    <button type="button" class="gkb-key" data-gkb-char="S">S</button>
-    <button type="button" class="gkb-key" data-gkb-char="D">D</button>
-    <button type="button" class="gkb-key" data-gkb-char="F">F</button>
-    <button type="button" class="gkb-key" data-gkb-char="G">G</button>
-    <button type="button" class="gkb-key" data-gkb-char="H">H</button>
-    <button type="button" class="gkb-key" data-gkb-char="J">J</button>
-    <button type="button" class="gkb-key" data-gkb-char="K">K</button>
-    <button type="button" class="gkb-key" data-gkb-char="L">L</button>
+    <button type="button" class="gkb-key alpha-key" data-gkb-base="a">a</button>
+    <button type="button" class="gkb-key alpha-key" data-gkb-base="s">s</button>
+    <button type="button" class="gkb-key alpha-key" data-gkb-base="d">d</button>
+    <button type="button" class="gkb-key alpha-key" data-gkb-base="f">f</button>
+    <button type="button" class="gkb-key alpha-key" data-gkb-base="g">g</button>
+    <button type="button" class="gkb-key alpha-key" data-gkb-base="h">h</button>
+    <button type="button" class="gkb-key alpha-key" data-gkb-base="j">j</button>
+    <button type="button" class="gkb-key alpha-key" data-gkb-base="k">k</button>
+    <button type="button" class="gkb-key alpha-key" data-gkb-base="l">l</button>
    </div>
    <div class="gkb-row">
-    <button type="button" class="gkb-key" data-gkb-char="Z">Z</button>
-    <button type="button" class="gkb-key" data-gkb-char="X">X</button>
-    <button type="button" class="gkb-key" data-gkb-char="C">C</button>
-    <button type="button" class="gkb-key" data-gkb-char="V">V</button>
-    <button type="button" class="gkb-key" data-gkb-char="B">B</button>
-    <button type="button" class="gkb-key" data-gkb-char="N">N</button>
-    <button type="button" class="gkb-key" data-gkb-char="M">M</button>
+    <button type="button" class="gkb-key case-key" id="gkbCaseBtn" data-gkb-action="toggleCase" title="Alternar maiúsculo e minúsculo" aria-label="Alternar maiúsculo e minúsculo">⇧</button>
+    <button type="button" class="gkb-key alpha-key" data-gkb-base="z">z</button>
+    <button type="button" class="gkb-key alpha-key" data-gkb-base="x">x</button>
+    <button type="button" class="gkb-key alpha-key" data-gkb-base="c">c</button>
+    <button type="button" class="gkb-key alpha-key" data-gkb-base="v">v</button>
+    <button type="button" class="gkb-key alpha-key" data-gkb-base="b">b</button>
+    <button type="button" class="gkb-key alpha-key" data-gkb-base="n">n</button>
+    <button type="button" class="gkb-key alpha-key" data-gkb-base="m">m</button>
     <button type="button" class="gkb-key fn-key" data-gkb-action="backspace" aria-label="Apagar">⌫</button>
    </div>
    <div class="gkb-row">
@@ -1521,6 +1626,19 @@ const HARD_LETTERS=['Y','K','W','X','Z'];
 const ALPHABET='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const CODE_CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const KEY='minha-adedonha-firebase-v4';
+
+// Variantes brasileiras ao segurar a tecla
+const PT_BR_VARIANTS = {
+ a: ['á', 'ã', 'à', 'â', 'ä'],
+ c: ['ç'],
+ e: ['é', 'ê', 'è', 'ë'],
+ i: ['í', 'î', 'ì', 'ï'],
+ n: ['ñ'],
+ o: ['ó', 'ô', 'õ', 'ò', 'ö'],
+ s: ['ß'],
+ u: ['ú', 'ü', 'û', 'ù'],
+ y: ['ý', 'ÿ']
+};
 
 function generateRoomCode(){
  let code='';
@@ -1738,13 +1856,77 @@ function updateScreenRouting(){
 }
 
 // =========================================================================
-// 2C. TECLADO DO JOGO (ESTILO GBORD, ~40% DA TELA, SEM PREVISÃO/CORREÇÃO)
+// 2C. TECLADO DO JOGO (PADRÃO BRASILEIRO, ACENTOS POR PRESSÃO LONGA, CAIXA)
 // =========================================================================
 const gameKeyboard = document.getElementById('gameKeyboard');
 const gkbActiveCatName = document.getElementById('gkbActiveCatName');
 const gkbRemainingCount = document.getElementById('gkbRemainingCount');
 const gkbHideBtn = document.getElementById('gkbHideBtn');
+const gkbAccentPopup = document.getElementById('gkbAccentPopup');
+const gkbCaseBtn = document.getElementById('gkbCaseBtn');
+
 let activeGameInput = null;
+let isUpperCase = false;
+let longPressTimer = null;
+let longPressTriggered = false;
+let activePressKeyEl = null;
+
+function formatCharByCase(ch){
+ if(!ch) return '';
+ return isUpperCase ? ch.toUpperCase() : ch.toLowerCase();
+}
+
+function refreshKeyboardCaseLabels(){
+ gkbCaseBtn.classList.toggle('upper-active', isUpperCase);
+ gkbCaseBtn.title = isUpperCase ? 'Modo MAIÚSCULO ativo (toque para minúsculo)' : 'Modo minúsculo ativo (toque para MAIÚSCULO)';
+ gameKeyboard.querySelectorAll('.alpha-key').forEach(btn => {
+  const base = btn.dataset.gkbBase || '';
+  btn.textContent = formatCharByCase(base);
+ });
+}
+
+function hideAccentPopup(){
+ clearTimeout(longPressTimer);
+ longPressTimer = null;
+ longPressTriggered = false;
+ activePressKeyEl = null;
+ gkbAccentPopup.hidden = true;
+ gkbAccentPopup.innerHTML = '';
+}
+
+function showAccentPopupForKey(keyEl, baseChar){
+ const lowerBase = String(baseChar || '').toLowerCase();
+ const variants = PT_BR_VARIANTS[lowerBase];
+ if(!variants || !variants.length) return;
+
+ const rect = keyEl.getBoundingClientRect();
+ gkbAccentPopup.innerHTML = variants.map(v => {
+  const displayChar = formatCharByCase(v);
+  return `<button type="button" class="gkb-accent-opt" data-accent-char="${esc(displayChar)}">${esc(displayChar)}</button>`;
+ }).join('');
+
+ const vw = window.innerWidth;
+ const clampedLeft = Math.min(Math.max(54, rect.left + rect.width / 2), vw - 54);
+ gkbAccentPopup.style.left = clampedLeft + 'px';
+ gkbAccentPopup.style.top = (rect.top - 8) + 'px';
+ gkbAccentPopup.hidden = false;
+}
+
+function appendCharToActiveInput(charToInsert){
+ if(!activeGameInput || !activeGameInput.isConnected){
+  const firstInp = answers.querySelector('input[data-answer]');
+  if(firstInp) showGameKeyboardForInput(firstInp);
+  if(!activeGameInput) return;
+ }
+ const id = activeGameInput.dataset.answer;
+ const currentVal = String(state.answers[id] || '');
+ state.answers[id] = currentVal + charToInsert;
+ activeGameInput.value = state.answers[id];
+ persist();
+ updateAnswerWarning(id);
+ updateGameKeyboardHeader();
+ scheduleLiveProgressSync();
+}
 
 function getUnfilledCategoriesCount(){
  const total = state.categories.length;
@@ -1782,6 +1964,7 @@ function showGameKeyboardForInput(inp){
  setActiveInputHighlight(inp);
  gameKeyboard.hidden = false;
  document.body.classList.add('game-kb-open');
+ refreshKeyboardCaseLabels();
  updateGameKeyboardHeader();
  requestAnimationFrame(() => {
   inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1789,6 +1972,7 @@ function showGameKeyboardForInput(inp){
 }
 
 function hideGameKeyboard(){
+ hideAccentPopup();
  activeGameInput = null;
  setActiveInputHighlight(null);
  gameKeyboard.hidden = true;
@@ -1822,6 +2006,7 @@ function applyInputModeByRoomSetting(){
  } else if(activeGameInput && activeGameInput.isConnected){
   gameKeyboard.hidden = false;
   document.body.classList.add('game-kb-open');
+  refreshKeyboardCaseLabels();
   updateGameKeyboardHeader();
  }
 }
@@ -1831,24 +2016,71 @@ gkbHideBtn.addEventListener('click', (e) => {
  hideGameKeyboard();
 });
 
-gameKeyboard.addEventListener('pointerdown', (e) => {
+gkbAccentPopup.addEventListener('pointerdown', (e) => {
  e.preventDefault();
+ e.stopPropagation();
+ const optBtn = e.target.closest('[data-accent-char]');
+ if(!optBtn) return;
+ const chosen = optBtn.dataset.accentChar || '';
+ hideAccentPopup();
+ if(chosen) appendCharToActiveInput(chosen);
 });
 
-gameKeyboard.addEventListener('click', (e) => {
- const keyBtn = e.target.closest('[data-gkb-char], [data-gkb-action]');
- if(!keyBtn) return;
- if(!activeGameInput || !activeGameInput.isConnected){
-  const firstInp = answers.querySelector('input[data-answer]');
-  if(firstInp) showGameKeyboardForInput(firstInp);
-  if(!activeGameInput) return;
+gameKeyboard.addEventListener('pointerdown', (e) => {
+ const accentOpt = e.target.closest('[data-accent-char]');
+ if(accentOpt) return;
+
+ const keyEl = e.target.closest('[data-gkb-base], [data-gkb-char], [data-gkb-action]');
+ if(!keyEl) return;
+ e.preventDefault();
+
+ if(!gkbAccentPopup.hidden && !keyEl.dataset.gkbBase){
+  hideAccentPopup();
  }
 
- const id = activeGameInput.dataset.answer;
- const action = keyBtn.dataset.gkbAction;
- const ch = keyBtn.dataset.gkbChar;
+ const base = keyEl.dataset.gkbBase;
+ if(base && PT_BR_VARIANTS[base]){
+  clearTimeout(longPressTimer);
+  longPressTriggered = false;
+  activePressKeyEl = keyEl;
+  longPressTimer = setTimeout(() => {
+   longPressTriggered = true;
+   showAccentPopupForKey(keyEl, base);
+  }, 360);
+ }
+});
+
+gameKeyboard.addEventListener('pointerup', (e) => {
+ const keyEl = e.target.closest('[data-gkb-base], [data-gkb-char], [data-gkb-action]');
+ const wasLongPress = longPressTriggered;
+ clearTimeout(longPressTimer);
+ longPressTimer = null;
+
+ if(wasLongPress){
+  longPressTriggered = false;
+  return;
+ }
+
+ if(!keyEl) return;
+ const action = keyEl.dataset.gkbAction;
+ const base = keyEl.dataset.gkbBase;
+ const fixedChar = keyEl.dataset.gkbChar;
+
+ if(action === 'toggleCase'){
+  hideAccentPopup();
+  isUpperCase = !isUpperCase;
+  refreshKeyboardCaseLabels();
+  return;
+ }
 
  if(action === 'backspace'){
+  hideAccentPopup();
+  if(!activeGameInput || !activeGameInput.isConnected){
+   const firstInp = answers.querySelector('input[data-answer]');
+   if(firstInp) showGameKeyboardForInput(firstInp);
+   if(!activeGameInput) return;
+  }
+  const id = activeGameInput.dataset.answer;
   const currentVal = String(state.answers[id] || '');
   state.answers[id] = currentVal.slice(0, -1);
   activeGameInput.value = state.answers[id];
@@ -1860,6 +2092,8 @@ gameKeyboard.addEventListener('click', (e) => {
  }
 
  if(action === 'enter'){
+  hideAccentPopup();
+  if(!activeGameInput || !activeGameInput.isConnected) return;
   const allInputs = Array.from(answers.querySelectorAll('input[data-answer]'));
   const idx = allInputs.indexOf(activeGameInput);
   const nextInp = allInputs[idx + 1];
@@ -1871,14 +2105,27 @@ gameKeyboard.addEventListener('click', (e) => {
   return;
  }
 
- if(typeof ch === 'string' && ch.length > 0){
-  const currentVal = String(state.answers[id] || '');
-  state.answers[id] = currentVal + ch;
-  activeGameInput.value = state.answers[id];
-  persist();
-  updateAnswerWarning(id);
-  updateGameKeyboardHeader();
-  scheduleLiveProgressSync();
+ if(base){
+  hideAccentPopup();
+  appendCharToActiveInput(formatCharByCase(base));
+  return;
+ }
+
+ if(typeof fixedChar === 'string' && fixedChar.length > 0){
+  hideAccentPopup();
+  appendCharToActiveInput(fixedChar);
+ }
+});
+
+gameKeyboard.addEventListener('pointercancel', () => {
+ clearTimeout(longPressTimer);
+ longPressTimer = null;
+ longPressTriggered = false;
+});
+
+document.addEventListener('pointerdown', (e) => {
+ if(!gkbAccentPopup.hidden && !gkbAccentPopup.contains(e.target) && !gameKeyboard.contains(e.target)){
+  hideAccentPopup();
  }
 });
 
@@ -2432,7 +2679,7 @@ window.addEventListener('beforeunload', () => {
 });
 
 // =========================================================================
-// 4. LÓGICA DO JOGO, PONTUAÇÃO TOGGLE, TELA CHEIA DE ESPERA E ANÁLISE
+// 4. LÓGICA DO JOGO, PONTUAÇÃO TOGGLE, TELA CHEIA DE ESPERA, ANÁLISE E RANKING
 // =========================================================================
 function getActivePool(){
  return ALPHABET.filter(ch=>!state.excludedHardLetters.includes(ch));
@@ -2706,7 +2953,7 @@ function renderHistory(){
 }
 
 // =========================================================================
-// ABA ANÁLISE: APROVEITAMENTO POR CATEGORIAS + PONTOS E EVOLUÇÃO POR LETRA
+// ABA ANÁLISE: APROVEITAMENTO POR CATEGORIAS + GRÁFICO DE LINHA POR RODADA
 // =========================================================================
 function renderAnalytics(){
  const container=document.getElementById('analyticsContent');
@@ -2715,7 +2962,7 @@ function renderAnalytics(){
  labelEl.textContent=ordered.length+(ordered.length===1?' rodada':' rodadas');
 
  if(!ordered.length){
-  container.innerHTML='<div class="empty">Conclua e salve rodadas na folha principal para ver o aproveitamento por categorias, a análise por letra e o gráfico.</div>';
+  container.innerHTML='<div class="empty">Conclua e salve rodadas na folha principal para ver o aproveitamento por categorias, a análise por letra e o gráfico de linha.</div>';
   return;
  }
 
@@ -2765,29 +3012,61 @@ function renderAnalytics(){
  const letterTotals=Array.from(byLetterMap.entries()).map(([ltr,pts])=>({letter:ltr,pts}));
  const maxItem=letterTotals.reduce((best,cur)=>cur.pts>best.pts?cur:best,letterTotals[0]);
  const minItem=letterTotals.reduce((worst,cur)=>cur.pts<worst.pts?cur:worst,letterTotals[0]);
- const maxBarPts=Math.max(...ordered.map(r=>Number(r.total||0)),10);
 
  const pillsHtml=letterTotals.map(item=>`<div class="letter-pill">Letra ${esc(item.letter)}: <strong>${item.pts} pts</strong></div>`).join('');
 
- const barsHtml=ordered.map((r,idx)=>{
-  const pts=Number(r.total||0);
-  const prevPts=idx>0?Number(ordered[idx-1].total||0):null;
-  const diff=prevPts!==null?pts-prevPts:null;
-  const heightPct=Math.max(6,Math.round((pts/maxBarPts)*100));
-  let barColor='var(--accent)';
-  let deltaText='1ª';
-  if(diff!==null){
-   if(diff>0){barColor='var(--green)';deltaText='+'+diff}
-   else if(diff<0){barColor='var(--danger)';deltaText=String(diff)}
-   else{barColor='#64748b';deltaText='0'}
-  }
-  const ltrLabel=esc((r.letter||'—').trim()||'—');
-  return `<div class="bar-col">
-   <span class="bar-delta">${deltaText}</span>
-   <span class="bar-val">${pts}</span>
-   <div class="bar-track"><div class="bar-fill" style="height:${heightPct}%;background:${barColor}" title="Letra ${ltrLabel}: ${pts} pontos"></div></div>
-   <span class="bar-axis-label">${ltrLabel}</span>
-  </div>`;
+ // Construção do gráfico de linha (SVG) com subidas e quedas
+ const maxPts = Math.max(...ordered.map(r => Number(r.total || 0)), 10);
+ const minPts = Math.min(...ordered.map(r => Number(r.total || 0)), 0);
+ const rangePts = Math.max(10, maxPts - minPts);
+
+ const colStep = 58;
+ const padLeft = 28;
+ const padRight = 24;
+ const padTop = 26;
+ const padBottom = 34;
+ const plotH = 112;
+ const svgW = Math.max(260, padLeft + padRight + Math.max(0, ordered.length - 1) * colStep);
+ const svgH = padTop + plotH + padBottom;
+
+ const points = ordered.map((r, idx) => {
+  const pts = Number(r.total || 0);
+  const prevPts = idx > 0 ? Number(ordered[idx - 1].total || 0) : null;
+  const diff = prevPts !== null ? pts - prevPts : null;
+  const norm = (pts - minPts) / rangePts;
+  const x = ordered.length === 1 ? svgW / 2 : padLeft + idx * colStep;
+  const y = padTop + plotH - norm * plotH;
+  const ltrLabel = String(r.letter || '—').trim() || '—';
+  return { x, y, pts, diff, ltrLabel, roundNum: idx + 1 };
+ });
+
+ let segmentsSvg = '';
+ for(let i = 1; i < points.length; i++){
+  const a = points[i - 1];
+  const b = points[i];
+  const segColor = b.pts > a.pts ? '#16834a' : b.pts < a.pts ? '#dc2626' : '#3157c8';
+  segmentsSvg += `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${segColor}" stroke-width="3" stroke-linecap="round"/>`;
+ }
+
+ const gridLinesSvg = [0, 0.5, 1].map(frac => {
+  const gy = (padTop + plotH - frac * plotH).toFixed(1);
+  const gVal = Math.round(minPts + frac * rangePts);
+  return `
+   <line x1="${padLeft - 6}" y1="${gy}" x2="${svgW - padRight + 6}" y2="${gy}" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+   <text x="${padLeft - 10}" y="${(parseFloat(gy) + 3).toFixed(1)}" text-anchor="end" font-size="9.5" font-weight="700" fill="#94a3b8">${gVal}</text>
+  `;
+ }).join('');
+
+ const nodesSvg = points.map(p => {
+  const dotColor = p.diff === null ? '#3157c8' : p.diff > 0 ? '#16834a' : p.diff < 0 ? '#dc2626' : '#3157c8';
+  const deltaTxt = p.diff === null ? '' : p.diff > 0 ? ` (+${p.diff})` : p.diff < 0 ? ` (${p.diff})` : ' (=)';
+  const deltaCol = p.diff === null ? '#64748b' : p.diff > 0 ? '#15803d' : p.diff < 0 ? '#b91c1c' : '#64748b';
+  return `
+   <text x="${p.x.toFixed(1)}" y="${(p.y - 10).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="850" fill="#0f172a">${p.pts}<tspan fill="${deltaCol}" font-size="9.5">${deltaTxt}</tspan></text>
+   <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5.5" fill="#ffffff" stroke="${dotColor}" stroke-width="3"/>
+   <text x="${p.x.toFixed(1)}" y="${(padTop + plotH + 17).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="850" fill="#3157c8">${esc(p.ltrLabel)}</text>
+   <text x="${p.x.toFixed(1)}" y="${(padTop + plotH + 29).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#687386">R${p.roundNum}</text>
+  `;
  }).join('');
 
  container.innerHTML=`
@@ -2808,83 +3087,97 @@ function renderAnalytics(){
 
   <div class="sub" style="margin-bottom:6px;font-weight:700">Pontos feitos em cada letra</div>
   <div class="letter-pills">${pillsHtml}</div>
-  <div class="sub" style="margin-bottom:4px;font-weight:700">Evolução por letra das rodadas (subindo ou descendo)</div>
-  <div class="hint" style="margin:0 0 6px">Verde = subiu em relação à letra anterior · Vermelho = caiu · Cinza = manteve.</div>
-  <div class="chart-wrap">
-   <div class="bars-area">${barsHtml}</div>
+
+  <div class="sub" style="margin-bottom:4px;font-weight:700">📉📈 Gráfico de linha — subidas e quedas por rodada</div>
+  <div class="line-chart-box">
+   <div class="line-chart-legend">
+    <span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#16834a"></i> Subiu</span>
+    <span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#dc2626"></i> Caiu</span>
+    <span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#3157c8"></i> Início / Manteve</span>
+   </div>
+   <svg class="line-chart-svg" width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" role="img" aria-label="Gráfico de linha da pontuação por rodada">
+    ${gridLinesSvg}
+    ${segmentsSvg}
+    ${nodesSvg}
+   </svg>
   </div>
  `;
+}
+
+// =========================================================================
+// RANKING GERAL (OURO, PRATA, BRONZE E DEMAIS POSIÇÕES)
+// =========================================================================
+function getRankBadge(positionIndex){
+ if(positionIndex === 0) return { medal: '🥇', label: 'Ouro', cls: 'gold' };
+ if(positionIndex === 1) return { medal: '🥈', label: 'Prata', cls: 'silver' };
+ if(positionIndex === 2) return { medal: '🥉', label: 'Bronze', cls: 'bronze' };
+ return { medal: `${positionIndex + 1}º`, label: `${positionIndex + 1}º lugar`, cls: '' };
 }
 
 function renderCompetitors(){
  const container=document.getElementById('competitorsContent');
  const labelEl=document.getElementById('compRoundsLabel');
- const ordered=[...state.history].reverse();
 
  if(!isInRoom()){
-  labelEl.textContent='Modo offline';
-  container.innerHTML='<div class="empty">Entre em uma sala para comparar suas pontuações com os outros jogadores.</div>';
+  labelEl.textContent='Sua pontuação';
+  const myTotal = grand();
+  const rCount = state.history.length;
+  const badge = getRankBadge(0);
+  container.innerHTML=`
+   <div class="rank-list">
+    <div class="rank-row ${badge.cls}">
+     <div class="rank-left">
+      <div class="rank-medal">${badge.medal}</div>
+      <div>
+       <div class="rank-name">${esc(currentUser?.displayName || 'Você')}</div>
+       <div class="rank-sub">${badge.label} · ${rCount} ${rCount === 1 ? 'rodada' : 'rodadas'}</div>
+      </div>
+     </div>
+     <div class="rank-pts">${myTotal} pts</div>
+    </div>
+   </div>
+  `;
   return;
  }
 
  const others = roomMembers.filter(m=>m.uid !== currentUser.uid);
- labelEl.textContent = roomMembers.length + ' na sala';
-
- if(!ordered.length){
-  container.innerHTML='<div class="empty">Conclua e salve pelo menos uma rodada na folha principal para comparar os pontos por letra com os jogadores da sala.</div>';
-  return;
- }
+ labelEl.textContent = roomMembers.length + (roomMembers.length === 1 ? ' jogador' : ' jogadores');
 
  const allPlayers = [
-  { uid: currentUser.uid, name: (currentUser.displayName||'Você') + ' (Você)', color: '#3157c8', rounds: ordered.map((r,idx)=>({roundIndex:idx,letter:r.letter||'—',total:Number(r.total||0)})) },
-  ...others.map(m=>({
+  {
+   uid: currentUser.uid,
+   name: (currentUser.displayName || 'Você') + ' (Você)',
+   totalPts: grand(),
+   roundsCount: state.history.length
+  },
+  ...others.map(m => ({
    uid: m.uid,
    name: m.name || 'Jogador',
-   color: m.color || getUserColor(m.uid),
-   rounds: Array.isArray(m.rounds) ? m.rounds : []
+   totalPts: Number(m.grandTotal || 0),
+   roundsCount: Array.isArray(m.rounds) ? m.rounds.length : 0
   }))
  ];
 
- const legendItems = allPlayers.map(p=>`<span class="legend-item"><span class="color-dot" style="background:${esc(p.color)}"></span>${esc(p.name)}</span>`).join('');
+ allPlayers.sort((a, b) => b.totalPts - a.totalPts || b.roundsCount - a.roundsCount);
 
- const allVals = [];
- ordered.forEach((r,idx)=>{
-  allPlayers.forEach(p=>{
-   const found = p.rounds.find(x=>x.roundIndex===idx) || p.rounds.find(x=>x.letter===(r.letter||'—'));
-   allVals.push(found ? Number(found.total||0) : 0);
-  });
- });
- const maxVal = Math.max(...allVals, 10);
-
- const groupsHtml = ordered.map((r,idx)=>{
-  const ltr = esc((r.letter||'—').trim()||'—');
-  const contestants = allPlayers.map(p=>{
-   const found = p.rounds.find(x=>x.roundIndex===idx) || p.rounds.find(x=>x.letter===(r.letter||'—'));
-   return { name: p.name, pts: found ? Number(found.total||0) : 0, color: p.color };
-  });
-  const topPts = Math.max(...contestants.map(c=>c.pts));
-  const leaders = contestants.filter(c=>c.pts===topPts).map(c=>c.name.split(' ')[0]).join(', ');
-
-  const barsPair = contestants.map(c=>{
-   const hPct = Math.max(6, Math.round((c.pts/maxVal)*100));
-   return `<div style="display:flex;flex-direction:column;align-items:center;gap:2px">
-    <span style="font-size:9px;font-weight:700;color:var(--ink)">${c.pts}</span>
-    <div class="comp-bar" style="height:${hPct}%;background:${c.color}" title="${esc(c.name)} na letra ${ltr}: ${c.pts} pts"></div>
-   </div>`;
-  }).join('');
-
-  return `<div class="comp-group-col">
-   <div class="comp-bars-pair">${barsPair}</div>
-   <span class="bar-axis-label">${ltr}</span>
-   <span class="winner-tag" title="Maior pontuação na letra ${ltr}">★ ${esc(leaders)}</span>
-  </div>`;
- }).join('');
-
- container.innerHTML=`
-  <div class="sub" style="font-weight:700;margin-bottom:6px">Comparativo em tempo real por letra da sala</div>
-  <div class="legend-row">${legendItems}</div>
-  <div class="chart-wrap">
-   <div class="bars-area" style="gap:14px">${groupsHtml}</div>
+ container.innerHTML = `
+  <div class="rank-list">
+   ${allPlayers.map((p, idx) => {
+    const badge = getRankBadge(idx);
+    const roundsTxt = `${p.roundsCount} ${p.roundsCount === 1 ? 'rodada' : 'rodadas'}`;
+    return `
+     <div class="rank-row ${badge.cls}">
+      <div class="rank-left">
+       <div class="rank-medal">${badge.medal}</div>
+       <div style="min-width:0">
+        <div class="rank-name">${esc(p.name)}</div>
+        <div class="rank-sub">${badge.label} · ${roundsTxt}</div>
+       </div>
+      </div>
+      <div class="rank-pts">${p.totalPts} pts</div>
+     </div>
+    `;
+   }).join('')}
   </div>
  `;
 }
