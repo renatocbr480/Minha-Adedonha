@@ -1065,7 +1065,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
     <div class="cat-accordion-body">
      <div class="actions" style="margin-bottom:8px">
       <button class="secondary small" id="lobbyRandomCatBtn" type="button">🎲 Gerar 10 aleatórias</button>
-      <button class="ghost small" id="lobbyResetCatBtn" type="button">↺ Restaurar 10 padrões</button>
+      <button class="ghost small" id="lobbyResetCatBtn" type="button">↺ Restaurar padrão</button>
      </div>
      <div id="lobbyCategoryList"></div>
      <div class="category-row">
@@ -1216,8 +1216,9 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
     <div class="section-head"><h3>Editar categorias</h3><span class="sub" id="drawerCatCount"></span></div>
     <div class="actions" style="margin-bottom:10px">
      <button class="primary small" id="randomCategoriesBtn" type="button">🎲 Gerar 10 categorias aleatórias</button>
+     <button class="ghost small" id="restoreDefaultCategoriesBtn" type="button">↺ Restaurar padrão</button>
     </div>
-    <p class="hint" style="margin-top:0">As alterações nas categorias sincronizam para todos os jogadores da sala.</p>
+    <p class="hint" style="margin-top:0">As alterações nas categorias sincronizam para todos da sala e ficam salvas na sua conta Google.</p>
     <div id="categoryList"></div>
     <div class="category-row"><input type="text" id="newCategory" placeholder="Nova categoria" autocomplete="off"><button class="secondary" id="addCategory" type="button">Adicionar</button></div>
    </div>
@@ -1439,6 +1440,47 @@ let allDoneTransitionScheduled = false;
 function isInRoom(){ return Boolean(currentUser && currentRoomCode && roomData); }
 function isHost(){ return Boolean(isInRoom() && roomData.hostUid === currentUser.uid); }
 function canControlRoom(){ return !isInRoom() || isHost(); }
+function isGoogleAccount(){ return Boolean(currentUser && !currentUser.isGuest && db); }
+
+// Salva a última sequência de categorias na conta Google do usuário
+async function saveCategoriesToGoogleAccount(catList){
+ if(!isGoogleAccount() || !Array.isArray(catList) || !catList.length) return;
+ try{
+  const names = catList.map(c => String(c.name || '').trim()).filter(Boolean);
+  if(!names.length) return;
+  await setDoc(doc(db, 'usuarios', currentUser.uid), {
+   uid: currentUser.uid,
+   email: currentUser.email || '',
+   name: currentUser.displayName || '',
+   savedCategories: names,
+   updatedAt: serverTimestamp()
+  }, { merge: true });
+ }catch(err){
+  console.error('Erro ao salvar categorias na conta Google:', err);
+ }
+}
+
+// Carrega a última sequência de categorias salva na conta Google ao entrar
+async function loadCategoriesFromGoogleAccount(){
+ if(!isGoogleAccount()) return;
+ try{
+  const snap = await getDoc(doc(db, 'usuarios', currentUser.uid));
+  if(!snap.exists()) return;
+  const data = snap.data();
+  if(Array.isArray(data.savedCategories) && data.savedCategories.length){
+   const loaded = data.savedCategories.map((name, idx) => ({ id: 'gcat_' + idx, name }));
+   draftRoomCategories = loaded;
+   if(!isInRoom()){
+    state.categories = loaded.map((c, idx) => ({ id: idx, name: c.name }));
+    state.answers = {};
+    state.scores = {};
+    persist();
+   }
+  }
+ }catch(err){
+  console.error('Erro ao carregar categorias da conta Google:', err);
+ }
+}
 
 // =========================================================================
 // 2A. GARANTIA DE VISIBILIDADE DO MENU, ATALHO "AO VIVO" E CRONÔMETRO COM TECLADO
@@ -1572,6 +1614,7 @@ document.getElementById('lobbyCategoryList').addEventListener('change', (e) => {
  if(item){
   item.name = e.target.value.trim() || item.name;
   renderLobbyDraftCategories();
+  saveCategoriesToGoogleAccount(draftRoomCategories);
  }
 });
 
@@ -1584,6 +1627,7 @@ document.getElementById('lobbyCategoryList').addEventListener('click', (e) => {
  }
  draftRoomCategories = draftRoomCategories.filter(c => c.id !== id);
  renderLobbyDraftCategories();
+ saveCategoriesToGoogleAccount(draftRoomCategories);
 });
 
 document.getElementById('lobbyAddCategoryBtn').addEventListener('click', () => {
@@ -1593,17 +1637,20 @@ document.getElementById('lobbyAddCategoryBtn').addEventListener('click', () => {
  draftRoomCategories.push({ id: 'cust_' + Date.now() + '_' + Math.random().toString(36).slice(2,5), name });
  inp.value = '';
  renderLobbyDraftCategories();
+ saveCategoriesToGoogleAccount(draftRoomCategories);
 });
 
 document.getElementById('lobbyRandomCatBtn').addEventListener('click', () => {
  const shuffled = [...RANDOM_CATEGORY_POOL].sort(() => Math.random() - 0.5).slice(0, 10);
  draftRoomCategories = shuffled.map((name, idx) => ({ id: 'rnd_' + idx + '_' + Date.now(), name }));
  renderLobbyDraftCategories();
+ saveCategoriesToGoogleAccount(draftRoomCategories);
 });
 
 document.getElementById('lobbyResetCatBtn').addEventListener('click', () => {
  draftRoomCategories = DEFAULTS.map((name, id) => ({ id: 'def_' + id, name }));
  renderLobbyDraftCategories();
+ saveCategoriesToGoogleAccount(draftRoomCategories);
 });
 
 // =========================================================================
@@ -1812,6 +1859,7 @@ async function createRoom(){
  state.letter = '';
  state.drawnLetter = '';
  persist();
+ saveCategoriesToGoogleAccount(state.categories);
 
  let code = generateRoomCode();
  for(let attempt=0; attempt<5; attempt++){
@@ -2042,6 +2090,7 @@ function updatePermissionsUI(){
  document.getElementById('drawLetterBtn').disabled = !allowed || isDrawingAnimation;
  document.getElementById('resetPoolBtn').disabled = !allowed;
  document.getElementById('randomCategoriesBtn').disabled = !allowed;
+ document.getElementById('restoreDefaultCategoriesBtn').disabled = !allowed;
  document.getElementById('addCategory').disabled = !allowed;
  document.getElementById('newCategory').disabled = !allowed;
  document.getElementById('mins').disabled = !allowed;
@@ -2166,12 +2215,14 @@ if(auth){
      photoURL: user.photoURL || '',
      isGuest: false
     };
+    await loadCategoriesFromGoogleAccount();
    }
   } else {
    currentUser = null;
   }
 
   updateScreenRouting();
+  render();
   const urlRoom = new URLSearchParams(window.location.search).get('sala');
   if(currentUser && urlRoom && !currentRoomCode){
    await enterRoom(urlRoom);
@@ -2901,6 +2952,7 @@ list.addEventListener('change',async e=>{
    c.name=e.target.value.trim()||c.name;
    persist();
    render();
+   saveCategoriesToGoogleAccount(state.categories);
    await syncRoomUpdate({ categories: state.categories });
    await syncMyPlayerDoc();
   }
@@ -2916,6 +2968,7 @@ list.addEventListener('click',async e=>{
   delete state.scores[id];
   persist();
   render();
+  saveCategoriesToGoogleAccount(state.categories);
   await syncRoomUpdate({ categories: state.categories });
   await syncMyPlayerDoc();
  }
@@ -2929,6 +2982,7 @@ document.getElementById('addCategory').onclick=async ()=>{
  input.value='';
  persist();
  render();
+ saveCategoriesToGoogleAccount(state.categories);
  await syncRoomUpdate({ categories: state.categories });
  await syncMyPlayerDoc();
 };
@@ -2941,6 +2995,19 @@ document.getElementById('randomCategoriesBtn').onclick=async ()=>{
  state.scores={};
  persist();
  render();
+ saveCategoriesToGoogleAccount(state.categories);
+ await syncRoomUpdate({ categories: state.categories });
+ await syncMyPlayerDoc();
+};
+
+document.getElementById('restoreDefaultCategoriesBtn').onclick=async ()=>{
+ if(!canControlRoom())return;
+ state.categories=DEFAULTS.map((name,id)=>({id,name}));
+ state.answers={};
+ state.scores={};
+ persist();
+ render();
+ saveCategoriesToGoogleAccount(state.categories);
  await syncRoomUpdate({ categories: state.categories });
  await syncMyPlayerDoc();
 };
