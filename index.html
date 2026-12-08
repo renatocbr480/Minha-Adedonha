@@ -738,21 +738,28 @@ button:disabled{opacity:.45;cursor:not-allowed}
 }
 .drawer-tabs{
  padding:8px 12px;
- display:flex;
+ display:grid;
+ grid-template-columns:1fr;
  gap:6px;
- flex-wrap:wrap;
  border-bottom:1px solid var(--line);
  background:#fafbfe;
  flex-shrink:0;
- max-height:130px;
+ max-height:245px;
  overflow-y:auto;
 }
 .drawer-tab{
+ width:100%;
+ min-height:38px;
  background:#f1f3f7;
  color:#39445a;
- padding:7px 10px;
- font-size:12px;
- border-radius:9px;
+ padding:8px 12px;
+ font-size:12.5px;
+ font-weight:750;
+ border-radius:10px;
+ text-align:left;
+ display:flex;
+ align-items:center;
+ justify-content:flex-start;
 }
 .drawer-tab.active{background:var(--accent);color:#fff}
 .drawer-body{
@@ -764,23 +771,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
  -webkit-overflow-scrolling:touch;
 }
 .drawer-section[hidden]{display:none}
-.reset-card{background:#fffafa;border:1px solid #f3c4c0;border-radius:14px;padding:14px}
+.reset-card{background:#fffafa;border:1px solid #f3c4c0;border-radius:14px;padding:14px;margin-top:16px}
 
 /* =========================================================================
-   ABA RODADA ATUAL (PROGRESSO EM TEMPO REAL + BOLINHA VERDE PISCANDO)
+   BOLINHA VERDE PISCANDO (USADA NO WIDGET FLUTUANTE E TELA DE ESPERA)
    ========================================================================= */
-.live-header-badge{
- display:inline-flex;
- align-items:center;
- gap:6px;
- background:#e8f7ee;
- color:#11683b;
- border:1px solid #8dcba6;
- padding:3px 9px;
- border-radius:999px;
- font-size:11px;
- font-weight:800;
-}
 .online-pulse-dot{
  width:9px;
  height:9px;
@@ -794,69 +789,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
  0%{transform:scale(.95);box-shadow:0 0 0 0 rgba(22,163,74,.75)}
  70%{transform:scale(1.1);box-shadow:0 0 0 7px rgba(22,163,74,0)}
  100%{transform:scale(.95);box-shadow:0 0 0 0 rgba(22,163,74,0)}
-}
-.live-player-card{
- border:1px solid var(--line);
- border-radius:14px;
- padding:11px 12px;
- margin-bottom:10px;
- background:#fff;
- box-shadow:0 2px 8px rgba(15,23,42,.03);
-}
-.live-player-card.is-me{
- border-color:#b8cbfa;
- background:linear-gradient(180deg,#f7f9ff 0%,#ffffff 100%);
-}
-.live-player-top{
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:8px;
- margin-bottom:7px;
-}
-.live-player-name{
- display:flex;
- align-items:center;
- gap:7px;
- font-weight:800;
- font-size:14px;
- color:var(--ink);
- min-width:0;
-}
-.live-player-name span.name-txt{
- overflow:hidden;
- text-overflow:ellipsis;
- white-space:nowrap;
-}
-.live-fraction{
- font-size:14px;
- font-weight:900;
- font-variant-numeric:tabular-nums;
- color:var(--accent);
- background:var(--soft);
- padding:3px 9px;
- border-radius:9px;
- flex-shrink:0;
-}
-.live-fraction.done{
- background:#e8f7ee;
- color:#15803d;
-}
-.live-progress-track{
- width:100%;
- height:8px;
- background:#e2e8f0;
- border-radius:999px;
- overflow:hidden;
-}
-.live-progress-fill{
- height:100%;
- border-radius:999px;
- background:linear-gradient(90deg,#3157c8,#4f74e3);
- transition:width .3s ease;
-}
-.live-progress-fill.done{
- background:linear-gradient(90deg,#16a34a,#22c55e);
 }
 
 /* Análise e gráfico + Aproveitamento por categorias */
@@ -960,7 +892,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
 </div>
 
 <!-- =========================================================================
-     OVERLAY EM TELA CHEIA: ESPERA DOS PARTICIPANTES + PRÓXIMA RODADA
+     OVERLAY EM TELA CHEIA: ESPERA DE FINALIZAÇÃO + PRÓXIMA RODADA
      ========================================================================= -->
 <div class="fullscreen-modal" id="roundWaitingOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="fsRoundTitle">
  <button class="fs-close-btn" id="fsCloseBtn" type="button" title="Fechar tela de espera" aria-label="Fechar">✕</button>
@@ -1163,32 +1095,20 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
   <div class="drawer-header">
    <div>
     <strong>Menu da partida</strong>
-    <div class="sub" style="margin-top:1px">Ao vivo, sorteio, categorias e placar</div>
+    <div class="sub" style="margin-top:1px">Sorteio, categorias, histórico e placar</div>
    </div>
    <button class="ghost small" id="closeDrawerBtn" type="button">✕ Fechar</button>
   </div>
   <div class="drawer-tabs" role="tablist">
-   <button class="drawer-tab active" data-tab="live" role="tab" aria-selected="true">🟢 Rodada atual</button>
-   <button class="drawer-tab" data-tab="draw" role="tab" aria-selected="false">🎲 Sorteador</button>
+   <button class="drawer-tab active" data-tab="draw" role="tab" aria-selected="true">🎲 Sorteio e recomeço</button>
    <button class="drawer-tab" data-tab="categories" role="tab" aria-selected="false">⚙️ Categorias</button>
    <button class="drawer-tab" data-tab="history" role="tab" aria-selected="false">📜 Histórico</button>
    <button class="drawer-tab" data-tab="analytics" role="tab" aria-selected="false">📈 Análise</button>
    <button class="drawer-tab" data-tab="competitors" role="tab" aria-selected="false">👥 Placar</button>
-   <button class="drawer-tab" data-tab="reset" role="tab" aria-selected="false">🗑️ Recomeçar</button>
   </div>
   <div class="drawer-body">
-   <!-- Aba: Rodada Atual (ao vivo com bolinha piscando e progresso X/10) -->
-   <div class="drawer-section" id="tab-live">
-    <div class="section-head">
-     <h3>Progresso na rodada</h3>
-     <span class="live-header-badge"><span class="online-pulse-dot"></span> AO VIVO</span>
-    </div>
-    <p class="hint" style="margin-top:0">Acompanhe em tempo real quantas categorias cada jogador online já preencheu nesta rodada.</p>
-    <div id="liveRoundPlayersList"></div>
-   </div>
-
-   <!-- Aba: Sorteador -->
-   <div class="drawer-section" id="tab-draw" hidden>
+   <!-- Aba: Sorteio e recomeço -->
+   <div class="drawer-section" id="tab-draw">
     <div class="section-head"><h3>Sorteador de letras (A–Z)</h3><span class="sub" id="drawRemaining"></span></div>
     <div class="draw-box">
      <div class="draw-meta">
@@ -1209,6 +1129,12 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
      </div>
     </div>
     <p class="hint" id="drawHostHint" hidden>Apenas o anfitrião da sala pode sortear ou aplicar letras para todos.</p>
+
+    <div class="reset-card">
+     <h3 style="color:var(--danger);margin-bottom:6px">🗑️ Apagar tudo e recomeçar</h3>
+     <p class="hint" style="margin:0 0 12px">Zera o histórico, as rodadas salvas, as pontuações e restaura as 10 categorias iniciais.</p>
+     <button class="danger" id="resetAllBtn" type="button">Apagar tudo e recomeçar</button>
+    </div>
    </div>
 
    <!-- Aba: Categorias -->
@@ -1239,15 +1165,6 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
    <div class="drawer-section" id="tab-competitors" hidden>
     <div class="section-head"><h3>Pontuação dos competidores</h3><span class="sub" id="compRoundsLabel">0 rodadas</span></div>
     <div id="competitorsContent"></div>
-   </div>
-
-   <!-- Aba: Recomeçar -->
-   <div class="drawer-section" id="tab-reset" hidden>
-    <div class="reset-card">
-     <h3 style="color:var(--danger);margin-bottom:6px">Apagar tudo e recomeçar</h3>
-     <p class="hint" style="margin:0 0 12px">Zera o histórico, as rodadas salvas, as pontuações e restaura as 10 categorias iniciais.</p>
-     <button class="danger" id="resetAllBtn" type="button">Apagar tudo e recomeçar</button>
-    </div>
    </div>
   </div>
  </aside>
@@ -1394,7 +1311,7 @@ function createInitialState(){
   usedLetters:[],
   excludedHardLetters:[...HARD_LETTERS],
   answers:{},
-  scores:{}, // Sem pontuação padrão (chaves ausentes = nenhuma nota selecionada)
+  scores:{},
   history:[]
  };
 }
@@ -1409,14 +1326,12 @@ state.drawnLetter ||= '';
 state.usedLetters ||= [];
 state.excludedHardLetters ||= [...HARD_LETTERS];
 
-// Categorias pré-configuradas na tela de criação de sala
 let draftRoomCategories = DEFAULTS.map((name, id) => ({ id: 'def_' + id, name }));
 
 function persist(){localStorage.setItem(KEY,JSON.stringify(state))}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function normChar(ch){return String(ch||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase()}
 
-// Sessão do jogador (Google ou Apelido)
 let currentUser = null;
 let guestNickname = localStorage.getItem(NICK_KEY) || '';
 let currentRoomCode = null;
@@ -1429,7 +1344,6 @@ let liveProgressDebounce = null;
 let heartbeatInterval = null;
 let isDrawingAnimation = false;
 
-// Estado da tela cheia de espera de fim de rodada
 let currentRoundNum = 1;
 let isWaitingForOthers = false;
 let lastSubmittedRoundPts = 0;
@@ -1442,7 +1356,6 @@ function isHost(){ return Boolean(isInRoom() && roomData.hostUid === currentUser
 function canControlRoom(){ return !isInRoom() || isHost(); }
 function isGoogleAccount(){ return Boolean(currentUser && !currentUser.isGuest && db); }
 
-// Salva a última sequência de categorias na conta Google do usuário
 async function saveCategoriesToGoogleAccount(catList){
  if(!isGoogleAccount() || !Array.isArray(catList) || !catList.length) return;
  try{
@@ -1460,7 +1373,6 @@ async function saveCategoriesToGoogleAccount(catList){
  }
 }
 
-// Carrega a última sequência de categorias salva na conta Google ao entrar
 async function loadCategoriesFromGoogleAccount(){
  if(!isGoogleAccount()) return;
  try{
@@ -1537,7 +1449,6 @@ window.addEventListener('focusout', () => {
  setTimeout(keepFloatingHudVisible, 120);
 });
 
-// Clique em qualquer lugar do atalho flutuante "Ao vivo" alterna entre compacto e expandido
 const floatingLiveWidget = document.getElementById('floatingLiveWidget');
 floatingLiveWidget.addEventListener('click', (e) => {
  e.stopPropagation();
@@ -1835,7 +1746,7 @@ async function syncMyPlayerDoc(extraFields = {}){
 }
 
 function scheduleLiveProgressSync(){
- renderLiveRoundTab();
+ renderLiveFloatingWidget();
  if(!isInRoom()) return;
  clearTimeout(liveProgressDebounce);
  liveProgressDebounce = setTimeout(() => {
@@ -1958,7 +1869,7 @@ async function enterRoom(rawCode){
  unsubMembers = onSnapshot(collection(db, 'salas', code, 'jogadores'), (colSnap)=>{
   roomMembers = colSnap.docs.map(d=>d.data());
   renderOnlineUI();
-  renderLiveRoundTab();
+  renderLiveFloatingWidget();
   renderCompetitors();
   evaluateWaitingOverlayState();
  });
@@ -2105,7 +2016,6 @@ function updatePermissionsUI(){
   : '';
 }
 
-// Login com Google
 document.getElementById('googleLoginBtn').onclick = async ()=>{
  if(!isFirebaseConfigured){
   alert('Configure primeiro suas chaves do Firebase no código para ativar o login com Google.');
@@ -2120,7 +2030,6 @@ document.getElementById('googleLoginBtn').onclick = async ()=>{
  }
 };
 
-// Login com Apelido
 document.getElementById('nicknameLoginBtn').onclick = async ()=>{
  const raw = document.getElementById('nicknameInput').value.trim();
  if(!raw){
@@ -2300,7 +2209,7 @@ function openDrawer(tabName){
  drawerBackdrop.classList.add('open');
  sideDrawer.setAttribute('aria-hidden','false');
  openDrawerBtn.setAttribute('aria-expanded','true');
- renderLiveRoundTab();
+ renderLiveFloatingWidget();
  renderAnalytics();
  renderCompetitors();
 }
@@ -2321,7 +2230,6 @@ function selectTab(tabName){
  document.querySelectorAll('.drawer-section').forEach(sec=>{
   sec.hidden=sec.id!=='tab-'+tabName;
  });
- if(tabName==='live')renderLiveRoundTab();
  if(tabName==='analytics')renderAnalytics();
  if(tabName==='competitors')renderCompetitors();
 }
@@ -2333,7 +2241,6 @@ document.querySelectorAll('.drawer-tab').forEach(btn=>{
  btn.onclick=()=>selectTab(btn.dataset.tab);
 });
 
-// Verifica se a categoria tem alguma pontuação explicitamente selecionada (0, 5 ou 10)
 function isScoreSelected(id){
  const v = state.scores[id];
  return v === 0 || v === 5 || v === 10;
@@ -2361,9 +2268,7 @@ function getOnlineActiveMembers(){
  return active;
 }
 
-// Atualiza tanto a aba "Rodada atual" no menu quanto o atalho flutuante compacto "Ao vivo"
-function renderLiveRoundTab(){
- const container = document.getElementById('liveRoundPlayersList');
+function renderLiveFloatingWidget(){
  const flwList = document.getElementById('flwPlayersList');
  const flwPillCount = document.getElementById('flwPillCount');
 
@@ -2377,23 +2282,6 @@ function renderLiveRoundTab(){
  if(!isInRoom()){
   const pct = totalCats > 0 ? Math.min(100, Math.round((myFilled / totalCats) * 100)) : 0;
   const isDone = totalCats > 0 && myFilled >= totalCats;
-
-  if(container){
-   container.innerHTML = `
-    <div class="live-player-card is-me">
-     <div class="live-player-top">
-      <div class="live-player-name">
-       <span class="online-pulse-dot" title="Online"></span>
-       <span class="name-txt">Eu</span>
-      </div>
-      <span class="live-fraction ${isDone ? 'done' : ''}">${myFilled}/${totalCats}</span>
-     </div>
-     <div class="live-progress-track">
-      <div class="live-progress-fill ${isDone ? 'done' : ''}" style="width:${pct}%"></div>
-     </div>
-    </div>
-   `;
-  }
 
   if(flwList){
    flwList.innerHTML = `
@@ -2412,35 +2300,8 @@ function renderLiveRoundTab(){
  const activeMembers = getOnlineActiveMembers();
 
  if(!activeMembers.length){
-  if(container) container.innerHTML = '<div class="empty">Nenhum jogador online no momento.</div>';
   if(flwList) flwList.innerHTML = '<div style="font-size:11px;color:var(--muted)">Nenhum jogador online.</div>';
   return;
- }
-
- if(container){
-  container.innerHTML = activeMembers.map(m => {
-   const isMe = m.uid === currentUser.uid;
-   const displayName = isMe ? 'Eu' : (m.name || 'Jogador');
-   const filled = isMe ? myFilled : Number(m.filledCount || 0);
-   const denom = totalCats || Number(m.totalCategories || 10);
-   const pct = denom > 0 ? Math.min(100, Math.round((filled / denom) * 100)) : 0;
-   const isDone = denom > 0 && filled >= denom;
-
-   return `
-    <div class="live-player-card ${isMe ? 'is-me' : ''}">
-     <div class="live-player-top">
-      <div class="live-player-name">
-       <span class="online-pulse-dot" title="Online ao vivo"></span>
-       <span class="name-txt">${esc(displayName)}</span>
-      </div>
-      <span class="live-fraction ${isDone ? 'done' : ''}">${filled}/${denom}</span>
-     </div>
-     <div class="live-progress-track">
-      <div class="live-progress-fill ${isDone ? 'done' : ''}" style="width:${pct}%"></div>
-     </div>
-    </div>
-   `;
-  }).join('');
  }
 
  if(flwList){
@@ -2539,7 +2400,7 @@ function render(){
  document.getElementById('roundCount').textContent=roundsLabel;
  document.getElementById('drawerRoundCount').textContent=roundsLabel;
  updateAllWarnings();
- renderLiveRoundTab();
+ renderLiveFloatingWidget();
  renderDraw();
  renderHistory();
  renderAnalytics();
@@ -2573,7 +2434,6 @@ function renderAnalytics(){
   return;
  }
 
- // 1. Aproveitamento por categoria (soma dos pontos / (10 * letras jogadas na categoria))
  const catStatsMap = new Map();
  ordered.forEach(r => {
   (r.entries || []).forEach(e => {
@@ -2610,7 +2470,6 @@ function renderAnalytics(){
   `;
  }).join('');
 
- // 2. Análise por letra
  const byLetterMap=new Map();
  ordered.forEach(r=>{
   const ltr=(r.letter||'—').trim()||'—';
@@ -2755,7 +2614,7 @@ quickDrawBtn.onclick = () => {
 
  const pool = getActivePool().filter(ch => !state.usedLetters.includes(ch));
  if(!pool.length){
-  alert('Todas as letras disponíveis já foram sorteadas! Abra o Menu > Sorteador e clique em "Reiniciar letras".');
+  alert('Todas as letras disponíveis já foram sorteadas! Abra o Menu > Sorteio e recomeço e clique em "Reiniciar letras".');
   return;
  }
 
@@ -2827,7 +2686,6 @@ async function finishQuickDraw(picked){
  await startRoundTimer(true);
 }
 
-// Sorteador clássico dentro da gaveta do Menu
 document.getElementById('drawLetterBtn').onclick=async ()=>{
  if(!canControlRoom() || isDrawingAnimation)return;
  const pool=getActivePool().filter(ch=>!state.usedLetters.includes(ch));
@@ -2925,9 +2783,6 @@ answers.addEventListener('keydown',e=>{
  }
 });
 
-// Clique nos botões de pontuação (0, 5, 10):
-// - Se clicar em um não selecionado -> seleciona
-// - Se clicar no mesmo já selecionado -> desmarca (volta a não selecionar nenhum)
 answers.addEventListener('click',async e=>{
  const id=e.target.dataset.pick;
  if(id===undefined)return;
@@ -3149,7 +3004,6 @@ function evaluateWaitingOverlayState(){
  }
 }
 
-// Botão "Finalizar e salvar rodada" com validação obrigatória de todas as pontuações
 document.getElementById('saveRound').onclick=async ()=>{
  const missingCats = state.categories.filter(c => !isScoreSelected(c.id));
 
