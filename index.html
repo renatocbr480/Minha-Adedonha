@@ -1031,12 +1031,14 @@ function renderOnlineUI(){
 
  if(!currentUser){
   loggedOutBar.hidden = false;
+  loggedOutBar.style.display = '';
   loggedInBar.hidden = true;
   updatePermissionsUI();
   return;
  }
 
  loggedOutBar.hidden = true;
+ loggedOutBar.style.display = 'none';
  loggedInBar.hidden = false;
  document.getElementById('userName').textContent = currentUser.displayName || 'Jogador';
  document.getElementById('userEmail').textContent = currentUser.email || '';
@@ -1485,8 +1487,7 @@ applyLetterBtn.onclick=async ()=>{
  renderDraw();
  closeDrawer();
  await syncRoomUpdate({ letter: state.letter });
- await broadcastRoomNotification('letter', state.letter);
- letter.focus();
+ await startRoundTimer(true);
 };
 
 document.getElementById('resetPoolBtn').onclick=async ()=>{
@@ -1826,9 +1827,14 @@ function tick(){
  if(remaining<=0)finishTimer();
 }
 
-document.getElementById('timerStart').onclick=async ()=>{
- if(!canControlRoom() || timerId)return;
- if(remaining<=0)setTimerFromInputs();
+async function startRoundTimer(resetIfRunning = false){
+ if(!canControlRoom())return;
+ if(timerId && !resetIfRunning)return;
+ if(timerId && resetIfRunning){
+  clearInterval(timerId);
+  timerId=null;
+ }
+ setTimerFromInputs();
  if(remaining<=0)return;
  setExpiredVisual(false);
  setRunningVisual(true);
@@ -1844,7 +1850,9 @@ document.getElementById('timerStart').onclick=async ()=>{
   }
  });
  await broadcastRoomNotification('start', state.letter);
-};
+}
+
+document.getElementById('timerStart').onclick=()=> startRoundTimer(false);
 
 document.getElementById('timerPause').onclick=async ()=>{
  if(!canControlRoom() || !timerId)return;
