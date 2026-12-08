@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#172554">
 <title>Minha Adedonha · Online</title>
 <style>
-:root{--bg:#f3f5fa;--card:#fff;--ink:#172033;--muted:#687386;--accent:#3157c8;--line:#e3e8f1;--soft:#edf2ff;--danger:#b42318;--green:#16834a}
+:root{--bg:#f3f5fa;--card:#fff;--ink:#172033;--muted:#687386;--accent:#3157c8;--line:#e3e8f1;--soft:#edf2ff;--danger:#b42318;--green:#16834a;--amber:#b45309}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
 main{max-width:620px;margin:auto;padding:88px 16px 110px}
@@ -60,6 +60,138 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .score-label{font-size:11px;color:var(--muted);margin-top:5px;text-align:right}
 .total{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--soft);border-radius:13px;margin:12px 0;font-weight:700}
 .total strong{font-size:22px;color:#2344a0}
+
+/* Notificações chamativas na tela de todos */
+.notif-overlay{
+ position:fixed;
+ inset:0;
+ z-index:80;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:18px;
+ background:rgba(15,23,42,.52);
+ backdrop-filter:blur(5px);
+ -webkit-backdrop-filter:blur(5px);
+ opacity:0;
+ pointer-events:none;
+ transition:opacity .2s ease
+}
+.notif-overlay.open{
+ opacity:1;
+ pointer-events:auto
+}
+.notif-card{
+ width:100%;
+ max-width:410px;
+ background:#fff;
+ border-radius:24px;
+ padding:24px 20px 20px;
+ text-align:center;
+ box-shadow:0 24px 60px rgba(15,23,42,.35);
+ border:3px solid var(--accent);
+ transform:scale(.84) translateY(14px);
+ transition:transform .26s cubic-bezier(.22,1,.36,1)
+}
+.notif-overlay.open .notif-card{
+ transform:scale(1) translateY(0)
+}
+.notif-card.type-letter{
+ border-color:#3157c8;
+ background:linear-gradient(180deg,#f5f8ff 0%,#ffffff 45%)
+}
+.notif-card.type-start{
+ border-color:#16834a;
+ background:linear-gradient(180deg,#eefbf3 0%,#ffffff 45%)
+}
+.notif-card.type-end{
+ border-color:#dc2626;
+ background:linear-gradient(180deg,#fff2f2 0%,#ffffff 45%);
+ animation:notifShake .42s ease
+}
+@keyframes notifShake{
+ 0%,100%{transform:scale(1) translateX(0)}
+ 22%{transform:scale(1.02) translateX(-7px)}
+ 45%{transform:scale(1.02) translateX(7px)}
+ 68%{transform:scale(1.01) translateX(-4px)}
+ 85%{transform:scale(1.01) translateX(4px)}
+}
+.notif-tag{
+ display:inline-block;
+ font-size:11px;
+ font-weight:850;
+ letter-spacing:.9px;
+ text-transform:uppercase;
+ padding:5px 11px;
+ border-radius:999px;
+ margin-bottom:12px
+}
+.type-letter .notif-tag{background:#dbe6ff;color:#1d40af}
+.type-start .notif-tag{background:#dcfce7;color:#15803d}
+.type-end .notif-tag{background:#fee2e2;color:#b91c1c}
+.notif-hero{
+ font-size:64px;
+ font-weight:950;
+ line-height:1.05;
+ margin:4px 0 10px;
+ letter-spacing:1px
+}
+.type-letter .notif-hero{color:#2344a0}
+.type-start .notif-hero{color:#16834a;font-size:34px}
+.type-end .notif-hero{color:#b91c1c;font-size:32px}
+.notif-title{
+ font-size:21px;
+ font-weight:850;
+ color:var(--ink);
+ margin:0 0 8px;
+ line-height:1.25
+}
+.notif-desc{
+ font-size:14px;
+ color:#334155;
+ line-height:1.5;
+ margin:0 0 14px
+}
+.notif-points-box{
+ display:flex;
+ justify-content:center;
+ gap:8px;
+ flex-wrap:wrap;
+ margin:10px 0 16px
+}
+.notif-pt-pill{
+ font-size:12px;
+ font-weight:800;
+ padding:6px 10px;
+ border-radius:10px;
+ border:1px solid transparent
+}
+.notif-pt-0{background:#fff0ef;color:#a32119;border-color:#e9aaa5}
+.notif-pt-5{background:#fff6df;color:#895900;border-color:#e8c66c}
+.notif-pt-10{background:#e8f7ee;color:#11683b;border-color:#8dcba6}
+.notif-bar-wrap{
+ width:100%;
+ height:5px;
+ background:#e2e8f0;
+ border-radius:999px;
+ overflow:hidden;
+ margin-bottom:14px
+}
+.notif-bar{
+ height:100%;
+ width:100%;
+ transform-origin:left;
+ transition:transform linear
+}
+.type-letter .notif-bar{background:#3157c8}
+.type-start .notif-bar{background:#16834a}
+.type-end .notif-bar{background:#dc2626}
+.notif-close-btn{
+ width:100%;
+ padding:12px 16px;
+ font-size:14px;
+ font-weight:800
+}
 
 /* Cronômetro flutuante no canto superior direito e arrastável */
 .floating-timer{
@@ -233,6 +365,23 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
 </head>
 <body>
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+<!-- Notificação chamativa para todos os jogadores -->
+<div class="notif-overlay" id="notifOverlay" role="dialog" aria-modal="true" aria-labelledby="notifTitle">
+ <div class="notif-card type-letter" id="notifCard">
+  <div class="notif-tag" id="notifTag">AVISO DA RODADA</div>
+  <div class="notif-hero" id="notifHero">A</div>
+  <h2 class="notif-title" id="notifTitle">Letra sorteada</h2>
+  <p class="notif-desc" id="notifDesc"></p>
+  <div class="notif-points-box" id="notifPointsBox" hidden>
+   <span class="notif-pt-pill notif-pt-0">0 pts · Errada / Vazia</span>
+   <span class="notif-pt-pill notif-pt-5">5 pts · Repetida</span>
+   <span class="notif-pt-pill notif-pt-10">10 pts · Válida e única</span>
+  </div>
+  <div class="notif-bar-wrap"><div class="notif-bar" id="notifBar"></div></div>
+  <button class="primary notif-close-btn" id="notifCloseBtn" type="button">Entendi</button>
+ </div>
+</div>
 
 <aside class="top-drawer" id="topDrawer" aria-label="Menu superior de ferramentas" aria-hidden="true">
  <div class="drawer-header">
@@ -529,10 +678,127 @@ let roomData = null;
 let roomMembers = [];
 let unsubRoom = null;
 let unsubMembers = null;
+let lastHandledEventId = null;
 
 function isInRoom(){ return Boolean(currentUser && currentRoomCode && roomData); }
 function isHost(){ return Boolean(isInRoom() && roomData.hostUid === currentUser.uid); }
 function canControlRoom(){ return !isInRoom() || isHost(); }
+
+// =========================================================================
+// 2B. NOTIFICAÇÕES CHAMATIVAS (LETRA SORTEADA / TEMPO CORRENDO / FIM)
+// =========================================================================
+const notifOverlay = document.getElementById('notifOverlay');
+const notifCard = document.getElementById('notifCard');
+const notifTag = document.getElementById('notifTag');
+const notifHero = document.getElementById('notifHero');
+const notifTitle = document.getElementById('notifTitle');
+const notifDesc = document.getElementById('notifDesc');
+const notifPointsBox = document.getElementById('notifPointsBox');
+const notifBar = document.getElementById('notifBar');
+const notifCloseBtn = document.getElementById('notifCloseBtn');
+let notifAutoCloseTimer = null;
+
+function playCue(kind){
+ try{
+  const C = window.AudioContext || window.webkitAudioContext;
+  if(!C) return;
+  const ctx = new C();
+  const notes = kind === 'letter'
+   ? [{f:587.33,t:0,d:.14},{f:880,t:.15,d:.24}]
+   : kind === 'start'
+   ? [{f:659.25,t:0,d:.12},{f:783.99,t:.13,d:.12},{f:1046.5,t:.26,d:.22}]
+   : [{f:880,t:0,d:.22},{f:659.25,t:.26,d:.22},{f:523.25,t:.52,d:.35}];
+  notes.forEach(n=>{
+   const o = ctx.createOscillator(), g = ctx.createGain();
+   o.connect(g); g.connect(ctx.destination);
+   o.type = kind === 'end' ? 'sawtooth' : 'triangle';
+   o.frequency.value = n.f;
+   g.gain.value = .11;
+   o.start(ctx.currentTime + n.t);
+   o.stop(ctx.currentTime + n.t + n.d);
+  });
+ }catch(e){}
+}
+
+function showBannerNotification(type, letterValue, durationMs = 4500){
+ clearTimeout(notifAutoCloseTimer);
+ const ltr = String(letterValue || state.letter || state.drawnLetter || '').trim().toUpperCase();
+
+ notifCard.classList.remove('type-letter','type-start','type-end');
+ notifPointsBox.hidden = true;
+
+ if(type === 'letter'){
+  notifCard.classList.add('type-letter');
+  notifTag.textContent = '🎲 LETRA SORTEADA';
+  notifHero.textContent = ltr || '?';
+  notifTitle.textContent = ltr ? `A letra da rodada é "${ltr}"!` : 'Nova letra sorteada!';
+  notifDesc.textContent = ltr
+   ? `Prepare suas respostas começando com a letra ${ltr} em todas as categorias.`
+   : 'O anfitrião sorteou uma nova letra para a rodada.';
+  playCue('letter');
+  try{if(navigator.vibrate)navigator.vibrate([140,80,140])}catch(e){}
+ } else if(type === 'start'){
+  notifCard.classList.add('type-start');
+  notifTag.textContent = '⏱️ CRONÔMETRO SOLTO';
+  notifHero.textContent = 'GO!';
+  notifTitle.textContent = 'O tempo está correndo!';
+  notifDesc.textContent = ltr
+   ? `Valendo! Preencha o máximo de palavras com a letra "${ltr}" antes do tempo acabar.`
+   : 'Valendo! Preencha o máximo de palavras antes do tempo acabar.';
+  playCue('start');
+  try{if(navigator.vibrate)navigator.vibrate([120,60,200])}catch(e){}
+ } else if(type === 'end'){
+  notifCard.classList.add('type-end');
+  notifTag.textContent = '⏰ TEMPO ESGOTADO';
+  notifHero.textContent = 'STOP!';
+  notifTitle.textContent = 'Hora de conferir as respostas!';
+  notifDesc.textContent = 'O tempo acabou! Confira as palavras de todo mundo e dê as notas para cada palavra:';
+  notifPointsBox.hidden = false;
+  playCue('end');
+  try{if(navigator.vibrate)navigator.vibrate([350,150,350,150,700])}catch(e){}
+ }
+
+ notifBar.style.transition = 'none';
+ notifBar.style.transform = 'scaleX(1)';
+ notifOverlay.classList.add('open');
+
+ requestAnimationFrame(()=>{
+  requestAnimationFrame(()=>{
+   notifBar.style.transition = `transform ${durationMs}ms linear`;
+   notifBar.style.transform = 'scaleX(0)';
+  });
+ });
+
+ notifAutoCloseTimer = setTimeout(()=>{
+  hideBannerNotification();
+ }, durationMs);
+}
+
+function hideBannerNotification(){
+ clearTimeout(notifAutoCloseTimer);
+ notifOverlay.classList.remove('open');
+}
+
+notifCloseBtn.addEventListener('click', hideBannerNotification);
+notifOverlay.addEventListener('click', (e)=>{
+ if(e.target === notifOverlay) hideBannerNotification();
+});
+
+async function broadcastRoomNotification(type, letterValue){
+ const ltr = String(letterValue || state.letter || state.drawnLetter || '').trim().toUpperCase();
+ const durationMs = type === 'end' ? 7500 : 4200;
+ const ev = {
+  id: String(Date.now()) + '_' + Math.random().toString(36).slice(2,7),
+  type,
+  letter: ltr,
+  sentAt: Date.now()
+ };
+ lastHandledEventId = ev.id;
+ showBannerNotification(type, ltr, durationMs);
+ if(isInRoom() && isHost()){
+  await syncRoomUpdate({ roomEvent: ev });
+ }
+}
 
 // =========================================================================
 // 3. SINCRONIZAÇÃO COM FIRESTORE (SALAS E JOGADORES)
@@ -597,6 +863,7 @@ async function createRoom(){
   usedLetters: state.usedLetters || [],
   excludedHardLetters: state.excludedHardLetters || [...HARD_LETTERS],
   categories: state.categories,
+  roomEvent: null,
   timer: {
    durationSec: getInputSeconds(),
    running: false,
@@ -701,6 +968,15 @@ function applyRemoteRoomState(data){
   state.categories = data.categories;
  }
  persist();
+
+ if(data.roomEvent && data.roomEvent.id && data.roomEvent.id !== lastHandledEventId){
+  const isFresh = !data.roomEvent.sentAt || (Date.now() - Number(data.roomEvent.sentAt)) < 60000;
+  lastHandledEventId = data.roomEvent.id;
+  if(isFresh){
+   const dur = data.roomEvent.type === 'end' ? 7500 : 4200;
+   showBannerNotification(data.roomEvent.type, data.roomEvent.letter || state.letter, dur);
+  }
+ }
 
  if(data.timer){
   const t = data.timer;
@@ -1168,6 +1444,7 @@ document.getElementById('drawLetterBtn').onclick=async ()=>{
  persist();
  renderDraw();
  await syncRoomUpdate({ drawnLetter: state.drawnLetter, usedLetters: state.usedLetters });
+ await broadcastRoomNotification('letter', picked);
 };
 
 document.getElementById('hardLetterChips').addEventListener('change',async e=>{
@@ -1195,6 +1472,7 @@ applyLetterBtn.onclick=async ()=>{
  renderDraw();
  closeDrawer();
  await syncRoomUpdate({ letter: state.letter });
+ await broadcastRoomNotification('letter', state.letter);
  letter.focus();
 };
 
@@ -1519,26 +1797,14 @@ function setTimerFromInputs(){
  setRunningVisual(false);
 }
 
-function finishTimer(){
+async function finishTimer(){
  clearInterval(timerId);
  timerId=null;
  remaining=0;
  showTimer();
  setRunningVisual(false);
  setExpiredVisual(true);
- try{if(navigator.vibrate)navigator.vibrate([350,150,350,150,700])}catch(e){}
- try{
-  const C=window.AudioContext||window.webkitAudioContext;
-  if(C){
-   const ctx=new C();
-   [0,.35,.7].forEach(t=>{
-    const o=ctx.createOscillator(),g=ctx.createGain();
-    o.connect(g);g.connect(ctx.destination);
-    o.frequency.value=880;g.gain.value=.12;
-    o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+.22);
-   });
-  }
- }catch(e){}
+ await broadcastRoomNotification('end', state.letter);
 }
 
 function tick(){
@@ -1564,6 +1830,7 @@ document.getElementById('timerStart').onclick=async ()=>{
    remainingSec: remaining
   }
  });
+ await broadcastRoomNotification('start', state.letter);
 };
 
 document.getElementById('timerPause').onclick=async ()=>{
