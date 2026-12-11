@@ -101,6 +101,77 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .total{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--soft);border-radius:13px;margin:12px 0;font-weight:700}
 .total strong{font-size:22px;color:#2344a0}
 
+/* Convite Google */
+.invite-card{
+ background:#f8faff;
+ border:1.5px solid #c7d4f5;
+ border-radius:15px;
+ padding:12px 14px;
+ margin-top:12px;
+}
+.invite-banner-box{
+ background:linear-gradient(135deg,#eef3ff 0%,#f8faff 100%);
+ border:1.5px solid #93c5fd;
+ border-radius:15px;
+ padding:12px 14px;
+ margin-bottom:12px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ flex-wrap:wrap;
+}
+.invite-users-list{
+ display:flex;
+ flex-direction:column;
+ gap:8px;
+ margin-top:10px;
+ max-height:240px;
+ overflow-y:auto;
+}
+.invite-user-row{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ background:#fff;
+ border:1px solid var(--line);
+ border-radius:12px;
+ padding:8px 10px;
+}
+.invite-user-left{
+ display:flex;
+ align-items:center;
+ gap:9px;
+ min-width:0;
+}
+.invite-user-name{
+ font-size:13px;
+ font-weight:800;
+ color:var(--ink);
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+}
+.invite-user-sub{
+ font-size:11px;
+ color:var(--muted);
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+}
+.status-pill-mini{
+ font-size:11px;
+ font-weight:800;
+ padding:4px 9px;
+ border-radius:999px;
+ flex-shrink:0;
+}
+.status-pill-mini.online{background:#e8f7ee;color:#11683b}
+.status-pill-mini.offline{background:#f1f5f9;color:#64748b}
+.status-pill-mini.in-room{background:var(--soft);color:#1d40af}
+.status-pill-mini.invited{background:#fff6df;color:#895900}
+
 /* Edição de apelido no lobby */
 .lobby-name-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .pencil-edit-btn{
@@ -1394,7 +1465,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
 <body>
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
 
-<!-- Card de notificação no topo da tela -->
+<!-- Card de notificação flutuante no topo da tela -->
 <div class="notif-banner-wrap" id="notifOverlay" role="status" aria-live="assertive" aria-atomic="true">
  <div class="notif-card type-letter" id="notifCard">
   <div class="notif-row">
@@ -1513,6 +1584,17 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
  </section>
 
  <section class="panel" id="stepLobbyBox" hidden>
+  <div class="invite-banner-box" id="lobbyIncomingInviteBox" hidden>
+   <div>
+    <div class="sub" style="margin-top:0;font-weight:800;color:#1d40af">✉️ CONVITE DE SALA</div>
+    <div style="font-weight:800;font-size:14px" id="lobbyInviteText">Alguém convidou você</div>
+   </div>
+   <div class="actions">
+    <button class="primary small" id="lobbyAcceptInviteBtn" type="button">Entrar na sala</button>
+    <button class="ghost small" id="lobbyDeclineInviteBtn" type="button">Ignorar</button>
+   </div>
+  </div>
+
   <div class="user-bar" style="padding-bottom:12px;border-bottom:1px solid var(--line)">
    <div class="user-info">
     <div class="avatar" id="lobbyUserAvatar">?</div>
@@ -1548,6 +1630,15 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
     <input type="text" id="roomCodeInput" maxlength="4" placeholder="EX: AB12" aria-label="Código da sala" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
     <button class="secondary" id="joinRoomBtn" type="button" style="flex:1">Entrar na sala</button>
    </div>
+  </div>
+
+  <div class="invite-card">
+   <div class="section-head" style="margin-bottom:4px">
+    <h3>👥 Pessoas conectadas com o Google</h3>
+    <span class="sub" id="lobbyGoogleUsersCount">0</span>
+   </div>
+   <div class="sub">Veja quem entrou com a conta Google. Ao criar uma sala, você pode convidar direto por aqui ou dentro da sala.</div>
+   <div class="invite-users-list" id="lobbyGoogleUsersList"></div>
   </div>
  </section>
 
@@ -1722,6 +1813,17 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
   </header>
 
   <section class="panel" id="onlinePanel">
+   <div class="invite-banner-box" id="gameIncomingInviteBox" hidden>
+    <div>
+     <div class="sub" style="margin-top:0;font-weight:800;color:#1d40af">✉️ CONVITE PARA OUTRA SALA</div>
+     <div style="font-weight:800;font-size:14px" id="gameInviteText">Alguém convidou você</div>
+    </div>
+    <div class="actions">
+     <button class="primary small" id="gameAcceptInviteBtn" type="button">Entrar na sala</button>
+     <button class="ghost small" id="gameDeclineInviteBtn" type="button">Ignorar</button>
+    </div>
+   </div>
+
    <div class="user-bar">
     <div class="user-info">
      <div class="avatar" id="userAvatar">?</div>
@@ -1730,7 +1832,19 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
       <div class="sub" id="userEmail" style="margin-top:0"></div>
      </div>
     </div>
-    <button class="danger small" id="leaveRoomBtn" type="button">Sair da sala</button>
+    <div class="actions">
+     <button class="secondary small" id="toggleGoogleInvitePanelBtn" type="button">✉️ Convidar Google</button>
+     <button class="danger small" id="leaveRoomBtn" type="button">Sair da sala</button>
+    </div>
+   </div>
+
+   <div class="invite-card" id="roomGoogleInvitePanel" hidden>
+    <div class="section-head" style="margin-bottom:4px">
+     <h3>✉️ Convidar pessoas conectadas com o Google</h3>
+     <button class="ghost small" id="closeGoogleInvitePanelBtn" type="button">✕</button>
+    </div>
+    <div class="sub">Envie um convite direto para quem já entrou com a conta Google:</div>
+    <div class="invite-users-list" id="roomGoogleUsersList"></div>
    </div>
 
    <div class="room-banner">
@@ -1967,8 +2081,14 @@ let currentUser = null;
 let currentRoomCode = null;
 let roomData = null;
 let roomMembers = [];
+let googleUsers = [];
+let activeInvite = null;
+let dismissedInviteKey = '';
+let sentInvitesMap = {}; // { [targetUid]: roomCode }
 let unsubRoom = null;
 let unsubMembers = null;
+let unsubGoogleUsers = null;
+let unsubMyUserDoc = null;
 let lastHandledEventId = null;
 let liveProgressDebounce = null;
 let heartbeatInterval = null;
@@ -2022,6 +2142,9 @@ async function saveUserPrefsToGoogleAccount(extra = {}){
    email: currentUser.email || '',
    name: currentUser.displayName || '',
    nickname: String(state.nickname || '').trim(),
+   photoURL: currentUser.photoURL || '',
+   online: true,
+   lastSeenMs: Date.now(),
    savedCategories: names,
    defaultDurationSec: Number(state.defaultDurationSec || 150),
    updatedAt: serverTimestamp(),
@@ -2062,6 +2185,212 @@ async function loadUserPrefsFromGoogleAccount(){
   console.error('Erro ao carregar preferências da conta Google:', err);
  }
 }
+
+// =========================================================================
+// 2A-1. CONVIDAR PESSOAS CONECTADAS COM O GOOGLE
+// =========================================================================
+function isUserRecentlyOnline(u){
+ if(!u) return false;
+ if(u.uid === currentUser?.uid) return true;
+ if(u.online === false) return false;
+ if(!u.lastSeenMs) return true;
+ return (Date.now() - Number(u.lastSeenMs)) < 180000; // 3 minutos
+}
+
+function startGoogleDirectoryListeners(){
+ if(!db || !currentUser) return;
+ if(unsubGoogleUsers){ unsubGoogleUsers(); unsubGoogleUsers = null; }
+ if(unsubMyUserDoc){ unsubMyUserDoc(); unsubMyUserDoc = null; }
+
+ unsubGoogleUsers = onSnapshot(collection(db, 'usuarios'), (qs) => {
+  googleUsers = qs.docs
+   .map(d => d.data())
+   .filter(u => u && u.uid && u.uid !== currentUser.uid);
+  renderGoogleInviteLists();
+ }, (err) => {
+  console.error('Erro ao ouvir usuários Google:', err);
+ });
+
+ unsubMyUserDoc = onSnapshot(doc(db, 'usuarios', currentUser.uid), (snap) => {
+  if(!snap.exists()) return;
+  const data = snap.data();
+  const inv = data.pendingInvite;
+  if(inv && inv.roomCode && inv.roomCode !== currentRoomCode){
+   const invKey = `${inv.roomCode}_${inv.sentAt || ''}`;
+   if(invKey !== dismissedInviteKey){
+    activeInvite = inv;
+   }
+  } else {
+   activeInvite = null;
+  }
+  renderIncomingInviteBanners();
+ });
+}
+
+function stopGoogleDirectoryListeners(){
+ if(unsubGoogleUsers){ unsubGoogleUsers(); unsubGoogleUsers = null; }
+ if(unsubMyUserDoc){ unsubMyUserDoc(); unsubMyUserDoc = null; }
+ googleUsers = [];
+ activeInvite = null;
+ renderIncomingInviteBanners();
+ renderGoogleInviteLists();
+}
+
+function renderIncomingInviteBanners(){
+ const lobbyBox = document.getElementById('lobbyIncomingInviteBox');
+ const gameBox = document.getElementById('gameIncomingInviteBox');
+ const hasInv = Boolean(currentUser && activeInvite && activeInvite.roomCode && activeInvite.roomCode !== currentRoomCode);
+
+ const text = hasInv
+  ? `${activeInvite.fromName || 'Um jogador'} convidou você para a sala ${activeInvite.roomCode}`
+  : '';
+
+ if(lobbyBox){
+  lobbyBox.hidden = !hasInv;
+  if(hasInv) document.getElementById('lobbyInviteText').textContent = text;
+ }
+ if(gameBox){
+  gameBox.hidden = !hasInv;
+  if(hasInv) document.getElementById('gameInviteText').textContent = text;
+ }
+}
+
+async function acceptIncomingInvite(){
+ if(!activeInvite || !activeInvite.roomCode) return;
+ const targetCode = activeInvite.roomCode;
+ const myUid = currentUser.uid;
+ activeInvite = null;
+ renderIncomingInviteBanners();
+ await updateDoc(doc(db, 'usuarios', myUid), { pendingInvite: null }).catch(() => {});
+ await enterRoom(targetCode);
+}
+
+async function declineIncomingInvite(){
+ if(!activeInvite || !currentUser) return;
+ dismissedInviteKey = `${activeInvite.roomCode}_${activeInvite.sentAt || ''}`;
+ const myUid = currentUser.uid;
+ activeInvite = null;
+ renderIncomingInviteBanners();
+ await updateDoc(doc(db, 'usuarios', myUid), { pendingInvite: null }).catch(() => {});
+}
+
+document.getElementById('lobbyAcceptInviteBtn').onclick = acceptIncomingInvite;
+document.getElementById('gameAcceptInviteBtn').onclick = acceptIncomingInvite;
+document.getElementById('lobbyDeclineInviteBtn').onclick = declineIncomingInvite;
+document.getElementById('gameDeclineInviteBtn').onclick = declineIncomingInvite;
+
+async function inviteGoogleUser(targetUser){
+ if(!isGoogleAccount() || !targetUser?.uid) return;
+
+ let targetRoom = currentRoomCode;
+ if(!targetRoom){
+  alert('Crie ou entre em uma sala primeiro para enviar o convite!');
+  return;
+ }
+
+ const sentAt = Date.now();
+ try{
+  await setDoc(doc(db, 'usuarios', targetUser.uid), {
+   pendingInvite: {
+    roomCode: targetRoom,
+    fromUid: currentUser.uid,
+    fromName: getActiveDisplayName(),
+    sentAt
+   },
+   updatedAt: serverTimestamp()
+  }, { merge: true });
+
+  sentInvitesMap[targetUser.uid] = targetRoom;
+  renderGoogleInviteLists();
+  showBannerNotification('letter', '', 3200, 'Convite enviado!', `Convite da sala ${targetRoom} enviado para ${targetUser.nickname || targetUser.name || 'Jogador'}.`);
+ }catch(err){
+  console.error('Erro ao enviar convite:', err);
+  alert('Não foi possível enviar o convite agora.');
+ }
+}
+
+function buildGoogleUsersRowsHtml(context){
+ if(!currentUser){
+  return '<div class="empty" style="padding:12px">Entre com sua conta Google para ver quem está conectado.</div>';
+ }
+ if(!googleUsers.length){
+  return '<div class="empty" style="padding:12px">Nenhuma outra pessoa conectada com o Google encontrada no momento.</div>';
+ }
+
+ const sorted = [...googleUsers].sort((a, b) => Number(isUserRecentlyOnline(b)) - Number(isUserRecentlyOnline(a)));
+ const memberUidsInCurrentRoom = new Set(roomMembers.map(m => m.uid));
+
+ return sorted.map(u => {
+  const displayName = (u.nickname && String(u.nickname).trim()) || u.name || 'Jogador Google';
+  const online = isUserRecentlyOnline(u);
+  const alreadyInRoom = isInRoom() && memberUidsInCurrentRoom.has(u.uid);
+  const alreadyInvitedThisRoom = isInRoom() && sentInvitesMap[u.uid] === currentRoomCode;
+  const avatarHtml = u.photoURL ? `<img src="${esc(u.photoURL)}" alt="">` : esc(displayName.charAt(0).toUpperCase());
+
+  let statusHtml = online
+   ? '<span class="status-pill-mini online">● Online</span>'
+   : '<span class="status-pill-mini offline">Inativo</span>';
+
+  let actionHtml = '';
+  if(alreadyInRoom){
+   actionHtml = '<span class="status-pill-mini in-room">Na sala</span>';
+  } else if(context === 'room'){
+   actionHtml = `<button type="button" class="primary small" data-invite-uid="${esc(u.uid)}">${alreadyInvitedThisRoom ? 'Convidar de novo' : 'Convidar'}</button>`;
+  } else {
+   actionHtml = `<span class="status-pill-mini in-room">${online ? 'Disponível' : 'Conta Google'}</span>`;
+  }
+
+  return `
+   <div class="invite-user-row">
+    <div class="invite-user-left">
+     <div class="avatar" style="width:32px;height:32px;font-size:12px">${avatarHtml}</div>
+     <div style="min-width:0">
+      <div class="invite-user-name">${esc(displayName)}</div>
+      <div class="invite-user-sub">${esc(u.email || 'Conta Google')}</div>
+     </div>
+    </div>
+    <div class="actions" style="gap:6px;flex-shrink:0">
+     ${statusHtml}
+     ${actionHtml}
+    </div>
+   </div>
+  `;
+ }).join('');
+}
+
+function renderGoogleInviteLists(){
+ const onlineCount = googleUsers.filter(isUserRecentlyOnline).length;
+ const countEl = document.getElementById('lobbyGoogleUsersCount');
+ if(countEl){
+  countEl.textContent = `${onlineCount} online · ${googleUsers.length} total`;
+ }
+ const lobbyListEl = document.getElementById('lobbyGoogleUsersList');
+ if(lobbyListEl){
+  lobbyListEl.innerHTML = buildGoogleUsersRowsHtml('lobby');
+ }
+ const roomListEl = document.getElementById('roomGoogleUsersList');
+ if(roomListEl){
+  roomListEl.innerHTML = buildGoogleUsersRowsHtml('room');
+ }
+}
+
+document.getElementById('toggleGoogleInvitePanelBtn').onclick = () => {
+ const panel = document.getElementById('roomGoogleInvitePanel');
+ panel.hidden = !panel.hidden;
+ if(!panel.hidden) renderGoogleInviteLists();
+};
+
+document.getElementById('closeGoogleInvitePanelBtn').onclick = () => {
+ document.getElementById('roomGoogleInvitePanel').hidden = true;
+};
+
+document.getElementById('roomGoogleUsersList').addEventListener('click', async (e) => {
+ const btn = e.target.closest('[data-invite-uid]');
+ if(!btn) return;
+ const targetUid = btn.dataset.inviteUid;
+ const targetUser = googleUsers.find(u => u.uid === targetUid);
+ if(targetUser) await inviteGoogleUser(targetUser);
+});
 
 // =========================================================================
 // 2A. GARANTIA DE VISIBILIDADE DO MENU, ATALHO "AO VIVO" E CRONÔMETRO
@@ -2163,11 +2492,15 @@ function updateScreenRouting(){
   } else {
    av.textContent = activeName.charAt(0).toUpperCase();
   }
+  renderIncomingInviteBanners();
+  renderGoogleInviteLists();
   return;
  }
 
  entryScreen.hidden = true;
  gameScreen.hidden = false;
+ renderIncomingInviteBanners();
+ renderGoogleInviteLists();
  keepFloatingHudVisible();
 }
 
@@ -2601,11 +2934,11 @@ function showBannerNotification(type, letterValue, durationMs = 4500, customTitl
  } else if(type === 'letter'){
   notifCard.classList.add('type-letter');
   notifKicker.textContent = '🎲 LETRA SORTEADA';
-  notifBadge.textContent = ltr || '?';
-  notifTitle.textContent = ltr ? `Letra sorteada: "${ltr}"` : 'Nova letra sorteada';
-  notifDesc.textContent = ltr
+  notifBadge.textContent = ltr || '✉️';
+  notifTitle.textContent = customTitle || (ltr ? `Letra sorteada: "${ltr}"` : 'Nova letra sorteada');
+  notifDesc.textContent = customDesc || (ltr
    ? `Preencha suas palavras começando com "${ltr}".`
-   : 'O anfitrião sorteou uma nova letra para a rodada.';
+   : 'O anfitrião sorteou uma nova letra para a rodada.');
   playCue('letter');
   try{if(navigator.vibrate)navigator.vibrate([140,80,140])}catch(e){}
  } else if(type === 'start'){
@@ -3090,6 +3423,10 @@ async function enterRoom(rawCode){
  url.searchParams.set('sala', code);
  window.history.replaceState({}, '', url);
 
+ await updateDoc(doc(db, 'usuarios', currentUser.uid), { pendingInvite: null }).catch(() => {});
+ activeInvite = null;
+ renderIncomingInviteBanners();
+
  await setDoc(doc(db, 'salas', code, 'jogadores', currentUser.uid), {
   uid: currentUser.uid,
   name: getActiveDisplayName(),
@@ -3114,7 +3451,10 @@ async function enterRoom(rawCode){
  }, { merge: true });
 
  heartbeatInterval = setInterval(() => {
-  if(isInRoom()) syncMyPlayerDoc();
+  if(isInRoom()){
+   syncMyPlayerDoc();
+   saveUserPrefsToGoogleAccount({ online: true, lastSeenMs: Date.now() });
+  }
  }, 15000);
 
  unsubRoom = onSnapshot(roomRef, (docSnap)=>{
@@ -3136,6 +3476,7 @@ async function enterRoom(rawCode){
   renderOnlineUI();
   renderLiveFloatingWidget();
   renderCompetitors();
+  renderGoogleInviteLists();
   if(collectiveActive){
    renderCollectiveVotingModal();
   }
@@ -3163,6 +3504,7 @@ async function leaveRoom(){
  roomData = null;
  roomMembers = [];
  isWaitingForOthers = false;
+ document.getElementById('roomGoogleInvitePanel').hidden = true;
  hideGameKeyboard();
  hideCollectiveModal();
  hideRoundWaitingOverlay();
@@ -3316,7 +3658,11 @@ document.getElementById('googleLoginBtn').onclick = async ()=>{
 };
 
 document.getElementById('lobbyLogoutBtn').onclick = async ()=>{
+ if(currentUser && db){
+  await updateDoc(doc(db, 'usuarios', currentUser.uid), { online: false, lastSeenMs: Date.now() }).catch(() => {});
+ }
  await leaveRoom();
+ stopGoogleDirectoryListeners();
  currentUser = null;
  if(auth && auth.currentUser) await signOut(auth);
  updateScreenRouting();
@@ -3328,13 +3674,13 @@ document.getElementById('leaveRoomBtn').onclick = ()=> leaveRoom();
 
 document.getElementById('copyLinkBtn').onclick = async ()=>{
  if(!currentRoomCode) return;
- const url = new URL(window.location.href);
- url.searchParams.set('sala', currentRoomCode);
+ const u = new URL(window.location.href);
+ u.searchParams.set('sala', currentRoomCode);
  try{
-  await navigator.clipboard.writeText(url.toString());
+  await navigator.clipboard.writeText(u.toString());
   alert('Link da sala copiado! Envie para os outros jogadores.');
  }catch(e){
-  prompt('Copie o link da sala:', url.toString());
+  prompt('Copie o link da sala:', u.toString());
  }
 };
 
@@ -3359,7 +3705,10 @@ if(auth){
     isGuest: false
    };
    await loadUserPrefsFromGoogleAccount();
+   await saveUserPrefsToGoogleAccount({ online: true, lastSeenMs: Date.now() });
+   startGoogleDirectoryListeners();
   } else {
+   stopGoogleDirectoryListeners();
    currentUser = null;
   }
 
@@ -3373,6 +3722,9 @@ if(auth){
 }
 
 window.addEventListener('beforeunload', () => {
+ if(currentUser && db){
+  updateDoc(doc(db, 'usuarios', currentUser.uid), { online: false, lastSeenMs: Date.now() }).catch(()=>{});
+ }
  if(isInRoom() && db && currentUser){
   updateDoc(doc(db, 'salas', currentRoomCode, 'jogadores', currentUser.uid), {
    online: false,
