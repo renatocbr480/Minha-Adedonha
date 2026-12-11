@@ -1565,7 +1565,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
     </div>
    </div>
   </div>
-  <div class="col-subhint">Marque 0, 5 ou 10 pontos para cada palavra. Se ≥ 50% dos votos forem iguais, essa pontuação é decidida.</div>
+  <div class="col-subhint">Marque 0, 5 ou 10 pontos para cada palavra. Se ≥ 50% dos votos forem iguais, essa pontuação é decidida (não é obrigatório votar na própria nota).</div>
  </div>
 
  <div class="col-scroll-body" id="colPlayersList"></div>
@@ -1604,7 +1604,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
 
  <div class="fs-card" id="fsAllDoneCard" hidden>
   <div class="fs-next-icon">🎉</div>
-  <div class="fs-kicker" style="background:rgba(22,163,74,.35);border-color:#4ade80;color:#bbf7d0">TODOS CONCLUÍRAM</div>
+  <div class="fs-kicker" style="background:rgba(22,163,74,.35);border-color:#4ade80;color:#bbf7d0">RODADA CONCLUÍDA</div>
   <h2 class="fs-title">Rodada finalizada!</h2>
   <p class="fs-sub" style="font-size:15px;color:#f1f5f9;font-weight:600">Vamos para a próxima rodada!</p>
   <div class="fs-scores-grid" style="margin-bottom:14px">
@@ -2146,6 +2146,7 @@ let heartbeatInterval = null;
 let isDrawingAnimation = false;
 
 let currentRoundNum = 1;
+let lastHandledRoomRoundNum = 1;
 let isWaitingForOthers = false;
 let lastSubmittedRoundPts = 0;
 let lastSubmittedGrandPts = 0;
@@ -2887,7 +2888,7 @@ function applyInputModeByRoomSetting(){
  const hintEl = document.getElementById('answersModeHint');
  if(hintEl){
   hintEl.textContent = isCollective
-   ? 'Modo Coletivo ativo: quando o cronômetro zerar, todos votam em 0, 5 ou 10 pontos por categoria em tela cheia (≥ 50% decide).'
+   ? 'Modo Coletivo ativo: quando o cronômetro zerar, os jogadores votam em 0, 5 ou 10 pontos por categoria em tela cheia (≥ 50% decide).'
    : 'Toque na categoria para digitar e aperte Enter para ir para a próxima. Depois, marque obrigatoriamente a pontuação de todas as categorias (0, 5 ou 10 — toque de novo na mesma nota para desmarcar).';
  }
 
@@ -3271,7 +3272,7 @@ function getCollectiveParticipants(){
    uid: currentUser?.uid || 'local-user',
    name: getActiveDisplayName(),
    answersByCatId: { ...state.answers },
-   collectiveVotesByCat: {}
+   collectiveVotesByCat: { ...localCollectiveVotes }
   }];
  }
 
@@ -3282,7 +3283,9 @@ function getCollectiveParticipants(){
    uid: m.uid,
    name: isMe ? getActiveDisplayName() : (m.name || 'Jogador'),
    answersByCatId: isMe ? { ...state.answers } : (m.roundAnswers || {}),
-   collectiveVotesByCat: m.collectiveVotesByCat || {}
+   collectiveVotesByCat: isMe
+    ? { ...(m.collectiveVotesByCat || {}), ...localCollectiveVotes }
+    : (m.collectiveVotesByCat || {})
   };
  });
 }
@@ -3302,24 +3305,37 @@ function decideScoreFromVotes(votesMap){
  return null;
 }
 
-function computeCollectiveScoresForAllCategories(){
+function getVotesMapForTargetInCategory(participants, catKey, targetUid){
+ const votesForTarget = {};
+ participants.forEach(voter => {
+  const isMeVoter = currentUser && voter.uid === currentUser.uid;
+  if(isMeVoter && localCollectiveVotes[catKey]?.[targetUid] !== undefined){
+   votesForTarget[voter.uid] = Number(localCollectiveVotes[catKey][targetUid]);
+  } else if(voter.collectiveVotesByCat?.[catKey]?.[targetUid] !== undefined){
+   votesForTarget[voter.uid] = Number(voter.collectiveVotesByCat[catKey][targetUid]);
+  }
+ });
+ return votesForTarget;
+}
+
+function computeCollectiveScoresForPlayer(targetUid){
  const participants = getCollectiveParticipants();
  const newScores = {};
  state.categories.forEach(cat => {
   const catKey = String(cat.id);
-  const votesForTargetMe = {};
-  participants.forEach(voter => {
-   const voterCatMap = voter.collectiveVotesByCat?.[catKey];
-   if(voterCatMap && voterCatMap[currentUser?.uid || 'local-user'] !== undefined){
-    votesForTargetMe[voter.uid] = Number(voterCatMap[currentUser?.uid || 'local-user']);
-   }
-  });
-  const decided = decideScoreFromVotes(votesForTargetMe);
+  const votesForTarget = getVotesMapForTargetInCategory(participants, catKey, targetUid);
+  const decided = decideScoreFromVotes(votesForTarget);
   if(decided !== null){
    newScores[cat.id] = decided;
+  } else {
+   newScores[cat.id] = 0;
   }
  });
  return newScores;
+}
+
+function computeCollectiveScoresForAllCategories(){
+ return computeCollectiveScoresForPlayer(currentUser?.uid || 'local-user');
 }
 
 async function startCollectiveRoundSession(sessionKey){
@@ -3394,15 +3410,7 @@ function renderCollectiveVotingModal(){
    ? `${targetPlayer.name} (Você)`
    : targetPlayer.name;
 
-  const votesForTarget = {};
-  participants.forEach(voter => {
-   const isMeVoter = currentUser && voter.uid === currentUser.uid;
-   if(isMeVoter && localCollectiveVotes[catKey]?.[targetPlayer.uid] !== undefined){
-    votesForTarget[voter.uid] = Number(localCollectiveVotes[catKey][targetPlayer.uid]);
-   } else if(voter.collectiveVotesByCat?.[catKey]?.[targetPlayer.uid] !== undefined){
-    votesForTarget[voter.uid] = Number(voter.collectiveVotesByCat[catKey][targetPlayer.uid]);
-   }
-  });
+  const votesForTarget = getVotesMapForTargetInCategory(participants, catKey, targetPlayer.uid);
 
   const myVoteVal = votesForTarget[currentUser?.uid || 'local-user'];
   const c0 = Object.values(votesForTarget).filter(v => v === 0).length;
@@ -3447,7 +3455,7 @@ function renderCollectiveVotingModal(){
  colNextBtn.textContent = isLastCat ? 'Encerrar Rodada' : 'Próxima Categoria';
  colNextBtn.disabled = !canControlRoom();
  colHostNote.textContent = canControlRoom()
-  ? (isLastCat ? 'Você pode encerrar a rodada a qualquer momento.' : 'Você pode avançar para a próxima categoria a qualquer momento.')
+  ? (isLastCat ? 'Ao encerrar, os pontos decididos são aplicados e a rodada avança.' : 'Você pode avançar para a próxima categoria a qualquer momento.')
   : 'Apenas o anfitrião pode avançar de categoria ou encerrar a rodada.';
 }
 
@@ -3492,10 +3500,11 @@ colNextBtn.addEventListener('click', async () => {
    });
   }
  } else {
-  const decidedScores = computeCollectiveScoresForAllCategories();
-  state.scores = { ...decidedScores };
+  const myDecidedScores = computeCollectiveScoresForAllCategories();
+  state.scores = { ...myDecidedScores };
   persist();
   hideCollectiveModal();
+
   if(isInRoom() && isHost()){
    await syncRoomUpdate({
     collectiveSession: {
@@ -3505,7 +3514,8 @@ colNextBtn.addEventListener('click', async () => {
     }
    });
   }
-  await finalizeAndSaveCurrentRound(true);
+
+  await finalizeAndSaveCurrentRound(true, { advanceImmediatelyForHost: true });
  }
 });
 
@@ -3532,6 +3542,7 @@ function resetPlayerMatchStatsForDifferentRoom(newCode){
   lastSubmittedRoundPts = 0;
   lastSubmittedGrandPts = 0;
   currentRoundNum = 1;
+  lastHandledRoomRoundNum = 1;
  }
  state.lastRoomCode = newCode;
  persist();
@@ -3665,6 +3676,7 @@ async function enterRoom(rawCode){
  currentRoomCode = code;
  const initialData = snap.data();
  currentRoundNum = Number(initialData.roundNumber || 1);
+ lastHandledRoomRoundNum = currentRoundNum;
 
  const url = new URL(window.location.href);
  url.searchParams.set('sala', code);
@@ -3765,9 +3777,50 @@ async function leaveRoom(){
 
 function applyRemoteRoomState(data){
  if(!data) return;
- if(typeof data.roundNumber === 'number' && data.roundNumber !== currentRoundNum){
-  currentRoundNum = data.roundNumber;
+
+ const incomingRound = Number(data.roundNumber || 1);
+ const roundAdvancedRemotely = incomingRound > lastHandledRoomRoundNum;
+ currentRoundNum = incomingRound;
+ lastHandledRoomRoundNum = incomingRound;
+
+ if(roundAdvancedRemotely && !isHost() && getRoomScoringMode() === 'collective'){
+  const myDecided = computeCollectiveScoresForAllCategories();
+  const hasAnyAnswer = Object.values(state.answers || {}).some(v => String(v || '').trim().length > 0);
+  if(hasAnyAnswer || Object.keys(localCollectiveVotes || {}).length > 0){
+   const snapRound = {
+    id: String(Date.now()) + '_' + Math.random().toString(36).slice(2,7),
+    letter: state.letter || '',
+    entries: state.categories.map(c => ({
+     category: c.name,
+     answer: state.answers[c.id] || '',
+     score: Number(myDecided[c.id] || 0)
+    })),
+    total: state.categories.reduce((s, c) => s + Number(myDecided[c.id] || 0), 0),
+    date: new Date().toLocaleString('pt-BR')
+   };
+   state.history.unshift(snapRound);
+   state.history = state.history.slice(0, 200);
+   persist();
+   syncMyPlayerDoc({
+    completedRound: incomingRound - 1,
+    scoredCount: state.categories.length,
+    currentRoundTotal: snapRound.total,
+    grandTotal: grand(),
+    filledCount: 0,
+    roundAnswers: {},
+    collectiveVotesByCat: {}
+   });
+  }
+  hideCollectiveModal();
+  isWaitingForOthers = false;
+  hideRoundWaitingOverlay();
+  state.answers = {};
+  state.scores = {};
+  localCollectiveVotes = {};
+  lastTriggeredCollectiveKey = '';
+  persist();
  }
+
  if(!isDrawingAnimation && typeof data.letter === 'string' && state.letter !== data.letter){
   state.letter = data.letter;
  }
@@ -4929,7 +4982,7 @@ function evaluateWaitingOverlayState(){
  }
 }
 
-async function finalizeAndSaveCurrentRound(skipMissingCheck = false){
+async function finalizeAndSaveCurrentRound(skipMissingCheck = false, opts = {}){
  hideGameKeyboard();
  const missingCats = state.categories.filter(c => !isScoreSelected(c.id));
 
@@ -4965,6 +5018,26 @@ async function finalizeAndSaveCurrentRound(skipMissingCheck = false){
  state.history=state.history.slice(0,200);
  lastSubmittedGrandPts = grand();
  persist();
+
+ if(opts.advanceImmediatelyForHost && isHost() && isInRoom()){
+  const nextRoundNumber = currentRoundNum + 1;
+  currentRoundNum = nextRoundNumber;
+  lastHandledRoomRoundNum = nextRoundNumber;
+  await syncMyPlayerDoc({
+   completedRound: nextRoundNumber - 1,
+   scoredCount: state.categories.length,
+   currentRoundTotal: lastSubmittedRoundPts,
+   grandTotal: lastSubmittedGrandPts
+  });
+  await syncRoomUpdate({
+   roundNumber: nextRoundNumber,
+   letter: '',
+   collectiveSession: null
+  });
+  await clearRound();
+  showBannerNotification('start', '', 3600, `Rodada ${nextRoundNumber} iniciada!`, 'A rodada anterior foi encerrada. Sorteie uma nova letra para começar.');
+  return;
+ }
 
  isWaitingForOthers = true;
  waitingOverlayDismissedForRound = null;
@@ -5020,6 +5093,7 @@ document.getElementById('resetAllBtn').onclick=async ()=>{
  isWaitingForOthers = false;
  hideRoundWaitingOverlay();
  currentRoundNum = 1;
+ lastHandledRoomRoundNum = 1;
  lastTriggeredCollectiveKey = '';
  const keepMode = state.keyboardMode;
  const keepScoring = state.scoringMode;
