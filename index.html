@@ -453,7 +453,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 /* =========================================================================
    BOTÕES FLUTUANTES FIXOS: MENU (ESQUERDA), AO VIVO (ESQUERDA ABAIXO),
-   CRONÔMETRO (DIREITA) E CONVIDAR GOOGLE (DIREITA ABAIXO DO CRONÔMETRO)
+   CRONÔMETRO (DIREITA - SOBREPOSTO AO CONVIDAR) E CONVIDAR GOOGLE
    ========================================================================= */
 .floating-menu-btn{
  position:fixed;
@@ -958,6 +958,109 @@ button:disabled{opacity:.45;cursor:not-allowed}
 }
 
 /* =========================================================================
+   OVERLAY EM TELA CHEIA: FIM DA RODADA COLETIVA (PERSISTENTE ATÉ FECHAR)
+   ========================================================================= */
+.collective-end-modal{
+ position:fixed;
+ inset:0;
+ z-index:140;
+ background:linear-gradient(160deg,rgba(15,23,42,.96) 0%,rgba(23,37,84,.96) 100%);
+ backdrop-filter:blur(12px);
+ -webkit-backdrop-filter:blur(12px);
+ color:#f8fafc;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ padding:24px 16px;
+ overflow-y:auto;
+}
+.collective-end-modal[hidden]{display:none !important}
+.ce-card{
+ width:100%;
+ max-width:520px;
+ background:#1e293b;
+ border:1.5px solid rgba(147,197,253,.28);
+ border-radius:24px;
+ padding:22px 18px;
+ box-shadow:0 24px 64px rgba(0,0,0,.5);
+}
+.ce-top{
+ display:flex;
+ align-items:flex-start;
+ justify-content:space-between;
+ gap:10px;
+ margin-bottom:14px;
+}
+.ce-title{
+ font-size:22px;
+ font-weight:950;
+ margin:2px 0 4px;
+ color:#fff;
+}
+.ce-sub{
+ font-size:13px;
+ color:#cbd5e1;
+ margin:0;
+}
+.ce-scores-list{
+ display:flex;
+ flex-direction:column;
+ gap:9px;
+ max-height:52dvh;
+ overflow-y:auto;
+ margin-bottom:16px;
+}
+.ce-player-row{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ padding:12px 14px;
+ border-radius:15px;
+ background:rgba(15,23,42,.62);
+ border:1px solid rgba(255,255,255,.1);
+}
+.ce-player-row.leader{
+ border-color:#f59e0b;
+ background:rgba(146,64,14,.25);
+}
+.ce-player-left{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ min-width:0;
+}
+.ce-player-name{
+ font-size:14.5px;
+ font-weight:850;
+ color:#f8fafc;
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+}
+.ce-player-meta{
+ font-size:11.5px;
+ color:#94a3b8;
+ font-weight:700;
+ margin-top:2px;
+}
+.ce-player-pts{
+ font-size:18px;
+ font-weight:950;
+ color:#4ade80;
+ font-variant-numeric:tabular-nums;
+ flex-shrink:0;
+}
+.ce-close-action{
+ width:100%;
+ padding:14px 16px;
+ font-size:15px;
+ font-weight:900;
+ border-radius:14px;
+}
+
+/* =========================================================================
    OVERLAY EM TELA CHEIA: VOTAÇÃO COLETIVA DE PONTUAÇÃO POR CATEGORIA
    ========================================================================= */
 .collective-modal{
@@ -1158,13 +1261,14 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 /* =========================================================================
    CRONÔMETRO FLUTUANTE (SEMPRE MINIMIZADO POR PADRÃO + 10S AMARELO / 0S VERMELHO)
+   z-index: 92 para sempre sobrepor o botão Convidar (z-index: 90)
    ========================================================================= */
 .floating-timer{
  position:fixed;
  right:14px;
  top:max(14px,env(safe-area-inset-top));
  left:auto;
- z-index:89;
+ z-index:92;
  display:block !important;
  visibility:visible !important;
  opacity:1 !important;
@@ -1573,6 +1677,24 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
  <div class="col-footer">
   <button class="primary col-next-btn" id="colNextBtn" type="button">Próxima Categoria</button>
   <div class="col-host-note" id="colHostNote">Apenas o anfitrião pode avançar de categoria ou encerrar a rodada.</div>
+ </div>
+</div>
+
+<!-- =========================================================================
+     OVERLAY EM TELA CHEIA: FIM DA RODADA COLETIVA (FICA ATÉ FECHAR)
+     ========================================================================= -->
+<div class="collective-end-modal" id="collectiveRoundEndModal" hidden role="dialog" aria-modal="true" aria-labelledby="ceTitle">
+ <div class="ce-card">
+  <div class="ce-top">
+   <div>
+    <div class="col-round-tag" id="ceRoundTag">FIM DA RODADA · MODO COLETIVO</div>
+    <h2 class="ce-title" id="ceTitle">Pontuação da rodada</h2>
+    <p class="ce-sub" id="ceSub">Pontos somados de cada jogador nesta rodada:</p>
+   </div>
+   <button class="ghost small" id="ceTopCloseBtn" type="button" aria-label="Fechar notificação">✕</button>
+  </div>
+  <div class="ce-scores-list" id="ceScoresList"></div>
+  <button class="primary ce-close-action" id="ceCloseBtn" type="button">Fechar</button>
  </div>
 </div>
 
@@ -2157,6 +2279,7 @@ let collectiveActive = false;
 let collectiveCatIndex = 0;
 let collectiveRoundSessionKey = '';
 let lastTriggeredCollectiveKey = '';
+let lastShownCollectiveEndSummaryKey = '';
 let localCollectiveVotes = {};
 
 function getActiveDisplayName(){
@@ -3065,6 +3188,7 @@ document.getElementById('btnScoreIndividual').addEventListener('click', async ()
  state.scoringMode = 'individual';
  persist();
  hideCollectiveModal();
+ hideCollectiveRoundEndModal();
  applyInputModeByRoomSetting();
  render();
  if(isInRoom() && isHost()){
@@ -3250,7 +3374,7 @@ async function broadcastRoomNotification(type, letterValue){
 }
 
 // =========================================================================
-// 2E. DINÂMICA COLETIVA DE PONTUAÇÃO EM TELA CHEIA
+// 2E. DINÂMICA COLETIVA DE PONTUAÇÃO EM TELA CHEIA + TELA FINAL PERSISTENTE
 // =========================================================================
 const collectiveModal = document.getElementById('collectiveVotingModal');
 const colRoundTag = document.getElementById('colRoundTag');
@@ -3261,10 +3385,62 @@ const colPlayersList = document.getElementById('colPlayersList');
 const colNextBtn = document.getElementById('colNextBtn');
 const colHostNote = document.getElementById('colHostNote');
 
+const collectiveRoundEndModal = document.getElementById('collectiveRoundEndModal');
+const ceRoundTag = document.getElementById('ceRoundTag');
+const ceTitle = document.getElementById('ceTitle');
+const ceSub = document.getElementById('ceSub');
+const ceScoresList = document.getElementById('ceScoresList');
+const ceCloseBtn = document.getElementById('ceCloseBtn');
+const ceTopCloseBtn = document.getElementById('ceTopCloseBtn');
+
 function hideCollectiveModal(){
  collectiveActive = false;
  collectiveModal.hidden = true;
 }
+
+function hideCollectiveRoundEndModal(){
+ collectiveRoundEndModal.hidden = true;
+}
+
+function showCollectiveRoundEndModal(summaryObj){
+ if(!summaryObj || !Array.isArray(summaryObj.players)) return;
+ hideGameKeyboard();
+ hideBannerNotification();
+ ceRoundTag.textContent = `RODADA ${summaryObj.roundNumber || 1} ENCERRADA · MODO COLETIVO`;
+ ceTitle.textContent = 'Fim da rodada!';
+ ceSub.textContent = summaryObj.letter
+  ? `Letra "${summaryObj.letter}" — pontos somados nesta rodada:`
+  : 'Pontos somados de cada jogador nesta rodada:';
+
+ const sorted = [...summaryObj.players].sort((a, b) => Number(b.roundPoints || 0) - Number(a.roundPoints || 0));
+ const topPts = sorted.length ? Number(sorted[0].roundPoints || 0) : 0;
+
+ ceScoresList.innerHTML = sorted.map((p, idx) => {
+  const isMe = currentUser && p.uid === currentUser.uid;
+  const label = isMe ? `${p.name || 'Jogador'} (Você)` : (p.name || 'Jogador');
+  const pts = Number(p.roundPoints || 0);
+  const totalGen = Number(p.grandTotal || 0);
+  const isLeader = pts === topPts && topPts > 0;
+  return `
+   <div class="ce-player-row ${isLeader ? 'leader' : ''}">
+    <div class="ce-player-left">
+     <div class="rank-medal">${idx === 0 ? '🏆' : `${idx + 1}º`}</div>
+     <div style="min-width:0">
+      <div class="ce-player-name">${esc(label)}</div>
+      <div class="ce-player-meta">Total geral: ${totalGen} pts</div>
+     </div>
+    </div>
+    <div class="ce-player-pts">+${pts} pts</div>
+   </div>
+  `;
+ }).join('');
+
+ collectiveRoundEndModal.hidden = false;
+ playCue('start');
+}
+
+ceCloseBtn.addEventListener('click', hideCollectiveRoundEndModal);
+ceTopCloseBtn.addEventListener('click', hideCollectiveRoundEndModal);
 
 function getCollectiveParticipants(){
  if(!isInRoom()){
@@ -3338,9 +3514,35 @@ function computeCollectiveScoresForAllCategories(){
  return computeCollectiveScoresForPlayer(currentUser?.uid || 'local-user');
 }
 
+function buildCollectiveRoundSummary(endedRoundNumber, endedLetter){
+ const participants = getCollectiveParticipants();
+ const playersSummary = participants.map(p => {
+  const decidedMap = computeCollectiveScoresForPlayer(p.uid);
+  const roundPts = state.categories.reduce((sum, c) => sum + Number(decidedMap[c.id] || 0), 0);
+  const isMe = currentUser && p.uid === currentUser.uid;
+  const memberObj = isInRoom() ? roomMembers.find(m => m.uid === p.uid) : null;
+  const prevGrand = isMe ? grand() : Number(memberObj?.grandTotal || 0);
+  return {
+   uid: p.uid,
+   name: p.name || 'Jogador',
+   roundPoints: roundPts,
+   grandTotal: prevGrand + roundPts
+  };
+ });
+
+ return {
+  id: `${endedRoundNumber}_${Date.now()}_${Math.random().toString(36).slice(2,6)}`,
+  roundNumber: endedRoundNumber,
+  letter: String(endedLetter || '').trim().toUpperCase(),
+  players: playersSummary,
+  createdAt: Date.now()
+ };
+}
+
 async function startCollectiveRoundSession(sessionKey){
  hideGameKeyboard();
  hideBannerNotification();
+ hideCollectiveRoundEndModal();
  collectiveActive = true;
  collectiveCatIndex = 0;
  collectiveRoundSessionKey = sessionKey;
@@ -3455,7 +3657,7 @@ function renderCollectiveVotingModal(){
  colNextBtn.textContent = isLastCat ? 'Encerrar Rodada' : 'Próxima Categoria';
  colNextBtn.disabled = !canControlRoom();
  colHostNote.textContent = canControlRoom()
-  ? (isLastCat ? 'Ao encerrar, os pontos decididos são aplicados e a rodada avança.' : 'Você pode avançar para a próxima categoria a qualquer momento.')
+  ? (isLastCat ? 'Ao encerrar, os pontos decididos são aplicados e a tela de pontos da rodada aparece.' : 'Você pode avançar para a próxima categoria a qualquer momento.')
   : 'Apenas o anfitrião pode avançar de categoria ou encerrar a rodada.';
 }
 
@@ -3500,10 +3702,17 @@ colNextBtn.addEventListener('click', async () => {
    });
   }
  } else {
+  const endedRoundNum = currentRoundNum;
+  const endedLetter = state.letter || '';
+  const summaryObj = buildCollectiveRoundSummary(endedRoundNum, endedLetter);
+
   const myDecidedScores = computeCollectiveScoresForAllCategories();
   state.scores = { ...myDecidedScores };
   persist();
   hideCollectiveModal();
+
+  lastShownCollectiveEndSummaryKey = summaryObj.id;
+  showCollectiveRoundEndModal(summaryObj);
 
   if(isInRoom() && isHost()){
    await syncRoomUpdate({
@@ -3511,11 +3720,12 @@ colNextBtn.addEventListener('click', async () => {
      sessionKey: collectiveRoundSessionKey,
      catIndex: collectiveCatIndex,
      active: false
-    }
+    },
+    collectiveEndSummary: summaryObj
    });
   }
 
-  await finalizeAndSaveCurrentRound(true, { advanceImmediatelyForHost: true });
+  await finalizeAndSaveCurrentRound(true, { advanceImmediatelyForHost: true, silentStartBanner: true });
  }
 });
 
@@ -3641,6 +3851,7 @@ async function createRoom(){
   keyboardMode: state.keyboardMode === 'system' ? 'system' : 'game',
   scoringMode: state.scoringMode === 'collective' ? 'collective' : 'individual',
   collectiveSession: null,
+  collectiveEndSummary: null,
   roomEvent: null,
   timer: {
    durationSec: baseDuration,
@@ -3767,6 +3978,7 @@ async function leaveRoom(){
  closeInviteDrawer();
  hideGameKeyboard();
  hideCollectiveModal();
+ hideCollectiveRoundEndModal();
  hideRoundWaitingOverlay();
  closeDrawer();
  const url = new URL(window.location.href);
@@ -3782,6 +3994,14 @@ function applyRemoteRoomState(data){
  const roundAdvancedRemotely = incomingRound > lastHandledRoomRoundNum;
  currentRoundNum = incomingRound;
  lastHandledRoomRoundNum = incomingRound;
+
+ if(data.collectiveEndSummary && data.collectiveEndSummary.id && data.collectiveEndSummary.id !== lastShownCollectiveEndSummaryKey){
+  const isFreshSummary = !data.collectiveEndSummary.createdAt || (Date.now() - Number(data.collectiveEndSummary.createdAt)) < 120000;
+  lastShownCollectiveEndSummaryKey = data.collectiveEndSummary.id;
+  if(isFreshSummary){
+   showCollectiveRoundEndModal(data.collectiveEndSummary);
+  }
+ }
 
  if(roundAdvancedRemotely && !isHost() && getRoomScoringMode() === 'collective'){
   const myDecided = computeCollectiveScoresForAllCategories();
@@ -4847,9 +5067,21 @@ async function clearRound(){
  localCollectiveVotes={};
  lastTriggeredCollectiveKey='';
  if(canControlRoom()) state.letter='';
+ resetTimerToDefaultAfterRound();
  persist();
  render();
- if(canControlRoom()) await syncRoomUpdate({ letter: '', collectiveSession: null });
+ if(canControlRoom()){
+  await syncRoomUpdate({
+   letter: '',
+   collectiveSession: null,
+   timer: {
+    durationSec: Number(state.defaultDurationSec || 150),
+    running: false,
+    endAt: 0,
+    remainingSec: Number(state.defaultDurationSec || 150)
+   }
+  });
+ }
  await syncMyPlayerDoc({
   filledCount: 0,
   scoredCount: 0,
@@ -5032,11 +5264,31 @@ async function finalizeAndSaveCurrentRound(skipMissingCheck = false, opts = {}){
   await syncRoomUpdate({
    roundNumber: nextRoundNumber,
    letter: '',
-   collectiveSession: null
+   collectiveSession: null,
+   timer: {
+    durationSec: Number(state.defaultDurationSec || 150),
+    running: false,
+    endAt: 0,
+    remainingSec: Number(state.defaultDurationSec || 150)
+   }
   });
   await clearRound();
-  showBannerNotification('start', '', 3600, `Rodada ${nextRoundNumber} iniciada!`, 'A rodada anterior foi encerrada. Sorteie uma nova letra para começar.');
+  if(!opts.silentStartBanner){
+   showBannerNotification('start', '', 3600, `Rodada ${nextRoundNumber} iniciada!`, 'A rodada anterior foi encerrada. Sorteie uma nova letra para começar.');
+  }
   return;
+ }
+
+ resetTimerToDefaultAfterRound();
+ if(isInRoom() && isHost()){
+  await syncRoomUpdate({
+   timer: {
+    durationSec: Number(state.defaultDurationSec || 150),
+    running: false,
+    endAt: 0,
+    remainingSec: Number(state.defaultDurationSec || 150)
+   }
+  });
  }
 
  isWaitingForOthers = true;
@@ -5090,11 +5342,13 @@ document.getElementById('resetAllBtn').onclick=async ()=>{
  timerId=null;
  hideGameKeyboard();
  hideCollectiveModal();
+ hideCollectiveRoundEndModal();
  isWaitingForOthers = false;
  hideRoundWaitingOverlay();
  currentRoundNum = 1;
  lastHandledRoomRoundNum = 1;
  lastTriggeredCollectiveKey = '';
+ lastShownCollectiveEndSummaryKey = '';
  const keepMode = state.keyboardMode;
  const keepScoring = state.scoringMode;
  const keepDur = state.defaultDurationSec;
@@ -5125,6 +5379,7 @@ document.getElementById('resetAllBtn').onclick=async ()=>{
    usedLetters: [],
    categories: state.categories,
    collectiveSession: null,
+   collectiveEndSummary: null,
    timer: { durationSec: state.defaultDurationSec, running: false, endAt: 0, remainingSec: state.defaultDurationSec }
   });
  }
@@ -5172,6 +5427,17 @@ function showTimer(){
 function setRunningVisual(isRunning){
  floatingTimer.classList.toggle('running', Boolean(isRunning));
  syncTimerColorAlerts();
+}
+
+function resetTimerToDefaultAfterRound(){
+ clearInterval(timerId);
+ timerId = null;
+ endAt = 0;
+ remaining = Number(state.defaultDurationSec || 150);
+ setExpiredVisual(false);
+ setRunningVisual(false);
+ updateDefaultDurationLabel(remaining);
+ showTimer();
 }
 
 function clampFloatingTimerPosition(){
@@ -5281,7 +5547,13 @@ toggleCompactBtn.addEventListener('click', (e)=>{
  toggleCompactMode();
 });
 
-display.addEventListener('click', ()=>{
+display.addEventListener('click', (e)=>{
+ e.stopPropagation();
+ toggleCompactMode();
+});
+
+floatingTimer.addEventListener('click', (e)=>{
+ if(e.target.closest('button') || e.target.closest('.ft-top') || e.target.closest('#timerDisplay')) return;
  toggleCompactMode();
 });
 
@@ -5324,8 +5596,14 @@ async function adjustTimerBySeconds(deltaSec){
  }
 }
 
-document.getElementById('timeMinus15Btn').onclick = () => adjustTimerBySeconds(-15);
-document.getElementById('timePlus15Btn').onclick = () => adjustTimerBySeconds(15);
+document.getElementById('timeMinus15Btn').onclick = (e) => {
+ e.stopPropagation();
+ adjustTimerBySeconds(-15);
+};
+document.getElementById('timePlus15Btn').onclick = (e) => {
+ e.stopPropagation();
+ adjustTimerBySeconds(15);
+};
 
 async function finishTimer(){
  clearInterval(timerId);
