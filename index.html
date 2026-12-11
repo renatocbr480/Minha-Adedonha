@@ -121,13 +121,25 @@ button:disabled{opacity:.45;cursor:not-allowed}
  gap:10px;
  flex-wrap:wrap;
 }
+.invite-group-title{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ margin:12px 0 6px;
+ font-size:12px;
+ font-weight:850;
+ text-transform:uppercase;
+ letter-spacing:.5px;
+ color:#2344a0;
+}
+.invite-group-title:first-child{
+ margin-top:2px;
+}
 .invite-users-list{
  display:flex;
  flex-direction:column;
  gap:8px;
- margin-top:10px;
- max-height:240px;
- overflow-y:auto;
 }
 .invite-user-row{
  display:flex;
@@ -170,7 +182,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .status-pill-mini.online{background:#e8f7ee;color:#11683b}
 .status-pill-mini.offline{background:#f1f5f9;color:#64748b}
 .status-pill-mini.in-room{background:var(--soft);color:#1d40af}
-.status-pill-mini.invited{background:#fff6df;color:#895900}
 
 /* Edição de apelido no lobby */
 .lobby-name-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -453,7 +464,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 }
 
 /* =========================================================================
-   BOTÃO FLUTUANTE FIXO DO MENU + ATALHO FLUTUANTE "AO VIVO" LOGO ABAIXO
+   BOTÕES FLUTUANTES FIXOS: MENU (ESQUERDA), AO VIVO (ESQUERDA ABAIXO),
+   CRONÔMETRO (DIREITA) E CONVIDAR GOOGLE (DIREITA ABAIXO DO CRONÔMETRO)
    ========================================================================= */
 .floating-menu-btn{
  position:fixed;
@@ -479,6 +491,31 @@ button:disabled{opacity:.45;cursor:not-allowed}
  transition:box-shadow .15s ease
 }
 .floating-menu-btn:active{transform:translate3d(0,var(--vv-offset-y,0px),0) scale(.96)}
+
+.floating-invite-btn{
+ position:fixed;
+ top:calc(max(14px,env(safe-area-inset-top)) + 48px);
+ right:14px;
+ z-index:90;
+ display:inline-flex !important;
+ visibility:visible !important;
+ opacity:1 !important;
+ align-items:center;
+ gap:7px;
+ padding:9px 14px;
+ font-size:13px;
+ font-weight:800;
+ border-radius:999px;
+ background:var(--accent);
+ color:#fff;
+ box-shadow:0 8px 22px rgba(49,87,200,.35);
+ border:1.5px solid rgba(255,255,255,.22);
+ letter-spacing:.2px;
+ will-change:transform;
+ transform:translate3d(0,0,0);
+ transition:box-shadow .15s ease
+}
+.floating-invite-btn:active{transform:translate3d(0,var(--vv-offset-y,0px),0) scale(.96)}
 
 .floating-live-widget{
  position:fixed;
@@ -1210,9 +1247,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 @keyframes pulse{50%{background:#fca5a5}}
 @media (max-width:480px){
- main{padding-top:98px}
+ main{padding-top:106px}
  .floating-timer{right:12px;top:max(12px,env(safe-area-inset-top));left:auto;width:198px;padding:9px 10px}
  .floating-menu-btn{left:12px;top:max(12px,env(safe-area-inset-top));padding:9px 14px;font-size:13px}
+ .floating-invite-btn{right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 44px);padding:8px 13px;font-size:12px}
  .floating-live-widget{left:12px;top:calc(max(12px,env(safe-area-inset-top)) + 44px)}
  .ft-display{font-size:23px}
  .notif-badge{min-width:42px;height:42px;font-size:20px}
@@ -1273,6 +1311,30 @@ button:disabled{opacity:.45;cursor:not-allowed}
  overflow:hidden;
 }
 .side-drawer.open{transform:translateX(0)}
+
+/* =========================================================================
+   GAVETA LATERAL DIREITA DE CONVITE GOOGLE (DIREITA PARA ESQUERDA, 70% DA TELA)
+   ========================================================================= */
+.invite-drawer{
+ position:fixed;
+ top:0;
+ bottom:0;
+ right:0;
+ width:70vw;
+ max-width:680px;
+ height:100dvh;
+ background:var(--card);
+ border-left:1px solid var(--line);
+ border-radius:22px 0 0 22px;
+ box-shadow:-12px 0 36px rgba(16,24,40,.24);
+ z-index:101;
+ transform:translateX(104%);
+ transition:transform .26s cubic-bezier(.22,1,.36,1);
+ display:flex;
+ flex-direction:column;
+ overflow:hidden;
+}
+.invite-drawer.open{transform:translateX(0)}
 
 .drawer-header{
  padding:max(14px,env(safe-area-inset-top)) 14px 10px;
@@ -1634,11 +1696,11 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
 
   <div class="invite-card">
    <div class="section-head" style="margin-bottom:4px">
-    <h3>👥 Pessoas conectadas com o Google</h3>
+    <h3>👥 Contas conectadas com o Google</h3>
     <span class="sub" id="lobbyGoogleUsersCount">0</span>
    </div>
-   <div class="sub">Veja quem entrou com a conta Google. Ao criar uma sala, você pode convidar direto por aqui ou dentro da sala.</div>
-   <div class="invite-users-list" id="lobbyGoogleUsersList"></div>
+   <div class="sub">Veja quem já jogou com você (Amigos recentes) e demais contas conectadas (Global).</div>
+   <div id="lobbyGoogleUsersList"></div>
   </div>
  </section>
 
@@ -1666,6 +1728,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
      ========================================================================= -->
 <div id="gameScreen" hidden>
  <button class="floating-menu-btn" id="openDrawerBtn" type="button" aria-expanded="false" aria-controls="sideDrawer">☰ Menu</button>
+
+ <button class="floating-invite-btn" id="openInviteDrawerBtn" type="button" aria-expanded="false" aria-controls="googleInviteDrawer">✉️ Convidar</button>
 
  <div class="floating-live-widget" id="floatingLiveWidget" role="region" aria-label="Progresso ao vivo dos jogadores">
   <div class="flw-pill" title="Toque para ver o progresso dos jogadores">
@@ -1701,6 +1765,21 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
     <button class="ft-step-btn" id="timePlus15Btn" type="button" title="Aumentar 15 segundos">+15s</button>
    </div>
    <div class="ft-alert" id="timerDone" role="alert">⏰ TEMPO ESGOTADO!</div>
+  </div>
+ </aside>
+
+ <!-- Gaveta lateral direita: Convidar contas do Google (70% da tela) -->
+ <aside class="invite-drawer" id="googleInviteDrawer" aria-label="Convidar contas Google" aria-hidden="true">
+  <div class="drawer-header">
+   <div>
+    <strong>✉️ Convidar Google</strong>
+    <div class="sub" style="margin-top:1px">Amigos recentes e Global</div>
+   </div>
+   <button class="ghost small" id="closeInviteDrawerBtn" type="button">✕ Fechar</button>
+  </div>
+  <div class="drawer-body">
+   <div class="sub" style="margin-top:0">Envie convite para a sala <strong id="drawerInviteRoomCode">----</strong>:</div>
+   <div id="roomGoogleUsersList"></div>
   </div>
  </aside>
 
@@ -1833,18 +1912,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
      </div>
     </div>
     <div class="actions">
-     <button class="secondary small" id="toggleGoogleInvitePanelBtn" type="button">✉️ Convidar Google</button>
      <button class="danger small" id="leaveRoomBtn" type="button">Sair da sala</button>
     </div>
-   </div>
-
-   <div class="invite-card" id="roomGoogleInvitePanel" hidden>
-    <div class="section-head" style="margin-bottom:4px">
-     <h3>✉️ Convidar pessoas conectadas com o Google</h3>
-     <button class="ghost small" id="closeGoogleInvitePanelBtn" type="button">✕</button>
-    </div>
-    <div class="sub">Envie um convite direto para quem já entrou com a conta Google:</div>
-    <div class="invite-users-list" id="roomGoogleUsersList"></div>
    </div>
 
    <div class="room-banner">
@@ -2054,7 +2123,8 @@ function createInitialState(){
   scoringMode:'individual', // 'individual' | 'collective'
   defaultDurationSec:150,
   nickname:'',
-  lastRoomCode:''
+  lastRoomCode:'',
+  playedWithUids:[]
  };
 }
 
@@ -2072,6 +2142,7 @@ state.scoringMode = state.scoringMode === 'collective' ? 'collective' : 'individ
 state.defaultDurationSec = Number(state.defaultDurationSec) > 0 ? Number(state.defaultDurationSec) : 150;
 state.nickname = typeof state.nickname === 'string' ? state.nickname : '';
 state.lastRoomCode = typeof state.lastRoomCode === 'string' ? state.lastRoomCode : '';
+state.playedWithUids = Array.isArray(state.playedWithUids) ? state.playedWithUids : [];
 
 function persist(){localStorage.setItem(KEY,JSON.stringify(state))}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -2147,6 +2218,7 @@ async function saveUserPrefsToGoogleAccount(extra = {}){
    lastSeenMs: Date.now(),
    savedCategories: names,
    defaultDurationSec: Number(state.defaultDurationSec || 150),
+   playedWithUids: Array.from(new Set(state.playedWithUids || [])),
    updatedAt: serverTimestamp(),
    ...extra
   }, { merge: true });
@@ -2164,6 +2236,10 @@ async function loadUserPrefsFromGoogleAccount(){
 
   if(typeof data.nickname === 'string' && data.nickname.trim()){
    state.nickname = data.nickname.trim();
+  }
+
+  if(Array.isArray(data.playedWithUids)){
+   state.playedWithUids = Array.from(new Set([...state.playedWithUids, ...data.playedWithUids.filter(Boolean)]));
   }
 
   if(Array.isArray(data.savedCategories) && data.savedCategories.length && !isInRoom()){
@@ -2186,15 +2262,58 @@ async function loadUserPrefsFromGoogleAccount(){
  }
 }
 
+async function recordPlayedWithMembers(membersList){
+ if(!currentUser || !Array.isArray(membersList) || !membersList.length) return;
+ const prevSet = new Set(state.playedWithUids || []);
+ let changed = false;
+ membersList.forEach(m => {
+  if(m && m.uid && m.uid !== currentUser.uid && !prevSet.has(m.uid)){
+   prevSet.add(m.uid);
+   changed = true;
+  }
+ });
+ if(changed){
+  state.playedWithUids = Array.from(prevSet);
+  persist();
+  renderGoogleInviteLists();
+  await saveUserPrefsToGoogleAccount({ playedWithUids: state.playedWithUids });
+ }
+}
+
 // =========================================================================
-// 2A-1. CONVIDAR PESSOAS CONECTADAS COM O GOOGLE
+// 2A-1. CONVIDAR PESSOAS CONECTADAS COM O GOOGLE (AMIGOS RECENTES + GLOBAL)
 // =========================================================================
+const inviteDrawer = document.getElementById('googleInviteDrawer');
+const openInviteDrawerBtn = document.getElementById('openInviteDrawerBtn');
+const closeInviteDrawerBtn = document.getElementById('closeInviteDrawerBtn');
+
+function openInviteDrawer(){
+ closeDrawer();
+ inviteDrawer.classList.add('open');
+ drawerBackdrop.classList.add('open');
+ inviteDrawer.setAttribute('aria-hidden', 'false');
+ openInviteDrawerBtn.setAttribute('aria-expanded', 'true');
+ renderGoogleInviteLists();
+}
+
+function closeInviteDrawer(){
+ inviteDrawer.classList.remove('open');
+ inviteDrawer.setAttribute('aria-hidden', 'true');
+ openInviteDrawerBtn.setAttribute('aria-expanded', 'false');
+ if(!sideDrawer.classList.contains('open')){
+  drawerBackdrop.classList.remove('open');
+ }
+}
+
+openInviteDrawerBtn.addEventListener('click', openInviteDrawer);
+closeInviteDrawerBtn.addEventListener('click', closeInviteDrawer);
+
 function isUserRecentlyOnline(u){
  if(!u) return false;
  if(u.uid === currentUser?.uid) return true;
  if(u.online === false) return false;
  if(!u.lastSeenMs) return true;
- return (Date.now() - Number(u.lastSeenMs)) < 180000; // 3 minutos
+ return (Date.now() - Number(u.lastSeenMs)) < 180000;
 }
 
 function startGoogleDirectoryListeners(){
@@ -2214,6 +2333,14 @@ function startGoogleDirectoryListeners(){
  unsubMyUserDoc = onSnapshot(doc(db, 'usuarios', currentUser.uid), (snap) => {
   if(!snap.exists()) return;
   const data = snap.data();
+  if(Array.isArray(data.playedWithUids)){
+   const merged = Array.from(new Set([...(state.playedWithUids || []), ...data.playedWithUids.filter(Boolean)]));
+   if(merged.length !== (state.playedWithUids || []).length){
+    state.playedWithUids = merged;
+    persist();
+    renderGoogleInviteLists();
+   }
+  }
   const inv = data.pendingInvite;
   if(inv && inv.roomCode && inv.roomCode !== currentRoomCode){
    const invKey = `${inv.roomCode}_${inv.sentAt || ''}`;
@@ -2282,7 +2409,7 @@ document.getElementById('gameDeclineInviteBtn').onclick = declineIncomingInvite;
 async function inviteGoogleUser(targetUser){
  if(!isGoogleAccount() || !targetUser?.uid) return;
 
- let targetRoom = currentRoomCode;
+ const targetRoom = currentRoomCode;
  if(!targetRoom){
   alert('Crie ou entre em uma sala primeiro para enviar o convite!');
   return;
@@ -2309,7 +2436,45 @@ async function inviteGoogleUser(targetUser){
  }
 }
 
-function buildGoogleUsersRowsHtml(context){
+function renderSingleGoogleUserRow(u, context){
+ const displayName = (u.nickname && String(u.nickname).trim()) || u.name || 'Jogador Google';
+ const online = isUserRecentlyOnline(u);
+ const memberUidsInCurrentRoom = new Set(roomMembers.map(m => m.uid));
+ const alreadyInRoom = isInRoom() && memberUidsInCurrentRoom.has(u.uid);
+ const alreadyInvitedThisRoom = isInRoom() && sentInvitesMap[u.uid] === currentRoomCode;
+ const avatarHtml = u.photoURL ? `<img src="${esc(u.photoURL)}" alt="">` : esc(displayName.charAt(0).toUpperCase());
+
+ const statusHtml = online
+  ? '<span class="status-pill-mini online">● Online</span>'
+  : '<span class="status-pill-mini offline">Inativo</span>';
+
+ let actionHtml = '';
+ if(alreadyInRoom){
+  actionHtml = '<span class="status-pill-mini in-room">Na sala</span>';
+ } else if(context === 'room'){
+  actionHtml = `<button type="button" class="primary small" data-invite-uid="${esc(u.uid)}">${alreadyInvitedThisRoom ? 'Convidar de novo' : 'Convidar'}</button>`;
+ } else {
+  actionHtml = `<span class="status-pill-mini in-room">${online ? 'Disponível' : 'Conta Google'}</span>`;
+ }
+
+ return `
+  <div class="invite-user-row">
+   <div class="invite-user-left">
+    <div class="avatar" style="width:32px;height:32px;font-size:12px">${avatarHtml}</div>
+    <div style="min-width:0">
+     <div class="invite-user-name">${esc(displayName)}</div>
+     <div class="invite-user-sub">${esc(u.email || 'Conta Google')}</div>
+    </div>
+   </div>
+   <div class="actions" style="gap:6px;flex-shrink:0">
+    ${statusHtml}
+    ${actionHtml}
+   </div>
+  </div>
+ `;
+}
+
+function buildGroupedGoogleUsersHtml(context){
  if(!currentUser){
   return '<div class="empty" style="padding:12px">Entre com sua conta Google para ver quem está conectado.</div>';
  }
@@ -2317,45 +2482,35 @@ function buildGoogleUsersRowsHtml(context){
   return '<div class="empty" style="padding:12px">Nenhuma outra pessoa conectada com o Google encontrada no momento.</div>';
  }
 
- const sorted = [...googleUsers].sort((a, b) => Number(isUserRecentlyOnline(b)) - Number(isUserRecentlyOnline(a)));
- const memberUidsInCurrentRoom = new Set(roomMembers.map(m => m.uid));
+ const playedSet = new Set(state.playedWithUids || []);
+ const sortByOnline = (a, b) => Number(isUserRecentlyOnline(b)) - Number(isUserRecentlyOnline(a));
 
- return sorted.map(u => {
-  const displayName = (u.nickname && String(u.nickname).trim()) || u.name || 'Jogador Google';
-  const online = isUserRecentlyOnline(u);
-  const alreadyInRoom = isInRoom() && memberUidsInCurrentRoom.has(u.uid);
-  const alreadyInvitedThisRoom = isInRoom() && sentInvitesMap[u.uid] === currentRoomCode;
-  const avatarHtml = u.photoURL ? `<img src="${esc(u.photoURL)}" alt="">` : esc(displayName.charAt(0).toUpperCase());
+ const recentFriends = googleUsers.filter(u => playedSet.has(u.uid)).sort(sortByOnline);
+ const globalUsers = googleUsers.filter(u => !playedSet.has(u.uid)).sort(sortByOnline);
 
-  let statusHtml = online
-   ? '<span class="status-pill-mini online">● Online</span>'
-   : '<span class="status-pill-mini offline">Inativo</span>';
+ const friendsBody = recentFriends.length
+  ? `<div class="invite-users-list">${recentFriends.map(u => renderSingleGoogleUserRow(u, context)).join('')}</div>`
+  : '<div class="empty" style="padding:10px;font-size:12px">Você ainda não jogou partidas com outras contas Google.</div>';
 
-  let actionHtml = '';
-  if(alreadyInRoom){
-   actionHtml = '<span class="status-pill-mini in-room">Na sala</span>';
-  } else if(context === 'room'){
-   actionHtml = `<button type="button" class="primary small" data-invite-uid="${esc(u.uid)}">${alreadyInvitedThisRoom ? 'Convidar de novo' : 'Convidar'}</button>`;
-  } else {
-   actionHtml = `<span class="status-pill-mini in-room">${online ? 'Disponível' : 'Conta Google'}</span>`;
-  }
+ const globalBody = globalUsers.length
+  ? `<div class="invite-users-list">${globalUsers.map(u => renderSingleGoogleUserRow(u, context)).join('')}</div>`
+  : '<div class="empty" style="padding:10px;font-size:12px">Nenhuma outra conta na seção Global no momento.</div>';
 
-  return `
-   <div class="invite-user-row">
-    <div class="invite-user-left">
-     <div class="avatar" style="width:32px;height:32px;font-size:12px">${avatarHtml}</div>
-     <div style="min-width:0">
-      <div class="invite-user-name">${esc(displayName)}</div>
-      <div class="invite-user-sub">${esc(u.email || 'Conta Google')}</div>
-     </div>
-    </div>
-    <div class="actions" style="gap:6px;flex-shrink:0">
-     ${statusHtml}
-     ${actionHtml}
-    </div>
+ return `
+  <div>
+   <div class="invite-group-title">
+    <span>🤝 Amigos recentes</span>
+    <span>${recentFriends.length}</span>
    </div>
-  `;
- }).join('');
+   ${friendsBody}
+
+   <div class="invite-group-title">
+    <span>🌐 Global</span>
+    <span>${globalUsers.length}</span>
+   </div>
+   ${globalBody}
+  </div>
+ `;
 }
 
 function renderGoogleInviteLists(){
@@ -2364,25 +2519,19 @@ function renderGoogleInviteLists(){
  if(countEl){
   countEl.textContent = `${onlineCount} online · ${googleUsers.length} total`;
  }
+ const roomCodeDrawerEl = document.getElementById('drawerInviteRoomCode');
+ if(roomCodeDrawerEl){
+  roomCodeDrawerEl.textContent = currentRoomCode || '----';
+ }
  const lobbyListEl = document.getElementById('lobbyGoogleUsersList');
  if(lobbyListEl){
-  lobbyListEl.innerHTML = buildGoogleUsersRowsHtml('lobby');
+  lobbyListEl.innerHTML = buildGroupedGoogleUsersHtml('lobby');
  }
  const roomListEl = document.getElementById('roomGoogleUsersList');
  if(roomListEl){
-  roomListEl.innerHTML = buildGoogleUsersRowsHtml('room');
+  roomListEl.innerHTML = buildGroupedGoogleUsersHtml('room');
  }
 }
-
-document.getElementById('toggleGoogleInvitePanelBtn').onclick = () => {
- const panel = document.getElementById('roomGoogleInvitePanel');
- panel.hidden = !panel.hidden;
- if(!panel.hidden) renderGoogleInviteLists();
-};
-
-document.getElementById('closeGoogleInvitePanelBtn').onclick = () => {
- document.getElementById('roomGoogleInvitePanel').hidden = true;
-};
 
 document.getElementById('roomGoogleUsersList').addEventListener('click', async (e) => {
  const btn = e.target.closest('[data-invite-uid]');
@@ -2393,10 +2542,11 @@ document.getElementById('roomGoogleUsersList').addEventListener('click', async (
 });
 
 // =========================================================================
-// 2A. GARANTIA DE VISIBILIDADE DO MENU, ATALHO "AO VIVO" E CRONÔMETRO
+// 2A. GARANTIA DE VISIBILIDADE DO MENU, CONVIDAR, AO VIVO E CRONÔMETRO
 // =========================================================================
 function keepFloatingHudVisible(){
  const menuBtn = document.getElementById('openDrawerBtn');
+ const inviteBtn = document.getElementById('openInviteDrawerBtn');
  const liveWidget = document.getElementById('floatingLiveWidget');
  const timerBox = document.getElementById('floatingTimer');
  const notifWrap = document.getElementById('notifOverlay');
@@ -2411,6 +2561,13 @@ function keepFloatingHudVisible(){
  menuBtn.style.visibility = 'visible';
  menuBtn.style.opacity = '1';
  menuBtn.style.transform = `translate3d(0, ${offsetY}px, 0)`;
+
+ if(inviteBtn){
+  inviteBtn.style.display = 'inline-flex';
+  inviteBtn.style.visibility = 'visible';
+  inviteBtn.style.opacity = '1';
+  inviteBtn.style.transform = `translate3d(0, ${offsetY}px, 0)`;
+ }
 
  if(liveWidget){
   liveWidget.style.display = 'block';
@@ -2553,7 +2710,6 @@ let activeGameInput = null;
 let isUpperCase = false;
 let longPressTimer = null;
 let longPressTriggered = false;
-let activePressKeyEl = null;
 
 function formatCharByCase(ch){
  if(!ch) return '';
@@ -2573,7 +2729,6 @@ function hideAccentPopup(){
  clearTimeout(longPressTimer);
  longPressTimer = null;
  longPressTriggered = false;
- activePressKeyEl = null;
  gkbAccentPopup.hidden = true;
  gkbAccentPopup.innerHTML = '';
 }
@@ -2746,7 +2901,6 @@ gameKeyboard.addEventListener('pointerdown', (e) => {
  if(base && PT_BR_VARIANTS[base]){
   clearTimeout(longPressTimer);
   longPressTriggered = false;
-  activePressKeyEl = keyEl;
   longPressTimer = setTimeout(() => {
    longPressTriggered = true;
    showAccentPopupForKey(keyEl, base);
@@ -3473,6 +3627,7 @@ async function enterRoom(rawCode){
 
  unsubMembers = onSnapshot(collection(db, 'salas', code, 'jogadores'), (colSnap)=>{
   roomMembers = colSnap.docs.map(d=>d.data());
+  recordPlayedWithMembers(roomMembers);
   renderOnlineUI();
   renderLiveFloatingWidget();
   renderCompetitors();
@@ -3504,7 +3659,7 @@ async function leaveRoom(){
  roomData = null;
  roomMembers = [];
  isWaitingForOthers = false;
- document.getElementById('roomGoogleInvitePanel').hidden = true;
+ closeInviteDrawer();
  hideGameKeyboard();
  hideCollectiveModal();
  hideRoundWaitingOverlay();
@@ -3602,6 +3757,7 @@ function renderOnlineUI(){
  }
 
  document.getElementById('activeRoomCode').textContent = currentRoomCode;
+ document.getElementById('drawerInviteRoomCode').textContent = currentRoomCode;
  document.getElementById('roleLabel').textContent = isHost()
   ? '👑 Você é o anfitrião (sorteia letras, edita categorias e controla o tempo)'
   : `🎮 Conectado na sala de ${roomData.hostName || 'Anfitrião'} (letra e tempo sincronizados)`;
@@ -3789,6 +3945,7 @@ const drawnLetterEl=document.getElementById('drawnLetter'), drawTitleEl=document
 const sideDrawer=document.getElementById('sideDrawer'), drawerBackdrop=document.getElementById('drawerBackdrop'), openDrawerBtn=document.getElementById('openDrawerBtn');
 
 function openDrawer(tabName){
+ closeInviteDrawer();
  if(tabName)selectTab(tabName);
  sideDrawer.classList.add('open');
  drawerBackdrop.classList.add('open');
@@ -3801,10 +3958,17 @@ function openDrawer(tabName){
 
 function closeDrawer(){
  sideDrawer.classList.remove('open');
- drawerBackdrop.classList.remove('open');
  sideDrawer.setAttribute('aria-hidden','true');
  openDrawerBtn.setAttribute('aria-expanded','false');
+ if(!inviteDrawer.classList.contains('open')){
+  drawerBackdrop.classList.remove('open');
+ }
 }
+
+drawerBackdrop.onclick=()=>{
+ closeDrawer();
+ closeInviteDrawer();
+};
 
 function selectTab(tabName){
  document.querySelectorAll('.drawer-tab').forEach(btn=>{
@@ -3821,7 +3985,6 @@ function selectTab(tabName){
 
 openDrawerBtn.onclick=()=>openDrawer();
 document.getElementById('closeDrawerBtn').onclick=closeDrawer;
-drawerBackdrop.onclick=closeDrawer;
 document.querySelectorAll('.drawer-tab').forEach(btn=>{
  btn.onclick=()=>selectTab(btn.dataset.tab);
 });
@@ -4770,12 +4933,14 @@ document.getElementById('resetAllBtn').onclick=async ()=>{
  const keepDur = state.defaultDurationSec;
  const keepNick = state.nickname;
  const keepRoom = state.lastRoomCode;
+ const keepPlayed = state.playedWithUids;
  state=createInitialState();
  state.keyboardMode = keepMode;
  state.scoringMode = keepScoring;
  state.defaultDurationSec = keepDur;
  state.nickname = keepNick;
  state.lastRoomCode = keepRoom;
+ state.playedWithUids = keepPlayed;
  persist();
  remaining = state.defaultDurationSec;
  showTimer();
