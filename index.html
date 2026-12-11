@@ -109,18 +109,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
  padding:12px 14px;
  margin-top:12px;
 }
-.invite-banner-box{
- background:linear-gradient(135deg,#eef3ff 0%,#f8faff 100%);
- border:1.5px solid #93c5fd;
- border-radius:15px;
- padding:12px 14px;
- margin-bottom:12px;
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:10px;
- flex-wrap:wrap;
-}
 .invite-group-title{
  display:flex;
  align-items:center;
@@ -756,24 +744,27 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .notif-card.type-start{border-color:#16834a;background:linear-gradient(135deg,#edfcf3 0%,#ffffff 65%)}
 .notif-card.type-end{border-color:#dc2626;background:linear-gradient(135deg,#fff2f2 0%,#ffffff 65%);animation:notifCardPop .36s ease}
 .notif-card.type-warn{border-color:#d97706;background:linear-gradient(135deg,#fffbeb 0%,#ffffff 65%);animation:notifCardPop .36s ease}
+.notif-card.type-invite{border-color:#2563eb;background:linear-gradient(135deg,#eff6ff 0%,#ffffff 70%);animation:notifCardPop .36s ease}
 @keyframes notifCardPop{
  0%,100%{transform:translateY(0)}
  25%{transform:translateY(3px) translateX(-4px)}
  55%{transform:translateY(3px) translateX(4px)}
  80%{transform:translateY(2px) translateX(-2px)}
 }
-.notif-row{display:flex;align-items:center;gap:12px}
+.notif-row{display:flex;align-items:flex-start;gap:12px}
 .notif-badge{flex-shrink:0;min-width:48px;height:48px;padding:0 8px;border-radius:14px;display:grid;place-items:center;font-weight:950;font-size:24px;line-height:1}
 .type-letter .notif-badge{background:#dbe6ff;color:#1d40af}
 .type-start .notif-badge{background:#dcfce7;color:#15803d;font-size:15px;letter-spacing:.4px}
 .type-end .notif-badge{background:#fee2e2;color:#b91c1c;font-size:14px;letter-spacing:.3px}
 .type-warn .notif-badge{background:#fef3c7;color:#b45309;font-size:22px}
+.type-invite .notif-badge{background:#dbeafe;color:#1d40af;font-size:21px}
 .notif-main{flex:1;min-width:0}
 .notif-kicker{font-size:10px;font-weight:850;letter-spacing:.7px;text-transform:uppercase;margin-bottom:2px}
 .type-letter .notif-kicker{color:#2344a0}
 .type-start .notif-kicker{color:#15803d}
 .type-end .notif-kicker{color:#b91c1c}
 .type-warn .notif-kicker{color:#b45309}
+.type-invite .notif-kicker{color:#1d40af}
 .notif-title{font-size:15px;font-weight:850;color:var(--ink);margin:0;line-height:1.25}
 .notif-desc{font-size:12px;color:#475569;line-height:1.38;margin:3px 0 0}
 .notif-points-inline{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
@@ -781,6 +772,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .notif-pt-0{background:#fff0ef;color:#a32119}
 .notif-pt-5{background:#fff6df;color:#895900}
 .notif-pt-10{background:#e8f7ee;color:#11683b}
+.notif-invite-meta{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.notif-meta-tag{font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:7px;background:#e0e7ff;color:#1e3a8a}
+.notif-invite-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .notif-close-btn{flex-shrink:0;background:#f1f5f9;color:#334155;padding:6px 10px;font-size:12px;font-weight:800;border-radius:10px;align-self:flex-start}
 .notif-close-btn:hover{background:#e2e8f0;color:var(--ink)}
 .notif-bar-wrap{width:100%;height:3px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-top:9px}
@@ -789,6 +783,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .type-start .notif-bar{background:#16834a}
 .type-end .notif-bar{background:#dc2626}
 .type-warn .notif-bar{background:#d97706}
+.type-invite .notif-bar{background:#2563eb}
 
 /* =========================================================================
    OVERLAY EM TELA CHEIA: ESPERA DE FINALIZAÇÃO + NOTIFICAÇÃO PRÓXIMA RODADA
@@ -1541,6 +1536,11 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
      <span class="notif-pt-pill notif-pt-5">5 pts · Repetida</span>
      <span class="notif-pt-pill notif-pt-10">10 pts · Válida/Única</span>
     </div>
+    <div class="notif-invite-meta" id="notifInviteMeta" hidden></div>
+    <div class="notif-invite-actions" id="notifInviteActions" hidden>
+     <button class="primary small" id="notifAcceptInviteBtn" type="button">Entrar na sala</button>
+     <button class="ghost small" id="notifDeclineInviteBtn" type="button">Ignorar</button>
+    </div>
    </div>
    <button class="notif-close-btn" id="notifCloseBtn" type="button" aria-label="Fechar aviso">✕</button>
   </div>
@@ -1646,17 +1646,6 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
  </section>
 
  <section class="panel" id="stepLobbyBox" hidden>
-  <div class="invite-banner-box" id="lobbyIncomingInviteBox" hidden>
-   <div>
-    <div class="sub" style="margin-top:0;font-weight:800;color:#1d40af">✉️ CONVITE DE SALA</div>
-    <div style="font-weight:800;font-size:14px" id="lobbyInviteText">Alguém convidou você</div>
-   </div>
-   <div class="actions">
-    <button class="primary small" id="lobbyAcceptInviteBtn" type="button">Entrar na sala</button>
-    <button class="ghost small" id="lobbyDeclineInviteBtn" type="button">Ignorar</button>
-   </div>
-  </div>
-
   <div class="user-bar" style="padding-bottom:12px;border-bottom:1px solid var(--line)">
    <div class="user-info">
     <div class="avatar" id="lobbyUserAvatar">?</div>
@@ -1892,17 +1881,6 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
   </header>
 
   <section class="panel" id="onlinePanel">
-   <div class="invite-banner-box" id="gameIncomingInviteBox" hidden>
-    <div>
-     <div class="sub" style="margin-top:0;font-weight:800;color:#1d40af">✉️ CONVITE PARA OUTRA SALA</div>
-     <div style="font-weight:800;font-size:14px" id="gameInviteText">Alguém convidou você</div>
-    </div>
-    <div class="actions">
-     <button class="primary small" id="gameAcceptInviteBtn" type="button">Entrar na sala</button>
-     <button class="ghost small" id="gameDeclineInviteBtn" type="button">Ignorar</button>
-    </div>
-   </div>
-
    <div class="user-bar">
     <div class="user-info">
      <div class="avatar" id="userAvatar">?</div>
@@ -2033,7 +2011,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
  getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot,
- collection, serverTimestamp
+ collection, serverTimestamp, deleteField
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 // =========================================================================
@@ -2119,12 +2097,13 @@ function createInitialState(){
   answers:{},
   scores:{},
   history:[],
-  keyboardMode:'game', // 'game' | 'system'
-  scoringMode:'individual', // 'individual' | 'collective'
+  keyboardMode:'game',
+  scoringMode:'individual',
   defaultDurationSec:150,
   nickname:'',
   lastRoomCode:'',
-  playedWithUids:[]
+  playedWithUids:[],
+  dismissedInviteTokens:[]
  };
 }
 
@@ -2143,6 +2122,7 @@ state.defaultDurationSec = Number(state.defaultDurationSec) > 0 ? Number(state.d
 state.nickname = typeof state.nickname === 'string' ? state.nickname : '';
 state.lastRoomCode = typeof state.lastRoomCode === 'string' ? state.lastRoomCode : '';
 state.playedWithUids = Array.isArray(state.playedWithUids) ? state.playedWithUids : [];
+state.dismissedInviteTokens = Array.isArray(state.dismissedInviteTokens) ? state.dismissedInviteTokens : [];
 
 function persist(){localStorage.setItem(KEY,JSON.stringify(state))}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -2154,8 +2134,8 @@ let roomData = null;
 let roomMembers = [];
 let googleUsers = [];
 let activeInvite = null;
-let dismissedInviteKey = '';
-let sentInvitesMap = {}; // { [targetUid]: roomCode }
+let lastShownInviteToken = '';
+let sentInvitesMap = {};
 let unsubRoom = null;
 let unsubMembers = null;
 let unsubGoogleUsers = null;
@@ -2172,7 +2152,6 @@ let lastSubmittedGrandPts = 0;
 let waitingOverlayDismissedForRound = null;
 let allDoneTransitionScheduled = false;
 
-// Estado local da votação coletiva
 let collectiveActive = false;
 let collectiveCatIndex = 0;
 let collectiveRoundSessionKey = '';
@@ -2281,7 +2260,7 @@ async function recordPlayedWithMembers(membersList){
 }
 
 // =========================================================================
-// 2A-1. CONVIDAR PESSOAS CONECTADAS COM O GOOGLE (AMIGOS RECENTES + GLOBAL)
+// 2A-1. CONVIDAR PESSOAS CONECTADAS COM O GOOGLE + NOTIFICAÇÃO DE CONVITE
 // =========================================================================
 const inviteDrawer = document.getElementById('googleInviteDrawer');
 const openInviteDrawerBtn = document.getElementById('openInviteDrawerBtn');
@@ -2308,12 +2287,50 @@ function closeInviteDrawer(){
 openInviteDrawerBtn.addEventListener('click', openInviteDrawer);
 closeInviteDrawerBtn.addEventListener('click', closeInviteDrawer);
 
+function getInviteToken(inv){
+ if(!inv || typeof inv !== 'object') return '';
+ const code = String(inv.roomCode || '').trim().toUpperCase();
+ const from = String(inv.fromUid || inv.fromName || '').trim();
+ const ts = String(inv.sentAt || inv.id || '').trim();
+ return `${code}|${from}|${ts}`;
+}
+
 function isUserRecentlyOnline(u){
  if(!u) return false;
  if(u.uid === currentUser?.uid) return true;
  if(u.online === false) return false;
  if(!u.lastSeenMs) return true;
  return (Date.now() - Number(u.lastSeenMs)) < 180000;
+}
+
+async function enrichInviteWithRoomInfo(inv){
+ if(!inv || !inv.roomCode) return null;
+ const code = String(inv.roomCode).trim().toUpperCase();
+ let info = {
+  roomCode: code,
+  fromUid: inv.fromUid || '',
+  fromName: inv.fromName || 'Jogador',
+  sentAt: inv.sentAt || '',
+  hostName: inv.hostName || inv.fromName || 'Anfitrião',
+  roundNumber: Number(inv.roundNumber || 1),
+  letter: String(inv.letter || '').trim().toUpperCase(),
+  scoringMode: inv.scoringMode === 'collective' ? 'Coletivo' : 'Individual',
+  categoriesCount: Number(inv.categoriesCount || 10)
+ };
+ if(db && code){
+  try{
+   const snap = await getDoc(doc(db, 'salas', code));
+   if(snap.exists()){
+    const rd = snap.data();
+    info.hostName = rd.hostName || info.hostName;
+    info.roundNumber = Number(rd.roundNumber || info.roundNumber || 1);
+    info.letter = String(rd.letter || '').trim().toUpperCase();
+    info.scoringMode = rd.scoringMode === 'collective' ? 'Coletivo' : 'Individual';
+    info.categoriesCount = Array.isArray(rd.categories) ? rd.categories.length : info.categoriesCount;
+   }
+  }catch(e){}
+ }
+ return info;
 }
 
 function startGoogleDirectoryListeners(){
@@ -2330,7 +2347,7 @@ function startGoogleDirectoryListeners(){
   console.error('Erro ao ouvir usuários Google:', err);
  });
 
- unsubMyUserDoc = onSnapshot(doc(db, 'usuarios', currentUser.uid), (snap) => {
+ unsubMyUserDoc = onSnapshot(doc(db, 'usuarios', currentUser.uid), async (snap) => {
   if(!snap.exists()) return;
   const data = snap.data();
   if(Array.isArray(data.playedWithUids)){
@@ -2341,16 +2358,30 @@ function startGoogleDirectoryListeners(){
     renderGoogleInviteLists();
    }
   }
+
   const inv = data.pendingInvite;
-  if(inv && inv.roomCode && inv.roomCode !== currentRoomCode){
-   const invKey = `${inv.roomCode}_${inv.sentAt || ''}`;
-   if(invKey !== dismissedInviteKey){
-    activeInvite = inv;
-   }
-  } else {
+  if(!inv || typeof inv !== 'object' || !inv.roomCode || String(inv.roomCode).trim().toUpperCase() === currentRoomCode){
    activeInvite = null;
+   if(notifCard.classList.contains('type-invite')){
+    hideBannerNotification();
+   }
+   return;
   }
-  renderIncomingInviteBanners();
+
+  const token = getInviteToken(inv);
+  if(state.dismissedInviteTokens.includes(token)){
+   activeInvite = null;
+   return;
+  }
+
+  const enriched = await enrichInviteWithRoomInfo(inv);
+  if(!enriched) return;
+  activeInvite = enriched;
+
+  if(lastShownInviteToken !== token){
+   lastShownInviteToken = token;
+   showInviteTopNotification(enriched);
+  }
  });
 }
 
@@ -2359,52 +2390,59 @@ function stopGoogleDirectoryListeners(){
  if(unsubMyUserDoc){ unsubMyUserDoc(); unsubMyUserDoc = null; }
  googleUsers = [];
  activeInvite = null;
- renderIncomingInviteBanners();
+ lastShownInviteToken = '';
+ if(notifCard.classList.contains('type-invite')){
+  hideBannerNotification();
+ }
  renderGoogleInviteLists();
 }
 
-function renderIncomingInviteBanners(){
- const lobbyBox = document.getElementById('lobbyIncomingInviteBox');
- const gameBox = document.getElementById('gameIncomingInviteBox');
- const hasInv = Boolean(currentUser && activeInvite && activeInvite.roomCode && activeInvite.roomCode !== currentRoomCode);
-
- const text = hasInv
-  ? `${activeInvite.fromName || 'Um jogador'} convidou você para a sala ${activeInvite.roomCode}`
-  : '';
-
- if(lobbyBox){
-  lobbyBox.hidden = !hasInv;
-  if(hasInv) document.getElementById('lobbyInviteText').textContent = text;
- }
- if(gameBox){
-  gameBox.hidden = !hasInv;
-  if(hasInv) document.getElementById('gameInviteText').textContent = text;
- }
-}
-
 async function acceptIncomingInvite(){
- if(!activeInvite || !activeInvite.roomCode) return;
- const targetCode = activeInvite.roomCode;
- const myUid = currentUser.uid;
+ const target = activeInvite;
+ if(!target || !target.roomCode) return;
+ const targetCode = String(target.roomCode).trim().toUpperCase();
+ const token = getInviteToken(target);
+ if(token && !state.dismissedInviteTokens.includes(token)){
+  state.dismissedInviteTokens = [...state.dismissedInviteTokens.slice(-30), token];
+  persist();
+ }
  activeInvite = null;
- renderIncomingInviteBanners();
- await updateDoc(doc(db, 'usuarios', myUid), { pendingInvite: null }).catch(() => {});
+ hideBannerNotification();
+
+ if(currentUser && db){
+  await updateDoc(doc(db, 'usuarios', currentUser.uid), { pendingInvite: deleteField() }).catch(() => {});
+ }
  await enterRoom(targetCode);
 }
 
 async function declineIncomingInvite(){
- if(!activeInvite || !currentUser) return;
- dismissedInviteKey = `${activeInvite.roomCode}_${activeInvite.sentAt || ''}`;
- const myUid = currentUser.uid;
+ const target = activeInvite;
  activeInvite = null;
- renderIncomingInviteBanners();
- await updateDoc(doc(db, 'usuarios', myUid), { pendingInvite: null }).catch(() => {});
+ if(notifCard.classList.contains('type-invite')){
+  hideBannerNotification();
+ }
+
+ if(target){
+  const token = getInviteToken(target);
+  if(token && !state.dismissedInviteTokens.includes(token)){
+   state.dismissedInviteTokens = [...state.dismissedInviteTokens.slice(-30), token];
+   persist();
+  }
+ }
+
+ if(currentUser && db){
+  try{
+   await updateDoc(doc(db, 'usuarios', currentUser.uid), { pendingInvite: deleteField() });
+  }catch(e){
+   try{
+    await setDoc(doc(db, 'usuarios', currentUser.uid), { pendingInvite: null }, { merge: true });
+   }catch(_){}
+  }
+ }
 }
 
-document.getElementById('lobbyAcceptInviteBtn').onclick = acceptIncomingInvite;
-document.getElementById('gameAcceptInviteBtn').onclick = acceptIncomingInvite;
-document.getElementById('lobbyDeclineInviteBtn').onclick = declineIncomingInvite;
-document.getElementById('gameDeclineInviteBtn').onclick = declineIncomingInvite;
+document.getElementById('notifAcceptInviteBtn').onclick = acceptIncomingInvite;
+document.getElementById('notifDeclineInviteBtn').onclick = declineIncomingInvite;
 
 async function inviteGoogleUser(targetUser){
  if(!isGoogleAccount() || !targetUser?.uid) return;
@@ -2422,6 +2460,11 @@ async function inviteGoogleUser(targetUser){
     roomCode: targetRoom,
     fromUid: currentUser.uid,
     fromName: getActiveDisplayName(),
+    hostName: roomData?.hostName || getActiveDisplayName(),
+    roundNumber: Number(roomData?.roundNumber || currentRoundNum || 1),
+    letter: String(roomData?.letter || state.letter || '').trim().toUpperCase(),
+    scoringMode: roomData?.scoringMode || state.scoringMode || 'individual',
+    categoriesCount: Array.isArray(roomData?.categories) ? roomData.categories.length : state.categories.length,
     sentAt
    },
    updatedAt: serverTimestamp()
@@ -2649,14 +2692,12 @@ function updateScreenRouting(){
   } else {
    av.textContent = activeName.charAt(0).toUpperCase();
   }
-  renderIncomingInviteBanners();
   renderGoogleInviteLists();
   return;
  }
 
  entryScreen.hidden = true;
  gameScreen.hidden = false;
- renderIncomingInviteBanners();
  renderGoogleInviteLists();
  keepFloatingHudVisible();
 }
@@ -3031,7 +3072,7 @@ document.getElementById('btnScoreIndividual').addEventListener('click', async ()
 });
 
 // =========================================================================
-// 2D. CARDS DE NOTIFICAÇÃO NO TOPO + SONS POR TIPO
+// 2D. CARDS DE NOTIFICAÇÃO NO TOPO + SONS POR TIPO + CONVITE DE SALA
 // =========================================================================
 const notifOverlay = document.getElementById('notifOverlay');
 const notifCard = document.getElementById('notifCard');
@@ -3040,6 +3081,8 @@ const notifKicker = document.getElementById('notifKicker');
 const notifTitle = document.getElementById('notifTitle');
 const notifDesc = document.getElementById('notifDesc');
 const notifPointsBox = document.getElementById('notifPointsBox');
+const notifInviteMeta = document.getElementById('notifInviteMeta');
+const notifInviteActions = document.getElementById('notifInviteActions');
 const notifBar = document.getElementById('notifBar');
 const notifCloseBtn = document.getElementById('notifCloseBtn');
 let notifAutoCloseTimer = null;
@@ -3074,8 +3117,10 @@ function showBannerNotification(type, letterValue, durationMs = 4500, customTitl
  clearTimeout(notifAutoCloseTimer);
  const ltr = String(letterValue || state.letter || state.drawnLetter || '').trim().toUpperCase();
 
- notifCard.classList.remove('type-letter','type-start','type-end','type-warn');
+ notifCard.classList.remove('type-letter','type-start','type-end','type-warn','type-invite');
  notifPointsBox.hidden = true;
+ notifInviteMeta.hidden = true;
+ notifInviteActions.hidden = true;
 
  if(type === 'warn'){
   notifCard.classList.add('type-warn');
@@ -3132,12 +3177,60 @@ function showBannerNotification(type, letterValue, durationMs = 4500, customTitl
  }, durationMs);
 }
 
+function showInviteTopNotification(inv){
+ clearTimeout(notifAutoCloseTimer);
+ notifCard.classList.remove('type-letter','type-start','type-end','type-warn','type-invite');
+ notifCard.classList.add('type-invite');
+ notifPointsBox.hidden = true;
+ notifInviteMeta.hidden = false;
+ notifInviteActions.hidden = false;
+
+ notifKicker.textContent = '✉️ CONVITE DE SALA';
+ notifBadge.textContent = inv.roomCode || 'SAL';
+ notifTitle.textContent = `${inv.fromName || 'Alguém'} convidou você`;
+ notifDesc.textContent = `Anfitrião: ${inv.hostName || inv.fromName || 'Anfitrião'}`;
+
+ const letraTxt = inv.letter ? `Letra: ${inv.letter}` : 'Letra: Aguardando';
+ notifInviteMeta.innerHTML = `
+  <span class="notif-meta-tag">Sala ${esc(inv.roomCode)}</span>
+  <span class="notif-meta-tag">Rodada ${esc(inv.roundNumber || 1)}</span>
+  <span class="notif-meta-tag">${esc(letraTxt)}</span>
+  <span class="notif-meta-tag">Modo ${esc(inv.scoringMode || 'Individual')}</span>
+  <span class="notif-meta-tag">${esc(inv.categoriesCount || 10)} categorias</span>
+ `;
+
+ playCue('letter');
+ try{if(navigator.vibrate)navigator.vibrate([140,80,140])}catch(e){}
+
+ const durationMs = 12000;
+ notifBar.style.transition = 'none';
+ notifBar.style.transform = 'scaleX(1)';
+ notifOverlay.classList.add('open');
+
+ requestAnimationFrame(()=>{
+  requestAnimationFrame(()=>{
+   notifBar.style.transition = `transform ${durationMs}ms linear`;
+   notifBar.style.transform = 'scaleX(0)';
+  });
+ });
+
+ notifAutoCloseTimer = setTimeout(()=>{
+  hideBannerNotification();
+ }, durationMs);
+}
+
 function hideBannerNotification(){
  clearTimeout(notifAutoCloseTimer);
  notifOverlay.classList.remove('open');
 }
 
-notifCloseBtn.addEventListener('click', hideBannerNotification);
+notifCloseBtn.addEventListener('click', async () => {
+ if(notifCard.classList.contains('type-invite')){
+  await declineIncomingInvite();
+ } else {
+  hideBannerNotification();
+ }
+});
 
 async function broadcastRoomNotification(type, letterValue){
  const ltr = String(letterValue || state.letter || state.drawnLetter || '').trim().toUpperCase();
@@ -3577,9 +3670,9 @@ async function enterRoom(rawCode){
  url.searchParams.set('sala', code);
  window.history.replaceState({}, '', url);
 
- await updateDoc(doc(db, 'usuarios', currentUser.uid), { pendingInvite: null }).catch(() => {});
+ await updateDoc(doc(db, 'usuarios', currentUser.uid), { pendingInvite: deleteField() }).catch(() => {});
  activeInvite = null;
- renderIncomingInviteBanners();
+ if(notifCard.classList.contains('type-invite')) hideBannerNotification();
 
  await setDoc(doc(db, 'salas', code, 'jogadores', currentUser.uid), {
   uid: currentUser.uid,
@@ -4934,6 +5027,7 @@ document.getElementById('resetAllBtn').onclick=async ()=>{
  const keepNick = state.nickname;
  const keepRoom = state.lastRoomCode;
  const keepPlayed = state.playedWithUids;
+ const keepDismissed = state.dismissedInviteTokens;
  state=createInitialState();
  state.keyboardMode = keepMode;
  state.scoringMode = keepScoring;
@@ -4941,6 +5035,7 @@ document.getElementById('resetAllBtn').onclick=async ()=>{
  state.nickname = keepNick;
  state.lastRoomCode = keepRoom;
  state.playedWithUids = keepPlayed;
+ state.dismissedInviteTokens = keepDismissed;
  persist();
  remaining = state.defaultDurationSec;
  showTimer();
