@@ -101,14 +101,24 @@
 
   .brand p {
     font-size: 12px;
-    opacity: 0.9;
+    opacity: 0.92;
   }
 
   .header-actions {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     flex-wrap: wrap;
+  }
+
+  .action-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.16);
   }
 
   /* Auth & Room Bar */
@@ -330,24 +340,56 @@
     position: relative;
     overflow: hidden;
     margin-bottom: 18px;
+    border: 2px solid rgba(255, 255, 255, 0.14);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .roulette-box.has-letter {
+    border-color: rgba(253, 224, 71, 0.55);
+    box-shadow: 0 14px 28px rgba(30, 27, 75, 0.45);
+  }
+
+  .roulette-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .round-pill {
+    background: rgba(253, 224, 71, 0.18);
+    color: #fde047;
+    border: 1px solid rgba(253, 224, 71, 0.35);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
   }
 
   .letter-display {
     font-family: 'Fredoka', sans-serif;
     font-size: 76px;
     line-height: 1;
-    color: #fde047;
+    color: #94a3b8;
     text-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
-    margin: 8px 0 14px;
-    min-height: 80px;
+    margin: 10px 0 14px;
+    min-height: 82px;
     display: flex;
     align-items: center;
     justify-content: center;
+    transition: color 0.2s ease, transform 0.2s ease;
+  }
+
+  .roulette-box.has-letter .letter-display {
+    color: #fde047;
+    transform: scale(1.03);
   }
 
   .letter-display.spinning {
     animation: pulseSpin 0.12s infinite alternate;
-    color: #38bdf8;
+    color: #38bdf8 !important;
   }
 
   @keyframes pulseSpin {
@@ -403,16 +445,26 @@
   /* Categories Grid */
   .categories-list {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+    gap: 10px;
   }
 
   .category-item {
     background: var(--surface);
     border: 2px solid var(--border);
     border-radius: var(--radius-md);
-    padding: 12px;
-    transition: all 0.2s ease;
+    padding: 10px 12px;
+    transition: all 0.18s ease;
+  }
+
+  .category-item.filled-valid {
+    border-color: rgba(16, 185, 129, 0.55);
+    background: #f6fef9;
+  }
+
+  .category-item.filled-invalid {
+    border-color: rgba(239, 68, 68, 0.55);
+    background: #fff8f8;
   }
 
   .category-item.focused-cat {
@@ -425,14 +477,33 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
     gap: 8px;
   }
 
   .category-name {
     font-weight: 800;
-    font-size: 15px;
+    font-size: 14px;
     color: var(--text-main);
+  }
+
+  .cat-status-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: #475569;
+  }
+
+  .cat-status-badge.ok {
+    background: #dcfce7;
+    color: #15803d;
+  }
+
+  .cat-status-badge.warn {
+    background: #fee2e2;
+    color: #b91c1c;
   }
 
   .word-input-row {
@@ -443,7 +514,7 @@
 
   .word-input {
     flex: 1;
-    padding: 9px 11px !important;
+    padding: 8px 10px !important;
     font-size: 14px !important;
     border-radius: var(--radius-sm) !important;
   }
@@ -460,19 +531,20 @@
   .score-toggle-group {
     display: flex;
     gap: 4px;
-    margin-top: 8px;
+    margin-top: 6px;
   }
 
   .score-btn {
     flex: 1;
-    padding: 5px 0;
+    padding: 4px 0;
     border-radius: 6px;
     border: 1.5px solid var(--border);
     background: #fff;
     font-weight: 800;
-    font-size: 12px;
+    font-size: 11px;
     cursor: pointer;
     color: var(--text-muted);
+    transition: all 0.15s ease;
   }
 
   .score-btn.active-0 { background: #fee2e2; border-color: #ef4444; color: #b91c1c; }
@@ -556,7 +628,7 @@
 
   .ck-key {
     flex: 1;
-    max-width: 44px;
+    max-width: 46px;
     height: 42px;
     border-radius: 8px;
     border: none;
@@ -580,9 +652,15 @@
 
   .ck-key.wide {
     flex: 1.5;
-    max-width: 72px;
+    max-width: 74px;
     font-size: 12px;
     background: #475569;
+  }
+
+  .ck-key.shift-active {
+    background: #4f46e5;
+    color: #fde047;
+    box-shadow: 0 3px 0 #312e81;
   }
 
   .ck-key.space {
@@ -672,7 +750,7 @@
 
   .floating-timer.minimized {
     min-width: auto;
-    padding: 9px 13px;
+    padding: 9px 14px;
     border-radius: 999px;
   }
 
@@ -706,18 +784,47 @@
     place-items: center;
   }
 
+  .timer-clock-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 4px 0 8px;
+  }
+
+  .timer-mini-state {
+    display: none;
+    font-size: 12px;
+    line-height: 1;
+  }
+
+  .floating-timer.minimized .timer-mini-state {
+    display: inline-flex;
+    align-items: center;
+  }
+
   .timer-clock {
     font-family: 'Fredoka', sans-serif;
     font-size: 28px;
     line-height: 1.05;
     text-align: center;
     color: #38bdf8;
-    margin: 4px 0 8px;
+  }
+
+  .floating-timer.warning-pulse .timer-clock {
+    color: #fbbf24;
+  }
+
+  .floating-timer.expired-pulse .timer-clock {
+    color: #fca5a5;
+  }
+
+  .floating-timer.minimized .timer-clock-wrap {
+    margin: 0;
   }
 
   .floating-timer.minimized .timer-clock {
     font-size: 16px;
-    margin: 0;
   }
 
   .floating-timer.minimized .timer-body-controls,
@@ -849,11 +956,16 @@
 
   .chart-container {
     width: 100%;
-    overflow-x: auto;
     background: var(--surface);
     border-radius: var(--radius-md);
     padding: 12px;
     border: 1px solid var(--border);
+  }
+
+  #scoreChartSvg {
+    width: 100%;
+    height: auto;
+    display: block;
   }
 
   /* Modals */
@@ -1003,15 +1115,28 @@
   }
 
   @media (max-width: 640px) {
+    body {
+      padding: 12px;
+      padding-bottom: 120px;
+    }
     .nav-tabs {
       grid-template-columns: repeat(2, 1fr);
     }
     .letter-display {
       font-size: 62px;
+      min-height: 68px;
+    }
+    .custom-keyboard-panel {
+      padding: 10px 8px;
+    }
+    .ck-row {
+      gap: 3px;
     }
     .ck-key {
-      height: 38px;
+      max-width: none;
+      height: 40px;
       font-size: 14px;
+      border-radius: 7px;
     }
   }
 </style>
@@ -1030,10 +1155,14 @@
       </div>
     </div>
     <div class="header-actions">
-      <button class="btn btn-warning btn-sm" id="stopRoundBtn">🛑 STOP!</button>
-      <button class="btn btn-success btn-sm" id="finishRoundBtn">✅ Encerrar Rodada</button>
-      <button class="btn btn-ghost btn-sm" id="soundToggleBtn" title="Som">🔊 Som</button>
-      <button class="btn btn-ghost btn-sm" id="settingsBtn">⚙️ Config</button>
+      <div class="action-group" aria-label="Ações da rodada">
+        <button class="btn btn-warning btn-sm" id="stopRoundBtn">🛑 STOP!</button>
+        <button class="btn btn-success btn-sm" id="finishRoundBtn">✅ Encerrar Rodada</button>
+      </div>
+      <div class="action-group" aria-label="Utilidades">
+        <button class="btn btn-ghost btn-sm" id="soundToggleBtn" title="Som">🔊 Som</button>
+        <button class="btn btn-ghost btn-sm" id="settingsBtn">⚙️ Config</button>
+      </div>
     </div>
   </header>
 
@@ -1073,9 +1202,12 @@
   <!-- TAB 1: GAME -->
   <section class="tab-panel active" id="gameTab">
     <!-- Letter Roulette -->
-    <div class="roulette-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <span style="font-size:12px; font-weight:800; letter-spacing:0.6px; opacity:0.85;">SORTEIO DA LETRA</span>
+    <div class="roulette-box" id="rouletteBox">
+      <div class="roulette-meta">
+        <div class="row-gap" style="gap:6px;">
+          <span style="font-size:12px; font-weight:800; letter-spacing:0.6px; opacity:0.88;">SORTEIO DA LETRA</span>
+          <span class="round-pill" id="rouletteRoundBadge">RODADA #1</span>
+        </div>
         <label style="font-size:12px; display:flex; align-items:center; gap:6px; cursor:pointer;">
           <input type="checkbox" id="excludeHardLettersCheck">
           Excluir difíceis (Y, K, W, X, Z)
@@ -1202,7 +1334,10 @@
     <span class="timer-label" id="timerStatusLabel">⏱️ Tempo</span>
     <button class="timer-min-btn" id="timerMinBtn" title="Minimizar/Expandir">_</button>
   </div>
-  <div class="timer-clock" id="timerClockDisplay">01:00</div>
+  <div class="timer-clock-wrap">
+    <span class="timer-mini-state" id="timerMiniStateIcon" aria-hidden="true">⏸</span>
+    <div class="timer-clock" id="timerClockDisplay">01:00</div>
+  </div>
   <div class="timer-body-controls">
     <div class="timer-controls-row" style="margin-bottom: 6px;">
       <button class="timer-btn timer-adj-btn" id="timerSub15" type="button">-15</button>
@@ -1330,7 +1465,6 @@
     setDoc,
     getDoc,
     updateDoc,
-    deleteDoc,
     collection,
     onSnapshot,
     serverTimestamp
@@ -1534,6 +1668,8 @@
     const modeText = state.settings.scoringMode === "collective" ? "Modo Coletivo" : "Modo Individual";
     const sub = document.getElementById("headerSubtitle");
     if (sub) sub.textContent = `Rodada #${state.roundNumber} • ${modeText}`;
+    const roundBadge = document.getElementById("rouletteRoundBadge");
+    if (roundBadge) roundBadge.textContent = `RODADA #${state.roundNumber}`;
     const modeLbl = document.getElementById("scoringModeLabel");
     if (modeLbl) modeLbl.textContent = modeText;
     const soundBtn = document.getElementById("soundToggleBtn");
@@ -1600,6 +1736,10 @@
 
   function renderUsedLetters() {
     const grid = document.getElementById("usedLettersGrid");
+    const box = document.getElementById("rouletteBox");
+    if (box) {
+      box.classList.toggle("has-letter", Boolean(state.currentLetter));
+    }
     if (!grid) return;
     grid.innerHTML = "";
     ALL_LETTERS.forEach(l => {
@@ -1783,19 +1923,30 @@
 
     state.categories.forEach((cat) => {
       const item = document.createElement("div");
-      item.className = "category-item" + (cat === focusedCategory ? " focused-cat" : "");
-      item.dataset.category = cat;
-
       const word = state.answers[cat] || "";
       const hasWord = word.trim().length > 0;
       const validStart = isValidStartingLetter(word);
       const currentScore = Number.isFinite(Number(state.scores[cat])) ? Number(state.scores[cat]) : (hasWord ? 10 : 0);
 
+      item.className = "category-item";
+      if (cat === focusedCategory) item.classList.add("focused-cat");
+      if (hasWord && state.currentLetter) {
+        item.classList.add(validStart ? "filled-valid" : "filled-invalid");
+      }
+      item.dataset.category = cat;
+
+      const statusText = !hasWord
+        ? "Vazio"
+        : (state.currentLetter && !validStart ? `⚠ ${state.currentLetter}` : "✓ OK");
+      const statusClass = !hasWord
+        ? "cat-status-badge"
+        : (state.currentLetter && !validStart ? "cat-status-badge warn" : "cat-status-badge ok");
+
       const header = document.createElement("div");
       header.className = "category-header";
       header.innerHTML = `
         <span class="category-name">${escapeHtml(cat)}</span>
-        <span class="muted" style="font-size:11px;">${hasWord ? (validStart ? "✓ OK" : "⚠ Letra") : "Vazio"}</span>
+        <span class="${statusClass}">${statusText}</span>
       `;
 
       const row = document.createElement("div");
@@ -1940,6 +2091,7 @@
 
         if (k === "SHIFT") {
           btn.classList.add("wide");
+          if (isUppercase) btn.classList.add("shift-active");
           btn.textContent = isUppercase ? "⇧ ABC" : "⇩ abc";
           btn.addEventListener("click", () => {
             isUppercase = !isUppercase;
@@ -1970,7 +2122,7 @@
             let pressTimer = null;
             let longPressed = false;
 
-            const startPress = (e) => {
+            const startPress = () => {
               longPressed = false;
               pressTimer = setTimeout(() => {
                 longPressed = true;
@@ -1978,7 +2130,7 @@
               }, 380);
             };
 
-            const endPress = (e) => {
+            const endPress = () => {
               clearTimeout(pressTimer);
               if (!longPressed) {
                 insertCharIntoFocused(displayChar);
@@ -2076,6 +2228,7 @@
     const clockEl = document.getElementById("timerClockDisplay");
     const toggleBtn = document.getElementById("timerToggleBtn");
     const statusLbl = document.getElementById("timerStatusLabel");
+    const miniIcon = document.getElementById("timerMiniStateIcon");
     if (!timerEl || !clockEl) return;
 
     clockEl.textContent = formatClock(state.timerSeconds);
@@ -2088,6 +2241,12 @@
       if (state.timerSeconds <= 0) statusLbl.textContent = "⏰ Tempo Esgotado!";
       else if (state.timerRunning) statusLbl.textContent = "⏱️ Rodando";
       else statusLbl.textContent = "⏱️ Pausado";
+    }
+    if (miniIcon) {
+      if (state.timerSeconds <= 0) miniIcon.textContent = "⏰";
+      else if (state.timerSeconds <= 10) miniIcon.textContent = "⚠️";
+      else if (state.timerRunning) miniIcon.textContent = "▶";
+      else miniIcon.textContent = "⏸";
     }
   }
 
