@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Adedonha sem presença (2026-12-25): convite só por código/link da sala, sem heartbeat nem lista global. -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -107,75 +108,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .total{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--soft);border-radius:13px;margin:12px 0;font-weight:700}
 .total strong{font-size:22px;color:#2344a0}
 
-/* Convite Google */
-.invite-card{
- background:#f8faff;
- border:1.5px solid #c7d4f5;
- border-radius:15px;
- padding:12px 14px;
- margin-top:12px;
-}
-.invite-group-title{
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:8px;
- margin:12px 0 6px;
- font-size:12px;
- font-weight:850;
- text-transform:uppercase;
- letter-spacing:.5px;
- color:#2344a0;
-}
-.invite-group-title:first-child{
- margin-top:2px;
-}
-.invite-users-list{
- display:flex;
- flex-direction:column;
- gap:8px;
-}
-.invite-user-row{
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:10px;
- background:#fff;
- border:1px solid var(--line);
- border-radius:12px;
- padding:8px 10px;
-}
-.invite-user-left{
- display:flex;
- align-items:center;
- gap:9px;
- min-width:0;
-}
-.invite-user-name{
- font-size:13px;
- font-weight:800;
- color:var(--ink);
- overflow:hidden;
- text-overflow:ellipsis;
- white-space:nowrap;
-}
-.invite-user-sub{
- font-size:11px;
- color:var(--muted);
- overflow:hidden;
- text-overflow:ellipsis;
- white-space:nowrap;
-}
-.status-pill-mini{
- font-size:11px;
- font-weight:800;
- padding:4px 9px;
- border-radius:999px;
- flex-shrink:0;
-}
-.status-pill-mini.online{background:#e8f7ee;color:#11683b}
-.status-pill-mini.offline{background:#f1f5f9;color:#64748b}
-.status-pill-mini.in-room{background:var(--soft);color:#1d40af}
+/* Pronto no lobby + remover jogador (anfitrião) */
+.ready-tag{background:#e8f7ee;color:#11683b;font-size:10px;padding:2px 6px;border-radius:999px;font-weight:800}
+.member-remove-btn{background:#fff0ef;color:var(--danger);border-radius:999px;padding:1px 7px;font-size:11px;font-weight:900;line-height:1.5}
+.ready-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ready-btn.is-ready{background:#16834a;color:#fff}
 
 /* Edição de apelido no lobby */
 .lobby-name-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -486,7 +423,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 }
 .floating-menu-btn:active{transform:translate3d(0,var(--vv-offset-y,0px),0) scale(.96)}
 
-.floating-invite-btn{
+.floating-share-btn{
  position:fixed;
  top:calc(max(14px,env(safe-area-inset-top)) + 48px);
  right:14px;
@@ -509,7 +446,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
  transform:translate3d(0,0,0);
  transition:box-shadow .15s ease
 }
-.floating-invite-btn:active{transform:translate3d(0,var(--vv-offset-y,0px),0) scale(.96)}
+.floating-share-btn:active{transform:translate3d(0,var(--vv-offset-y,0px),0) scale(.96)}
 
 .floating-live-widget{
  position:fixed;
@@ -750,7 +687,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .notif-card.type-start{border-color:#16834a;background:linear-gradient(135deg,#edfcf3 0%,#ffffff 65%)}
 .notif-card.type-end{border-color:#dc2626;background:linear-gradient(135deg,#fff2f2 0%,#ffffff 65%);animation:notifCardPop .36s ease}
 .notif-card.type-warn{border-color:#d97706;background:linear-gradient(135deg,#fffbeb 0%,#ffffff 65%);animation:notifCardPop .36s ease}
-.notif-card.type-invite{border-color:#2563eb;background:linear-gradient(135deg,#eff6ff 0%,#ffffff 70%);animation:notifCardPop .36s ease}
 @keyframes notifCardPop{
  0%,100%{transform:translateY(0)}
  25%{transform:translateY(3px) translateX(-4px)}
@@ -763,14 +699,12 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .type-start .notif-badge{background:#dcfce7;color:#15803d;font-size:15px;letter-spacing:.4px}
 .type-end .notif-badge{background:#fee2e2;color:#b91c1c;font-size:14px;letter-spacing:.3px}
 .type-warn .notif-badge{background:#fef3c7;color:#b45309;font-size:22px}
-.type-invite .notif-badge{background:#dbeafe;color:#1d40af;font-size:21px}
 .notif-main{flex:1;min-width:0}
 .notif-kicker{font-size:10px;font-weight:850;letter-spacing:.7px;text-transform:uppercase;margin-bottom:2px}
 .type-letter .notif-kicker{color:#2344a0}
 .type-start .notif-kicker{color:#15803d}
 .type-end .notif-kicker{color:#b91c1c}
 .type-warn .notif-kicker{color:#b45309}
-.type-invite .notif-kicker{color:#1d40af}
 .notif-title{font-size:15px;font-weight:850;color:var(--ink);margin:0;line-height:1.25}
 .notif-desc{font-size:12px;color:#475569;line-height:1.38;margin:3px 0 0}
 .notif-points-inline{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
@@ -778,9 +712,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .notif-pt-0{background:#fff0ef;color:#a32119}
 .notif-pt-5{background:#fff6df;color:#895900}
 .notif-pt-10{background:#e8f7ee;color:#11683b}
-.notif-invite-meta{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
-.notif-meta-tag{font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:7px;background:#e0e7ff;color:#1e3a8a}
-.notif-invite-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .notif-close-btn{flex-shrink:0;background:#f1f5f9;color:#334155;padding:6px 10px;font-size:12px;font-weight:800;border-radius:10px;align-self:flex-start}
 .notif-close-btn:hover{background:#e2e8f0;color:var(--ink)}
 .notif-bar-wrap{width:100%;height:3px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-top:9px}
@@ -789,7 +720,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .type-start .notif-bar{background:#16834a}
 .type-end .notif-bar{background:#dc2626}
 .type-warn .notif-bar{background:#d97706}
-.type-invite .notif-bar{background:#2563eb}
 
 /* =========================================================================
    OVERLAY EM TELA CHEIA: ESPERA DE FINALIZAÇÃO + NOTIFICAÇÃO PRÓXIMA RODADA
@@ -1355,7 +1285,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
  main{padding-top:106px}
  .floating-timer{right:12px;top:max(12px,env(safe-area-inset-top));left:auto;width:198px;padding:9px 10px}
  .floating-menu-btn{left:12px;top:max(12px,env(safe-area-inset-top));padding:9px 14px;font-size:13px}
- .floating-invite-btn{right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 44px);padding:8px 13px;font-size:12px}
+ .floating-share-btn{right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 44px);padding:8px 13px;font-size:12px}
  .floating-live-widget{left:12px;top:calc(max(12px,env(safe-area-inset-top)) + 44px)}
  .ft-display{font-size:23px}
  .notif-badge{min-width:42px;height:42px;font-size:20px}
@@ -1417,30 +1347,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 }
 .side-drawer.open{transform:translateX(0)}
 
-/* =========================================================================
-   GAVETA LATERAL DIREITA DE CONVITE GOOGLE (DIREITA PARA ESQUERDA, 70% DA TELA)
-   ========================================================================= */
-.invite-drawer{
- position:fixed;
- top:0;
- bottom:0;
- right:0;
- width:70vw;
- max-width:680px;
- height:100dvh;
- background:var(--card);
- border-left:1px solid var(--line);
- border-radius:22px 0 0 22px;
- box-shadow:-12px 0 36px rgba(16,24,40,.24);
- z-index:101;
- transform:translateX(104%);
- transition:transform .26s cubic-bezier(.22,1,.36,1);
- display:flex;
- flex-direction:column;
- overflow:hidden;
-}
-.invite-drawer.open{transform:translateX(0)}
-
 .drawer-header{
  padding:max(14px,env(safe-area-inset-top)) 14px 10px;
  display:flex;
@@ -1486,21 +1392,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 }
 .drawer-section[hidden]{display:none}
 .reset-card{background:#fffafa;border:1px solid #f3c4c0;border-radius:14px;padding:14px;margin-top:16px}
-
-.online-pulse-dot{
- width:9px;
- height:9px;
- border-radius:50%;
- background:#16a34a;
- box-shadow:0 0 0 0 rgba(22,163,74,.7);
- flex-shrink:0;
- animation:livePulse 1.5s infinite;
-}
-@keyframes livePulse{
- 0%{transform:scale(.95);box-shadow:0 0 0 0 rgba(22,163,74,.75)}
- 70%{transform:scale(1.1);box-shadow:0 0 0 7px rgba(22,163,74,0)}
- 100%{transform:scale(.95);box-shadow:0 0 0 0 rgba(22,163,74,0)}
-}
 
 /* Análise e gráfico de linha + Aproveitamento por categorias */
 .stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
@@ -1646,11 +1537,6 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
      <span class="notif-pt-pill notif-pt-5">5 pts · Repetida</span>
      <span class="notif-pt-pill notif-pt-10">10 pts · Válida/Única</span>
     </div>
-    <div class="notif-invite-meta" id="notifInviteMeta" hidden></div>
-    <div class="notif-invite-actions" id="notifInviteActions" hidden>
-     <button class="primary small" id="notifAcceptInviteBtn" type="button">Entrar na sala</button>
-     <button class="ghost small" id="notifDeclineInviteBtn" type="button">Ignorar</button>
-    </div>
    </div>
    <button class="notif-close-btn" id="notifCloseBtn" type="button" aria-label="Fechar aviso">✕</button>
   </div>
@@ -1711,7 +1597,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
  <button class="fs-close-btn" id="fsCloseBtn" type="button" title="Fechar tela de espera" aria-label="Fechar">✕</button>
 
  <div class="fs-card" id="fsWaitingCard">
-  <div class="fs-kicker"><span class="online-pulse-dot"></span> RODADA ENVIADA</div>
+  <div class="fs-kicker">RODADA ENVIADA</div>
   <h2 class="fs-title" id="fsRoundTitle">Você concluiu a rodada!</h2>
   <p class="fs-sub" id="fsRoundSub">Aguardando os outros participantes terminarem de marcar as pontuações...</p>
 
@@ -1726,8 +1612,9 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
    </div>
   </div>
 
-  <div class="fs-players-title">Status dos participantes ao vivo</div>
+  <div class="fs-players-title">Status dos participantes da sala</div>
   <div class="fs-players-list" id="fsPlayersStatusList"></div>
+  <button class="secondary" id="fsForceNextBtn" type="button" hidden style="width:100%;padding:12px;margin-top:12px">Encerrar rodada mesmo assim (anfitrião)</button>
  </div>
 
  <div class="fs-card" id="fsAllDoneCard" hidden>
@@ -1811,14 +1698,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
    </div>
   </div>
 
-  <div class="invite-card">
-   <div class="section-head" style="margin-bottom:4px">
-    <h3>👥 Contas conectadas com o Google</h3>
-    <span class="sub" id="lobbyGoogleUsersCount">0</span>
-   </div>
-   <div class="sub">Veja quem já jogou com você (Amigos recentes) e demais contas conectadas (Global).</div>
-   <div id="lobbyGoogleUsersList"></div>
-  </div>
+  <p class="hint" style="margin-top:14px">Pra chamar gente, crie a sala e compartilhe o código ou o link dela — quem abrir o link entra direto na sala.</p>
  </section>
 
  <section class="rules-card" aria-label="Regras do jogo">
@@ -1846,17 +1726,16 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
 <div id="gameScreen" hidden>
  <button class="floating-menu-btn" id="openDrawerBtn" type="button" aria-expanded="false" aria-controls="sideDrawer">☰ Menu</button>
 
- <button class="floating-invite-btn" id="openInviteDrawerBtn" type="button" aria-expanded="false" aria-controls="googleInviteDrawer">✉️ Convidar</button>
+ <button class="floating-share-btn" id="shareRoomBtn" type="button">🔗 Compartilhar sala</button>
 
  <div class="floating-live-widget" id="floatingLiveWidget" role="region" aria-label="Progresso ao vivo dos jogadores">
   <div class="flw-pill" title="Toque para ver o progresso dos jogadores">
-   <span class="online-pulse-dot"></span>
-   <span>Ao vivo</span>
+   <span>Progresso</span>
    <span id="flwPillCount" style="color:var(--accent)">0/10</span>
   </div>
   <div class="flw-card" title="Toque em qualquer lugar para minimizar">
    <div class="flw-card-head">
-    <span style="display:inline-flex;align-items:center;gap:5px"><span class="online-pulse-dot"></span> Ao vivo</span>
+    <span>Progresso da sala</span>
     <span class="flw-min-hint">– minimizar</span>
    </div>
    <div id="flwPlayersList"></div>
@@ -1882,21 +1761,6 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
     <button class="ft-step-btn" id="timePlus15Btn" type="button" title="Aumentar 15 segundos">+15s</button>
    </div>
    <div class="ft-alert" id="timerDone" role="alert">⏰ TEMPO ESGOTADO!</div>
-  </div>
- </aside>
-
- <!-- Gaveta lateral direita: Convidar contas do Google (70% da tela) -->
- <aside class="invite-drawer" id="googleInviteDrawer" aria-label="Convidar contas Google" aria-hidden="true">
-  <div class="drawer-header">
-   <div>
-    <strong>✉️ Convidar Google</strong>
-    <div class="sub" style="margin-top:1px">Amigos recentes e Global</div>
-   </div>
-   <button class="ghost small" id="closeInviteDrawerBtn" type="button">✕ Fechar</button>
-  </div>
-  <div class="drawer-body">
-   <div class="sub" style="margin-top:0">Envie convite para a sala <strong id="drawerInviteRoomCode">----</strong>:</div>
-   <div id="roomGoogleUsersList"></div>
   </div>
  </aside>
 
@@ -2029,12 +1893,17 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
       <span class="room-code-badge" id="activeRoomCode">----</span>
      </div>
      <div class="actions">
+      <button class="secondary small" id="shareLinkBtn" type="button">📤 Compartilhar</button>
       <button class="secondary small" id="copyLinkBtn" type="button">🔗 Copiar link</button>
       <button class="ghost small" id="copyCodeBtn" type="button">📋 Copiar código</button>
      </div>
     </div>
     <div class="sub" id="roleLabel">Conectado</div>
     <div class="members-pills" id="roomMembersList"></div>
+    <div class="ready-row">
+     <button class="secondary small ready-btn" id="readyBtn" type="button">✓ Pronto</button>
+     <span class="sub" id="readyCountLabel" style="margin:0"></span>
+    </div>
    </div>
   </section>
 
@@ -2138,8 +2007,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
- getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot,
- collection, serverTimestamp, deleteField
+ getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot,
+ collection, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 // =========================================================================
@@ -2229,9 +2098,7 @@ function createInitialState(){
   scoringMode:'individual',
   defaultDurationSec:150,
   nickname:'',
-  lastRoomCode:'',
-  playedWithUids:[],
-  dismissedInviteTokens:[]
+  lastRoomCode:''
  };
 }
 
@@ -2249,8 +2116,7 @@ state.scoringMode = state.scoringMode === 'collective' ? 'collective' : 'individ
 state.defaultDurationSec = Number(state.defaultDurationSec) > 0 ? Number(state.defaultDurationSec) : 150;
 state.nickname = typeof state.nickname === 'string' ? state.nickname : '';
 state.lastRoomCode = typeof state.lastRoomCode === 'string' ? state.lastRoomCode : '';
-state.playedWithUids = Array.isArray(state.playedWithUids) ? state.playedWithUids : [];
-state.dismissedInviteTokens = Array.isArray(state.dismissedInviteTokens) ? state.dismissedInviteTokens : [];
+// Campos antigos (playedWithUids, dismissedInviteTokens) são ignorados.
 
 function persist(){localStorage.setItem(KEY,JSON.stringify(state))}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -2260,21 +2126,16 @@ let currentUser = null;
 let currentRoomCode = null;
 let roomData = null;
 let roomMembers = [];
-let googleUsers = [];
-let activeInvite = null;
-let lastShownInviteToken = '';
-let sentInvitesMap = {};
 let unsubRoom = null;
 let unsubMembers = null;
-let unsubGoogleUsers = null;
-let unsubMyUserDoc = null;
 let lastHandledEventId = null;
 let liveProgressDebounce = null;
-let heartbeatInterval = null;
-// Presença econômica: sinal a cada 90s (antes 15s, com 2 documentos por vez).
-// Janela de "online" de 4 min (>2,5× o intervalo) pra ninguém cair jogando.
-const PRESENCE_HEARTBEAT_MS = 90000;
-const PRESENCE_ONLINE_WINDOW_MS = 240000;
+// Sem presença: nada grava por tempo. Só ação grava (entrar, Pronto,
+// responder categoria, votar, finalizar). Campos antigos online/lastSeenMs/
+// pendingInvite nos documentos são simplesmente ignorados na leitura.
+let lastProgressFilledSent = -1;
+let hasSeenSelfInMembers = false;
+let leavingRoomVoluntarily = false;
 let isDrawingAnimation = false;
 
 let currentRoundNum = 1;
@@ -2317,24 +2178,32 @@ function getRoomScoringMode(){
  return state.scoringMode === 'collective' ? 'collective' : 'individual';
 }
 
-async function saveUserPrefsToGoogleAccount(extra = {}){
+// usuarios/{uid} guarda só apelido/categorias/duração. Grava apenas quando
+// algo muda de verdade (comparado com o último valor salvo/carregado).
+let lastSavedPrefsJson = '';
+function currentPrefsPayload(){
+ const names = state.categories.map(c => String(c.name || '').trim()).filter(Boolean);
+ return {
+  uid: currentUser.uid,
+  email: currentUser.email || '',
+  name: currentUser.displayName || '',
+  nickname: String(state.nickname || '').trim(),
+  photoURL: currentUser.photoURL || '',
+  savedCategories: names,
+  defaultDurationSec: Number(state.defaultDurationSec || 150)
+ };
+}
+async function saveUserPrefsToGoogleAccount(){
  if(!isGoogleAccount()) return;
+ const payload = currentPrefsPayload();
+ const json = JSON.stringify(payload);
+ if(json === lastSavedPrefsJson) return;
  try{
-  const names = state.categories.map(c => String(c.name || '').trim()).filter(Boolean);
   await setDoc(doc(db, 'usuarios', currentUser.uid), {
-   uid: currentUser.uid,
-   email: currentUser.email || '',
-   name: currentUser.displayName || '',
-   nickname: String(state.nickname || '').trim(),
-   photoURL: currentUser.photoURL || '',
-   online: true,
-   lastSeenMs: Date.now(),
-   savedCategories: names,
-   defaultDurationSec: Number(state.defaultDurationSec || 150),
-   playedWithUids: Array.from(new Set(state.playedWithUids || [])),
-   updatedAt: serverTimestamp(),
-   ...extra
+   ...payload,
+   updatedAt: serverTimestamp()
   }, { merge: true });
+  lastSavedPrefsJson = json;
  }catch(err){
   console.error('Erro ao salvar preferências na conta Google:', err);
  }
@@ -2349,10 +2218,6 @@ async function loadUserPrefsFromGoogleAccount(){
 
   if(typeof data.nickname === 'string' && data.nickname.trim()){
    state.nickname = data.nickname.trim();
-  }
-
-  if(Array.isArray(data.playedWithUids)){
-   state.playedWithUids = Array.from(new Set([...state.playedWithUids, ...data.playedWithUids.filter(Boolean)]));
   }
 
   if(Array.isArray(data.savedCategories) && data.savedCategories.length && !isInRoom()){
@@ -2370,365 +2235,30 @@ async function loadUserPrefsFromGoogleAccount(){
    }
   }
   persist();
+  // O que já está salvo não precisa ser regravado na entrada: a comparação
+  // é com o documento como está no Firestore, não com o estado local.
+  lastSavedPrefsJson = JSON.stringify({
+   uid: currentUser.uid,
+   email: data.email || '',
+   name: data.name || '',
+   nickname: typeof data.nickname === 'string' ? data.nickname.trim() : '',
+   photoURL: data.photoURL || '',
+   savedCategories: Array.isArray(data.savedCategories) ? data.savedCategories : [],
+   defaultDurationSec: Number(data.defaultDurationSec || 150)
+  });
  }catch(err){
   console.error('Erro ao carregar preferências da conta Google:', err);
  }
 }
 
-async function recordPlayedWithMembers(membersList){
- if(!currentUser || !Array.isArray(membersList) || !membersList.length) return;
- const prevSet = new Set(state.playedWithUids || []);
- let changed = false;
- membersList.forEach(m => {
-  if(m && m.uid && m.uid !== currentUser.uid && !prevSet.has(m.uid)){
-   prevSet.add(m.uid);
-   changed = true;
-  }
- });
- if(changed){
-  state.playedWithUids = Array.from(prevSet);
-  persist();
-  renderGoogleInviteLists();
-  await saveUserPrefsToGoogleAccount({ playedWithUids: state.playedWithUids });
- }
-}
+
 
 // =========================================================================
-// 2A-1. CONVIDAR PESSOAS CONECTADAS COM O GOOGLE + NOTIFICAÇÃO DE CONVITE
-// =========================================================================
-const inviteDrawer = document.getElementById('googleInviteDrawer');
-const openInviteDrawerBtn = document.getElementById('openInviteDrawerBtn');
-const closeInviteDrawerBtn = document.getElementById('closeInviteDrawerBtn');
-
-function openInviteDrawer(){
- closeDrawer();
- inviteDrawer.classList.add('open');
- drawerBackdrop.classList.add('open');
- inviteDrawer.setAttribute('aria-hidden', 'false');
- openInviteDrawerBtn.setAttribute('aria-expanded', 'true');
- renderGoogleInviteLists();
-}
-
-function closeInviteDrawer(){
- inviteDrawer.classList.remove('open');
- inviteDrawer.setAttribute('aria-hidden', 'true');
- openInviteDrawerBtn.setAttribute('aria-expanded', 'false');
- if(!sideDrawer.classList.contains('open')){
-  drawerBackdrop.classList.remove('open');
- }
-}
-
-openInviteDrawerBtn.addEventListener('click', openInviteDrawer);
-closeInviteDrawerBtn.addEventListener('click', closeInviteDrawer);
-
-function getInviteToken(inv){
- if(!inv || typeof inv !== 'object') return '';
- const code = String(inv.roomCode || '').trim().toUpperCase();
- const from = String(inv.fromUid || inv.fromName || '').trim();
- const ts = String(inv.sentAt || inv.id || '').trim();
- return `${code}|${from}|${ts}`;
-}
-
-function isUserRecentlyOnline(u){
- if(!u) return false;
- if(u.uid === currentUser?.uid) return true;
- // Quem está na mesma sala tem presença fresca no documento do jogador,
- // mesmo que o documento usuarios só atualize na entrada/saída.
- const member = roomMembers.find(m => m.uid === u.uid);
- if(member && member.online !== false && member.lastSeenMs
-    && (Date.now() - Number(member.lastSeenMs)) < PRESENCE_ONLINE_WINDOW_MS) return true;
- if(u.online === false) return false;
- if(!u.lastSeenMs) return true;
- return (Date.now() - Number(u.lastSeenMs)) < PRESENCE_ONLINE_WINDOW_MS;
-}
-
-async function enrichInviteWithRoomInfo(inv){
- if(!inv || !inv.roomCode) return null;
- const code = String(inv.roomCode).trim().toUpperCase();
- let info = {
-  roomCode: code,
-  fromUid: inv.fromUid || '',
-  fromName: inv.fromName || 'Jogador',
-  sentAt: inv.sentAt || '',
-  hostName: inv.hostName || inv.fromName || 'Anfitrião',
-  roundNumber: Number(inv.roundNumber || 1),
-  letter: String(inv.letter || '').trim().toUpperCase(),
-  scoringMode: inv.scoringMode === 'collective' ? 'Coletivo' : 'Individual',
-  categoriesCount: Number(inv.categoriesCount || 10)
- };
- if(db && code){
-  try{
-   const snap = await getDoc(doc(db, 'salas', code));
-   if(snap.exists()){
-    const rd = snap.data();
-    info.hostName = rd.hostName || info.hostName;
-    info.roundNumber = Number(rd.roundNumber || info.roundNumber || 1);
-    info.letter = String(rd.letter || '').trim().toUpperCase();
-    info.scoringMode = rd.scoringMode === 'collective' ? 'Coletivo' : 'Individual';
-    info.categoriesCount = Array.isArray(rd.categories) ? rd.categories.length : info.categoriesCount;
-   }
-  }catch(e){}
- }
- return info;
-}
-
-function startGoogleDirectoryListeners(){
- if(!db || !currentUser) return;
- if(unsubGoogleUsers){ unsubGoogleUsers(); unsubGoogleUsers = null; }
- if(unsubMyUserDoc){ unsubMyUserDoc(); unsubMyUserDoc = null; }
-
- unsubGoogleUsers = onSnapshot(collection(db, 'usuarios'), (qs) => {
-  googleUsers = qs.docs
-   .map(d => d.data())
-   .filter(u => u && u.uid && u.uid !== currentUser.uid);
-  renderGoogleInviteLists();
- }, (err) => {
-  console.error('Erro ao ouvir usuários Google:', err);
- });
-
- unsubMyUserDoc = onSnapshot(doc(db, 'usuarios', currentUser.uid), async (snap) => {
-  if(!snap.exists()) return;
-  const data = snap.data();
-  if(Array.isArray(data.playedWithUids)){
-   const merged = Array.from(new Set([...(state.playedWithUids || []), ...data.playedWithUids.filter(Boolean)]));
-   if(merged.length !== (state.playedWithUids || []).length){
-    state.playedWithUids = merged;
-    persist();
-    renderGoogleInviteLists();
-   }
-  }
-
-  const inv = data.pendingInvite;
-  if(!inv || typeof inv !== 'object' || !inv.roomCode || String(inv.roomCode).trim().toUpperCase() === currentRoomCode){
-   activeInvite = null;
-   if(notifCard.classList.contains('type-invite')){
-    hideBannerNotification();
-   }
-   return;
-  }
-
-  const token = getInviteToken(inv);
-  if(state.dismissedInviteTokens.includes(token)){
-   activeInvite = null;
-   return;
-  }
-
-  const enriched = await enrichInviteWithRoomInfo(inv);
-  if(!enriched) return;
-  activeInvite = enriched;
-
-  if(lastShownInviteToken !== token){
-   lastShownInviteToken = token;
-   showInviteTopNotification(enriched);
-  }
- });
-}
-
-function stopGoogleDirectoryListeners(){
- if(unsubGoogleUsers){ unsubGoogleUsers(); unsubGoogleUsers = null; }
- if(unsubMyUserDoc){ unsubMyUserDoc(); unsubMyUserDoc = null; }
- googleUsers = [];
- activeInvite = null;
- lastShownInviteToken = '';
- if(notifCard.classList.contains('type-invite')){
-  hideBannerNotification();
- }
- renderGoogleInviteLists();
-}
-
-async function acceptIncomingInvite(){
- const target = activeInvite;
- if(!target || !target.roomCode) return;
- const targetCode = String(target.roomCode).trim().toUpperCase();
- const token = getInviteToken(target);
- if(token && !state.dismissedInviteTokens.includes(token)){
-  state.dismissedInviteTokens = [...state.dismissedInviteTokens.slice(-30), token];
-  persist();
- }
- activeInvite = null;
- hideBannerNotification();
-
- if(currentUser && db){
-  await updateDoc(doc(db, 'usuarios', currentUser.uid), { pendingInvite: deleteField() }).catch(() => {});
- }
- await enterRoom(targetCode);
-}
-
-async function declineIncomingInvite(){
- const target = activeInvite;
- activeInvite = null;
- if(notifCard.classList.contains('type-invite')){
-  hideBannerNotification();
- }
-
- if(target){
-  const token = getInviteToken(target);
-  if(token && !state.dismissedInviteTokens.includes(token)){
-   state.dismissedInviteTokens = [...state.dismissedInviteTokens.slice(-30), token];
-   persist();
-  }
- }
-
- if(currentUser && db){
-  try{
-   await updateDoc(doc(db, 'usuarios', currentUser.uid), { pendingInvite: deleteField() });
-  }catch(e){
-   try{
-    await setDoc(doc(db, 'usuarios', currentUser.uid), { pendingInvite: null }, { merge: true });
-   }catch(_){}
-  }
- }
-}
-
-document.getElementById('notifAcceptInviteBtn').onclick = acceptIncomingInvite;
-document.getElementById('notifDeclineInviteBtn').onclick = declineIncomingInvite;
-
-async function inviteGoogleUser(targetUser){
- if(!isGoogleAccount() || !targetUser?.uid) return;
-
- const targetRoom = currentRoomCode;
- if(!targetRoom){
-  alert('Crie ou entre em uma sala primeiro para enviar o convite!');
-  return;
- }
-
- const sentAt = Date.now();
- try{
-  await setDoc(doc(db, 'usuarios', targetUser.uid), {
-   pendingInvite: {
-    roomCode: targetRoom,
-    fromUid: currentUser.uid,
-    fromName: getActiveDisplayName(),
-    hostName: roomData?.hostName || getActiveDisplayName(),
-    roundNumber: Number(roomData?.roundNumber || currentRoundNum || 1),
-    letter: String(roomData?.letter || state.letter || '').trim().toUpperCase(),
-    scoringMode: roomData?.scoringMode || state.scoringMode || 'individual',
-    categoriesCount: Array.isArray(roomData?.categories) ? roomData.categories.length : state.categories.length,
-    sentAt
-   },
-   updatedAt: serverTimestamp()
-  }, { merge: true });
-
-  sentInvitesMap[targetUser.uid] = targetRoom;
-  renderGoogleInviteLists();
-  showBannerNotification('letter', '', 3200, 'Convite enviado!', `Convite da sala ${targetRoom} enviado para ${targetUser.nickname || targetUser.name || 'Jogador'}.`);
- }catch(err){
-  console.error('Erro ao enviar convite:', err);
-  alert('Não foi possível enviar o convite agora.');
- }
-}
-
-function renderSingleGoogleUserRow(u, context){
- const displayName = (u.nickname && String(u.nickname).trim()) || u.name || 'Jogador Google';
- const online = isUserRecentlyOnline(u);
- const memberUidsInCurrentRoom = new Set(roomMembers.map(m => m.uid));
- const alreadyInRoom = isInRoom() && memberUidsInCurrentRoom.has(u.uid);
- const alreadyInvitedThisRoom = isInRoom() && sentInvitesMap[u.uid] === currentRoomCode;
- const avatarHtml = u.photoURL ? `<img src="${esc(u.photoURL)}" alt="">` : esc(displayName.charAt(0).toUpperCase());
-
- const statusHtml = online
-  ? '<span class="status-pill-mini online">● Online</span>'
-  : '<span class="status-pill-mini offline">Inativo</span>';
-
- let actionHtml = '';
- if(alreadyInRoom){
-  actionHtml = '<span class="status-pill-mini in-room">Na sala</span>';
- } else if(context === 'room'){
-  actionHtml = `<button type="button" class="primary small" data-invite-uid="${esc(u.uid)}">${alreadyInvitedThisRoom ? 'Convidar de novo' : 'Convidar'}</button>`;
- } else {
-  actionHtml = `<span class="status-pill-mini in-room">${online ? 'Disponível' : 'Conta Google'}</span>`;
- }
-
- return `
-  <div class="invite-user-row">
-   <div class="invite-user-left">
-    <div class="avatar" style="width:32px;height:32px;font-size:12px">${avatarHtml}</div>
-    <div style="min-width:0">
-     <div class="invite-user-name">${esc(displayName)}</div>
-     <div class="invite-user-sub">${esc(u.email || 'Conta Google')}</div>
-    </div>
-   </div>
-   <div class="actions" style="gap:6px;flex-shrink:0">
-    ${statusHtml}
-    ${actionHtml}
-   </div>
-  </div>
- `;
-}
-
-function buildGroupedGoogleUsersHtml(context){
- if(!currentUser){
-  return '<div class="empty" style="padding:12px">Entre com sua conta Google para ver quem está conectado.</div>';
- }
- if(!googleUsers.length){
-  return '<div class="empty" style="padding:12px">Nenhuma outra pessoa conectada com o Google encontrada no momento.</div>';
- }
-
- const playedSet = new Set(state.playedWithUids || []);
- const sortByOnline = (a, b) => Number(isUserRecentlyOnline(b)) - Number(isUserRecentlyOnline(a));
-
- const recentFriends = googleUsers.filter(u => playedSet.has(u.uid)).sort(sortByOnline);
- const globalUsers = googleUsers.filter(u => !playedSet.has(u.uid)).sort(sortByOnline);
-
- const friendsBody = recentFriends.length
-  ? `<div class="invite-users-list">${recentFriends.map(u => renderSingleGoogleUserRow(u, context)).join('')}</div>`
-  : '<div class="empty" style="padding:10px;font-size:12px">Você ainda não jogou partidas com outras contas Google.</div>';
-
- const globalBody = globalUsers.length
-  ? `<div class="invite-users-list">${globalUsers.map(u => renderSingleGoogleUserRow(u, context)).join('')}</div>`
-  : '<div class="empty" style="padding:10px;font-size:12px">Nenhuma outra conta na seção Global no momento.</div>';
-
- return `
-  <div>
-   <div class="invite-group-title">
-    <span>🤝 Amigos recentes</span>
-    <span>${recentFriends.length}</span>
-   </div>
-   ${friendsBody}
-
-   <div class="invite-group-title">
-    <span>🌐 Global</span>
-    <span>${globalUsers.length}</span>
-   </div>
-   ${globalBody}
-  </div>
- `;
-}
-
-function renderGoogleInviteLists(){
- const onlineCount = googleUsers.filter(isUserRecentlyOnline).length;
- const countEl = document.getElementById('lobbyGoogleUsersCount');
- if(countEl){
-  countEl.textContent = `${onlineCount} online · ${googleUsers.length} total`;
- }
- const roomCodeDrawerEl = document.getElementById('drawerInviteRoomCode');
- if(roomCodeDrawerEl){
-  roomCodeDrawerEl.textContent = currentRoomCode || '----';
- }
- const lobbyListEl = document.getElementById('lobbyGoogleUsersList');
- if(lobbyListEl){
-  lobbyListEl.innerHTML = buildGroupedGoogleUsersHtml('lobby');
- }
- const roomListEl = document.getElementById('roomGoogleUsersList');
- if(roomListEl){
-  roomListEl.innerHTML = buildGroupedGoogleUsersHtml('room');
- }
-}
-
-document.getElementById('roomGoogleUsersList').addEventListener('click', async (e) => {
- const btn = e.target.closest('[data-invite-uid]');
- if(!btn) return;
- const targetUid = btn.dataset.inviteUid;
- const targetUser = googleUsers.find(u => u.uid === targetUid);
- if(targetUser) await inviteGoogleUser(targetUser);
-});
-
-// =========================================================================
-// 2A. GARANTIA DE VISIBILIDADE DO MENU, CONVIDAR, AO VIVO E CRONÔMETRO
+// 2A. GARANTIA DE VISIBILIDADE DO MENU, COMPARTILHAR, PROGRESSO E CRONÔMETRO
 // =========================================================================
 function keepFloatingHudVisible(){
  const menuBtn = document.getElementById('openDrawerBtn');
- const inviteBtn = document.getElementById('openInviteDrawerBtn');
+ const shareBtn = document.getElementById('shareRoomBtn');
  const liveWidget = document.getElementById('floatingLiveWidget');
  const timerBox = document.getElementById('floatingTimer');
  const notifWrap = document.getElementById('notifOverlay');
@@ -2744,11 +2274,11 @@ function keepFloatingHudVisible(){
  menuBtn.style.opacity = '1';
  menuBtn.style.transform = `translate3d(0, ${offsetY}px, 0)`;
 
- if(inviteBtn){
-  inviteBtn.style.display = 'inline-flex';
-  inviteBtn.style.visibility = 'visible';
-  inviteBtn.style.opacity = '1';
-  inviteBtn.style.transform = `translate3d(0, ${offsetY}px, 0)`;
+ if(shareBtn){
+  shareBtn.style.display = 'inline-flex';
+  shareBtn.style.visibility = 'visible';
+  shareBtn.style.opacity = '1';
+  shareBtn.style.transform = `translate3d(0, ${offsetY}px, 0)`;
  }
 
  if(liveWidget){
@@ -2831,13 +2361,11 @@ function updateScreenRouting(){
   } else {
    av.textContent = activeName.charAt(0).toUpperCase();
   }
-  renderGoogleInviteLists();
   return;
  }
 
  entryScreen.hidden = true;
  gameScreen.hidden = false;
- renderGoogleInviteLists();
  keepFloatingHudVisible();
 }
 
@@ -2860,7 +2388,7 @@ async function commitNicknameSave(){
  updateScreenRouting();
  renderOnlineUI();
  renderCompetitors();
- await saveUserPrefsToGoogleAccount({ nickname: state.nickname });
+ await saveUserPrefsToGoogleAccount();
  if(isInRoom()){
   await syncMyPlayerDoc({ name: state.nickname });
  }
@@ -3212,7 +2740,7 @@ document.getElementById('btnScoreIndividual').addEventListener('click', async ()
 });
 
 // =========================================================================
-// 2D. CARDS DE NOTIFICAÇÃO NO TOPO + SONS POR TIPO + CONVITE DE SALA
+// 2D. CARDS DE NOTIFICAÇÃO NO TOPO + SONS POR TIPO
 // =========================================================================
 const notifOverlay = document.getElementById('notifOverlay');
 const notifCard = document.getElementById('notifCard');
@@ -3221,8 +2749,6 @@ const notifKicker = document.getElementById('notifKicker');
 const notifTitle = document.getElementById('notifTitle');
 const notifDesc = document.getElementById('notifDesc');
 const notifPointsBox = document.getElementById('notifPointsBox');
-const notifInviteMeta = document.getElementById('notifInviteMeta');
-const notifInviteActions = document.getElementById('notifInviteActions');
 const notifBar = document.getElementById('notifBar');
 const notifCloseBtn = document.getElementById('notifCloseBtn');
 let notifAutoCloseTimer = null;
@@ -3257,10 +2783,8 @@ function showBannerNotification(type, letterValue, durationMs = 4500, customTitl
  clearTimeout(notifAutoCloseTimer);
  const ltr = String(letterValue || state.letter || state.drawnLetter || '').trim().toUpperCase();
 
- notifCard.classList.remove('type-letter','type-start','type-end','type-warn','type-invite');
+ notifCard.classList.remove('type-letter','type-start','type-end','type-warn');
  notifPointsBox.hidden = true;
- notifInviteMeta.hidden = true;
- notifInviteActions.hidden = true;
 
  if(type === 'warn'){
   notifCard.classList.add('type-warn');
@@ -3317,59 +2841,13 @@ function showBannerNotification(type, letterValue, durationMs = 4500, customTitl
  }, durationMs);
 }
 
-function showInviteTopNotification(inv){
- clearTimeout(notifAutoCloseTimer);
- notifCard.classList.remove('type-letter','type-start','type-end','type-warn','type-invite');
- notifCard.classList.add('type-invite');
- notifPointsBox.hidden = true;
- notifInviteMeta.hidden = false;
- notifInviteActions.hidden = false;
-
- notifKicker.textContent = '✉️ CONVITE DE SALA';
- notifBadge.textContent = inv.roomCode || 'SAL';
- notifTitle.textContent = `${inv.fromName || 'Alguém'} convidou você`;
- notifDesc.textContent = `Anfitrião: ${inv.hostName || inv.fromName || 'Anfitrião'}`;
-
- const letraTxt = inv.letter ? `Letra: ${inv.letter}` : 'Letra: Aguardando';
- notifInviteMeta.innerHTML = `
-  <span class="notif-meta-tag">Sala ${esc(inv.roomCode)}</span>
-  <span class="notif-meta-tag">Rodada ${esc(inv.roundNumber || 1)}</span>
-  <span class="notif-meta-tag">${esc(letraTxt)}</span>
-  <span class="notif-meta-tag">Modo ${esc(inv.scoringMode || 'Individual')}</span>
-  <span class="notif-meta-tag">${esc(inv.categoriesCount || 10)} categorias</span>
- `;
-
- playCue('letter');
- try{if(navigator.vibrate)navigator.vibrate([140,80,140])}catch(e){}
-
- const durationMs = 12000;
- notifBar.style.transition = 'none';
- notifBar.style.transform = 'scaleX(1)';
- notifOverlay.classList.add('open');
-
- requestAnimationFrame(()=>{
-  requestAnimationFrame(()=>{
-   notifBar.style.transition = `transform ${durationMs}ms linear`;
-   notifBar.style.transform = 'scaleX(0)';
-  });
- });
-
- notifAutoCloseTimer = setTimeout(()=>{
-  hideBannerNotification();
- }, durationMs);
-}
-
 function hideBannerNotification(){
  clearTimeout(notifAutoCloseTimer);
  notifOverlay.classList.remove('open');
 }
 
-notifCloseBtn.addEventListener('click', async () => {
- if(notifCard.classList.contains('type-invite')){
-  await declineIncomingInvite();
- } else {
-  hideBannerNotification();
- }
+notifCloseBtn.addEventListener('click', () => {
+ hideBannerNotification();
 });
 
 async function broadcastRoomNotification(type, letterValue){
@@ -3467,7 +2945,7 @@ function getCollectiveParticipants(){
   }];
  }
 
- const active = getOnlineActiveMembers();
+ const active = getRoomMembersSorted();
  return active.map(m => {
   const isMe = m.uid === currentUser.uid;
   return {
@@ -3808,8 +3286,6 @@ async function syncMyPlayerDoc(extraFields = {}){
    scoredCount,
    totalCategories: totalCats,
    roundAnswers: { ...state.answers },
-   online: true,
-   lastSeenMs: Date.now(),
    rounds: myHistorySummary,
    updatedAt: serverTimestamp(),
    ...extraFields
@@ -3819,31 +3295,20 @@ async function syncMyPlayerDoc(extraFields = {}){
  }
 }
 
-// Sinal de presença leve: grava só online/lastSeen no documento do jogador
-// (1 documento, sem reenviar respostas/histórico). O documento usuarios
-// atualiza na entrada/saída, não a cada sinal.
-async function sendPresenceHeartbeat(){
- if(!isInRoom() || !db || !currentUser) return;
- if(document.visibilityState === 'hidden') return;
- try{
-  await updateDoc(doc(db, 'salas', currentRoomCode, 'jogadores', currentUser.uid), {
-   online: true,
-   lastSeenMs: Date.now()
-  });
- }catch(e){
-  // Documento do jogador ainda não existe: cria do jeito completo.
-  syncMyPlayerDoc();
- }
-}
-
+// Progresso grava só por ação: quando o número de categorias preenchidas
+// muda (começou/apagou uma resposta), não a cada tecla digitada. As
+// respostas completas vão no finalizar / início da votação coletiva.
 function scheduleLiveProgressSync(){
  renderLiveFloatingWidget();
  updateGameKeyboardHeader();
  if(!isInRoom()) return;
+ if(getFilledCategoriesCount() === lastProgressFilledSent) return;
  clearTimeout(liveProgressDebounce);
  liveProgressDebounce = setTimeout(() => {
+  if(getFilledCategoriesCount() === lastProgressFilledSent) return;
+  lastProgressFilledSent = getFilledCategoriesCount();
   syncMyPlayerDoc();
- }, 250);
+ }, 800);
 }
 
 function getUserColor(uid){
@@ -3915,6 +3380,10 @@ async function enterRoom(rawCode){
 
  resetPlayerMatchStatsForDifferentRoom(code);
 
+ if(currentRoomCode && currentRoomCode !== code){
+  // Trocando de sala: apaga meu documento da sala anterior.
+  await deleteDoc(doc(db, 'salas', currentRoomCode, 'jogadores', currentUser.uid)).catch(() => {});
+ }
  leaveRoomListeners();
  currentRoomCode = code;
  const initialData = snap.data();
@@ -3925,10 +3394,11 @@ async function enterRoom(rawCode){
  url.searchParams.set('sala', code);
  window.history.replaceState({}, '', url);
 
- await updateDoc(doc(db, 'usuarios', currentUser.uid), { pendingInvite: deleteField() }).catch(() => {});
- activeInvite = null;
- if(notifCard.classList.contains('type-invite')) hideBannerNotification();
-
+ // Entrou na sala: grava o documento do jogador uma vez. A lista da sala é
+ // quem tem documento aqui; sair apaga o documento (ver leaveRoom).
+ hasSeenSelfInMembers = false;
+ leavingRoomVoluntarily = false;
+ lastProgressFilledSent = getFilledCategoriesCount();
  await setDoc(doc(db, 'salas', code, 'jogadores', currentUser.uid), {
   uid: currentUser.uid,
   name: getActiveDisplayName(),
@@ -3942,8 +3412,7 @@ async function enterRoom(rawCode){
   roundAnswers: { ...state.answers },
   collectiveVotesByCat: {},
   completedRound: 0,
-  online: true,
-  lastSeenMs: Date.now(),
+  readyForRound: 0,
   rounds: [...state.history].reverse().map((r, idx)=>({
    roundIndex: idx,
    letter: r.letter || '—',
@@ -3951,11 +3420,6 @@ async function enterRoom(rawCode){
   })),
   joinedAt: serverTimestamp()
  }, { merge: true });
-
- // Entrada na sala: presença no documento usuarios uma vez só.
- saveUserPrefsToGoogleAccount({ online: true, lastSeenMs: Date.now() });
- if(heartbeatInterval) clearInterval(heartbeatInterval);
- heartbeatInterval = setInterval(sendPresenceHeartbeat, PRESENCE_HEARTBEAT_MS);
 
  unsubRoom = onSnapshot(roomRef, (docSnap)=>{
   if(!docSnap.exists()){
@@ -3973,11 +3437,17 @@ async function enterRoom(rawCode){
 
  unsubMembers = onSnapshot(collection(db, 'salas', code, 'jogadores'), (colSnap)=>{
   roomMembers = colSnap.docs.map(d=>d.data());
-  recordPlayedWithMembers(roomMembers);
+  const selfPresent = roomMembers.some(m => m.uid === currentUser.uid);
+  if(selfPresent){
+   hasSeenSelfInMembers = true;
+  } else if(hasSeenSelfInMembers && !leavingRoomVoluntarily && currentRoomCode === code){
+   // Meu documento sumiu sem eu sair: o anfitrião me removeu da sala.
+   handleRemovedFromRoom();
+   return;
+  }
   renderOnlineUI();
   renderLiveFloatingWidget();
   renderCompetitors();
-  renderGoogleInviteLists();
   if(collectiveActive){
    renderCollectiveVotingModal();
   }
@@ -3988,16 +3458,33 @@ async function enterRoom(rawCode){
 function leaveRoomListeners(){
  if(unsubRoom){ unsubRoom(); unsubRoom = null; }
  if(unsubMembers){ unsubMembers(); unsubMembers = null; }
- if(heartbeatInterval){ clearInterval(heartbeatInterval); heartbeatInterval = null; }
+}
+
+function handleRemovedFromRoom(){
+ leavingRoomVoluntarily = true;
+ leaveRoomListeners();
+ currentRoomCode = null;
+ roomData = null;
+ roomMembers = [];
+ isWaitingForOthers = false;
+ hideGameKeyboard();
+ hideCollectiveModal();
+ hideCollectiveRoundEndModal();
+ hideRoundWaitingOverlay();
+ closeDrawer();
+ const url = new URL(window.location.href);
+ url.searchParams.delete('sala');
+ window.history.replaceState({}, '', url);
+ updateScreenRouting();
+ alert('Você foi removido desta sala pelo anfitrião.');
 }
 
 async function leaveRoom(){
- if(isInRoom() && db && currentUser){
+ leavingRoomVoluntarily = true;
+ if(currentRoomCode && db && currentUser){
   try{
-   await updateDoc(doc(db, 'salas', currentRoomCode, 'jogadores', currentUser.uid), {
-    online: false,
-    lastSeenMs: Date.now()
-   });
+   // Sair apaga meu documento: sumo da lista da sala na hora.
+   await deleteDoc(doc(db, 'salas', currentRoomCode, 'jogadores', currentUser.uid));
   }catch(e){}
  }
  leaveRoomListeners();
@@ -4005,7 +3492,6 @@ async function leaveRoom(){
  roomData = null;
  roomMembers = [];
  isWaitingForOthers = false;
- closeInviteDrawer();
  hideGameKeyboard();
  hideCollectiveModal();
  hideCollectiveRoundEndModal();
@@ -4069,6 +3555,30 @@ function applyRemoteRoomState(data){
   localCollectiveVotes = {};
   lastTriggeredCollectiveKey = '';
   persist();
+ } else if(roundAdvancedRemotely && !isHost()){
+  // Individual: a rodada virou (todos finalizaram ou o anfitrião encerrou).
+  // Quem não finalizou fica de fora da rodada anterior e o jogo segue.
+  if(isWaitingForOthers){
+   advanceToNextRound();
+  } else {
+   hideCollectiveModal();
+   hideRoundWaitingOverlay();
+   state.answers = {};
+   state.scores = {};
+   localCollectiveVotes = {};
+   lastTriggeredCollectiveKey = '';
+   lastProgressFilledSent = 0;
+   resetTimerToDefaultAfterRound();
+   persist();
+   syncMyPlayerDoc({
+    completedRound: incomingRound - 1,
+    filledCount: 0,
+    scoredCount: 0,
+    currentRoundTotal: 0,
+    roundAnswers: {},
+    collectiveVotesByCat: {}
+   });
+  }
  }
 
  if(!isDrawingAnimation && typeof data.letter === 'string' && state.letter !== data.letter){
@@ -4153,7 +3663,6 @@ function renderOnlineUI(){
  }
 
  document.getElementById('activeRoomCode').textContent = currentRoomCode;
- document.getElementById('drawerInviteRoomCode').textContent = currentRoomCode;
  document.getElementById('roleLabel').textContent = isHost()
   ? '👑 Você é o anfitrião (sorteia letras, edita categorias e controla o tempo)'
   : `🎮 Conectado na sala de ${roomData.hostName || 'Anfitrião'} (letra e tempo sincronizados)`;
@@ -4161,9 +3670,22 @@ function renderOnlineUI(){
  const membersEl = document.getElementById('roomMembersList');
  membersEl.innerHTML = roomMembers.map(m=>{
   const hostBadge = m.uid === roomData.hostUid ? '<span class="host-tag">Anfitrião</span>' : '';
+  const readyBadge = Number(m.readyForRound || 0) === currentRoundNum ? '<span class="ready-tag">✓ Pronto</span>' : '';
   const memberName = m.uid === currentUser.uid ? activeName : (m.name || 'Jogador');
-  return `<span class="member-pill"><span class="color-dot" style="background:${esc(m.color||'#3157c8')}"></span>${esc(memberName)} (${Number(m.grandTotal||0)} pts) ${hostBadge}</span>`;
+  const removeBtn = (isHost() && m.uid !== currentUser.uid)
+   ? `<button type="button" class="member-remove-btn" data-remove-uid="${esc(m.uid)}" title="Remover ${esc(memberName)} da sala" aria-label="Remover ${esc(memberName)} da sala">✕</button>`
+   : '';
+  return `<span class="member-pill"><span class="color-dot" style="background:${esc(m.color||'#3157c8')}"></span>${esc(memberName)} (${Number(m.grandTotal||0)} pts) ${hostBadge} ${readyBadge} ${removeBtn}</span>`;
  }).join('');
+
+ const myMember = roomMembers.find(m => m.uid === currentUser.uid);
+ const iAmReady = Number(myMember?.readyForRound || 0) === currentRoundNum;
+ const readyBtn = document.getElementById('readyBtn');
+ readyBtn.textContent = iAmReady ? '✓ Pronto!' : '✓ Pronto';
+ readyBtn.classList.toggle('is-ready', iAmReady);
+ const readyCount = roomMembers.filter(m => Number(m.readyForRound || 0) === currentRoundNum).length;
+ document.getElementById('readyCountLabel').textContent =
+  `${readyCount}/${roomMembers.length} prontos${isHost() ? ' — comece quando quiser' : ''}`;
 
  updatePermissionsUI();
 }
@@ -4210,12 +3732,9 @@ document.getElementById('googleLoginBtn').onclick = async ()=>{
 };
 
 document.getElementById('lobbyLogoutBtn').onclick = async ()=>{
- if(currentUser && db){
-  await updateDoc(doc(db, 'usuarios', currentUser.uid), { online: false, lastSeenMs: Date.now() }).catch(() => {});
- }
  await leaveRoom();
- stopGoogleDirectoryListeners();
  currentUser = null;
+ lastSavedPrefsJson = '';
  if(auth && auth.currentUser) await signOut(auth);
  updateScreenRouting();
 };
@@ -4224,17 +3743,43 @@ document.getElementById('createRoomBtn').onclick = ()=> createRoom();
 document.getElementById('joinRoomBtn').onclick = ()=> enterRoom(document.getElementById('roomCodeInput').value);
 document.getElementById('leaveRoomBtn').onclick = ()=> leaveRoom();
 
-document.getElementById('copyLinkBtn').onclick = async ()=>{
- if(!currentRoomCode) return;
+function roomShareUrl(){
  const u = new URL(window.location.href);
  u.searchParams.set('sala', currentRoomCode);
+ return u.toString();
+}
+
+async function copyRoomLink(){
+ if(!currentRoomCode) return;
  try{
-  await navigator.clipboard.writeText(u.toString());
+  await navigator.clipboard.writeText(roomShareUrl());
   alert('Link da sala copiado! Envie para os outros jogadores.');
  }catch(e){
-  prompt('Copie o link da sala:', u.toString());
+  prompt('Copie o link da sala:', roomShareUrl());
  }
-};
+}
+
+async function shareRoom(){
+ if(!currentRoomCode) return;
+ const url = roomShareUrl();
+ if(navigator.share){
+  try{
+   await navigator.share({
+    title: 'Adedonha Genuss',
+    text: `Entra na minha sala de Adedonha! Código: ${currentRoomCode}`,
+    url
+   });
+   return;
+  }catch(e){
+   if(e && e.name === 'AbortError') return;
+  }
+ }
+ await copyRoomLink();
+}
+
+document.getElementById('shareRoomBtn').onclick = shareRoom;
+document.getElementById('shareLinkBtn').onclick = shareRoom;
+document.getElementById('copyLinkBtn').onclick = copyRoomLink;
 
 document.getElementById('copyCodeBtn').onclick = async ()=>{
  if(!currentRoomCode) return;
@@ -4245,6 +3790,31 @@ document.getElementById('copyCodeBtn').onclick = async ()=>{
   prompt('Código da sala:', currentRoomCode);
  }
 };
+
+// ✓ Pronto: grava só ao apertar, valendo pra rodada atual (na próxima
+// rodada o sinal vence sozinho, sem gravação extra pra limpar).
+document.getElementById('readyBtn').onclick = async ()=>{
+ if(!isInRoom()) return;
+ const myMember = roomMembers.find(m => m.uid === currentUser.uid);
+ const iAmReady = Number(myMember?.readyForRound || 0) === currentRoundNum;
+ await syncMyPlayerDoc({ readyForRound: iAmReady ? 0 : currentRoundNum });
+};
+
+// Anfitrião remove jogador: apaga o documento dele da sala.
+document.getElementById('roomMembersList').addEventListener('click', async (e)=>{
+ const btn = e.target.closest('[data-remove-uid]');
+ if(!btn || !isHost()) return;
+ const targetUid = btn.dataset.removeUid;
+ const target = roomMembers.find(m => m.uid === targetUid);
+ if(!target) return;
+ if(!confirm(`Remover ${target.name || 'este jogador'} da sala?`)) return;
+ try{
+  await deleteDoc(doc(db, 'salas', currentRoomCode, 'jogadores', targetUid));
+ }catch(err){
+  console.error('Erro ao remover jogador:', err);
+  alert('Não foi possível remover agora.');
+ }
+});
 
 if(auth){
  onAuthStateChanged(auth, async (user)=>{
@@ -4257,11 +3827,10 @@ if(auth){
     isGuest: false
    };
    await loadUserPrefsFromGoogleAccount();
-   await saveUserPrefsToGoogleAccount({ online: true, lastSeenMs: Date.now() });
-   startGoogleDirectoryListeners();
+   await saveUserPrefsToGoogleAccount();
   } else {
-   stopGoogleDirectoryListeners();
    currentUser = null;
+   lastSavedPrefsJson = '';
   }
 
   updateScreenRouting();
@@ -4272,22 +3841,6 @@ if(auth){
   }
  });
 }
-
-document.addEventListener('visibilitychange', () => {
- if(document.visibilityState === 'visible') sendPresenceHeartbeat();
-});
-
-window.addEventListener('beforeunload', () => {
- if(currentUser && db){
-  updateDoc(doc(db, 'usuarios', currentUser.uid), { online: false, lastSeenMs: Date.now() }).catch(()=>{});
- }
- if(isInRoom() && db && currentUser){
-  updateDoc(doc(db, 'salas', currentRoomCode, 'jogadores', currentUser.uid), {
-   online: false,
-   lastSeenMs: Date.now()
-  }).catch(()=>{});
- }
-});
 
 // =========================================================================
 // 4. LÓGICA DO JOGO, PONTUAÇÃO TOGGLE, TELA CHEIA DE ESPERA, ANÁLISE E RANKING
@@ -4345,7 +3898,6 @@ const drawnLetterEl=document.getElementById('drawnLetter'), drawTitleEl=document
 const sideDrawer=document.getElementById('sideDrawer'), drawerBackdrop=document.getElementById('drawerBackdrop'), openDrawerBtn=document.getElementById('openDrawerBtn');
 
 function openDrawer(tabName){
- closeInviteDrawer();
  if(tabName)selectTab(tabName);
  sideDrawer.classList.add('open');
  drawerBackdrop.classList.add('open');
@@ -4360,14 +3912,11 @@ function closeDrawer(){
  sideDrawer.classList.remove('open');
  sideDrawer.setAttribute('aria-hidden','true');
  openDrawerBtn.setAttribute('aria-expanded','false');
- if(!inviteDrawer.classList.contains('open')){
-  drawerBackdrop.classList.remove('open');
- }
+ drawerBackdrop.classList.remove('open');
 }
 
 drawerBackdrop.onclick=()=>{
  closeDrawer();
- closeInviteDrawer();
 };
 
 function selectTab(tabName){
@@ -4399,21 +3948,17 @@ function totals(){
 }
 function grand(){return state.history.reduce((sum,r)=>sum+Number(r.total||0),0)}
 
-function getOnlineActiveMembers(){
+// Quem está na sala é quem tem documento em jogadores — sem sinal de
+// presença, ninguém "cai" por tempo; sai quem sai ou quem o anfitrião tira.
+function getRoomMembersSorted(){
  if(!isInRoom()) return [];
- const now = Date.now();
- const active = roomMembers.filter(m => {
-  if(m.uid === currentUser.uid) return true;
-  if(m.online === false) return false;
-  if(m.lastSeenMs && (now - Number(m.lastSeenMs)) > PRESENCE_ONLINE_WINDOW_MS) return false;
-  return true;
- });
- active.sort((a, b) => {
+ const members = [...roomMembers];
+ members.sort((a, b) => {
   if(a.uid === currentUser.uid) return -1;
   if(b.uid === currentUser.uid) return 1;
   return Number(b.filledCount || 0) - Number(a.filledCount || 0);
  });
- return active;
+ return members;
 }
 
 function renderLiveFloatingWidget(){
@@ -4435,7 +3980,7 @@ function renderLiveFloatingWidget(){
    flwList.innerHTML = `
     <div class="flw-item">
      <div class="flw-item-row">
-      <span class="flw-item-name"><span class="online-pulse-dot"></span><span class="txt">Eu</span></span>
+      <span class="flw-item-name"><span class="txt">Eu</span></span>
       <span class="flw-item-frac ${isDone ? 'done' : ''}">${myFilled}/${totalCats}</span>
      </div>
      <div class="flw-mini-bar"><div class="flw-mini-fill ${isDone ? 'done' : ''}" style="width:${pct}%"></div></div>
@@ -4445,10 +3990,10 @@ function renderLiveFloatingWidget(){
   return;
  }
 
- const activeMembers = getOnlineActiveMembers();
+ const activeMembers = getRoomMembersSorted();
 
  if(!activeMembers.length){
-  if(flwList) flwList.innerHTML = '<div style="font-size:11px;color:var(--muted)">Nenhum jogador online.</div>';
+  if(flwList) flwList.innerHTML = '<div style="font-size:11px;color:var(--muted)">Nenhum jogador na sala.</div>';
   return;
  }
 
@@ -4464,7 +4009,7 @@ function renderLiveFloatingWidget(){
    return `
     <div class="flw-item">
      <div class="flw-item-row">
-      <span class="flw-item-name"><span class="online-pulse-dot"></span><span class="txt">${esc(displayName)}</span></span>
+      <span class="flw-item-name"><span class="txt">${esc(displayName)}</span></span>
       <span class="flw-item-frac ${isDone ? 'done' : ''}">${filled}/${denom}</span>
      </div>
      <div class="flw-mini-bar"><div class="flw-mini-fill ${isDone ? 'done' : ''}" style="width:${pct}%"></div></div>
@@ -5022,7 +4567,8 @@ answers.addEventListener('click',async e=>{
 
  persist();
  render();
- await syncMyPlayerDoc();
+ // Sem gravar a cada nota: a pontuação vai pro Firestore ao finalizar a
+ // rodada (a contagem do fim é de quem já finalizou).
 });
 
 list.addEventListener('change',async e=>{
@@ -5100,6 +4646,7 @@ async function clearRound(){
  state.scores={};
  localCollectiveVotes={};
  lastTriggeredCollectiveKey='';
+ lastProgressFilledSent = 0;
  if(canControlRoom()) state.letter='';
  resetTimerToDefaultAfterRound();
  persist();
@@ -5154,6 +4701,15 @@ fsGoNextBtn.addEventListener('click', async () => {
  await advanceToNextRound();
 });
 
+// Anfitrião encerra mesmo com gente pendente: quem não finalizou fica de
+// fora desta rodada e todo mundo segue pra próxima (ver applyRemoteRoomState).
+document.getElementById('fsForceNextBtn').addEventListener('click', async () => {
+ if(!isHost()) return;
+ if(!confirm('Encerrar a rodada mesmo assim? Quem ainda não finalizou fica de fora desta rodada.')) return;
+ await syncRoomUpdate({ roundNumber: currentRoundNum + 1 });
+ await advanceToNextRound();
+});
+
 async function advanceToNextRound(){
  isWaitingForOthers = false;
  allDoneTransitionScheduled = false;
@@ -5186,7 +4742,7 @@ function evaluateWaitingOverlayState(){
   return;
  }
 
- const activeMembers = getOnlineActiveMembers();
+ const activeMembers = getRoomMembersSorted();
  const totalCats = state.categories.length;
 
  const listHtml = activeMembers.map(m => {
@@ -5246,6 +4802,7 @@ function evaluateWaitingOverlayState(){
   fsWaitingCard.hidden = false;
   fsAllDoneCard.hidden = true;
  }
+ document.getElementById('fsForceNextBtn').hidden = !(isHost() && !allFinished);
 }
 
 async function finalizeAndSaveCurrentRound(skipMissingCheck = false, opts = {}){
@@ -5388,16 +4945,12 @@ document.getElementById('resetAllBtn').onclick=async ()=>{
  const keepDur = state.defaultDurationSec;
  const keepNick = state.nickname;
  const keepRoom = state.lastRoomCode;
- const keepPlayed = state.playedWithUids;
- const keepDismissed = state.dismissedInviteTokens;
  state=createInitialState();
  state.keyboardMode = keepMode;
  state.scoringMode = keepScoring;
  state.defaultDurationSec = keepDur;
  state.nickname = keepNick;
  state.lastRoomCode = keepRoom;
- state.playedWithUids = keepPlayed;
- state.dismissedInviteTokens = keepDismissed;
  persist();
  remaining = state.defaultDurationSec;
  showTimer();
@@ -5600,7 +5153,7 @@ async function adjustTimerBySeconds(deltaSec){
  state.defaultDurationSec = nextDefault;
  persist();
  updateDefaultDurationLabel(nextDefault);
- saveUserPrefsToGoogleAccount({ defaultDurationSec: nextDefault });
+ saveUserPrefsToGoogleAccount();
 
  if(timerId){
   remaining = Math.min(10800, Math.max(1, remaining + deltaSec));
