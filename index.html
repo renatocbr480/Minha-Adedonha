@@ -2271,6 +2271,10 @@ let unsubMyUserDoc = null;
 let lastHandledEventId = null;
 let liveProgressDebounce = null;
 let heartbeatInterval = null;
+// Presença econômica: sinal a cada 90s (antes 15s, com 2 documentos por vez).
+// Janela de "online" de 4 min (>2,5× o intervalo) pra ninguém cair jogando.
+const PRESENCE_HEARTBEAT_MS = 90000;
+const PRESENCE_ONLINE_WINDOW_MS = 240000;
 let isDrawingAnimation = false;
 
 let currentRoundNum = 1;
@@ -2428,9 +2432,14 @@ function getInviteToken(inv){
 function isUserRecentlyOnline(u){
  if(!u) return false;
  if(u.uid === currentUser?.uid) return true;
+ // Quem está na mesma sala tem presença fresca no documento do jogador,
+ // mesmo que o documento usuarios só atualize na entrada/saída.
+ const member = roomMembers.find(m => m.uid === u.uid);
+ if(member && member.online !== false && member.lastSeenMs
+    && (Date.now() - Number(member.lastSeenMs)) < PRESENCE_ONLINE_WINDOW_MS) return true;
  if(u.online === false) return false;
  if(!u.lastSeenMs) return true;
- return (Date.now() - Number(u.lastSeenMs)) < 180000;
+ return (Date.now() - Number(u.lastSeenMs)) < PRESENCE_ONLINE_WINDOW_MS;
 }
 
 async function enrichInviteWithRoomInfo(inv){
@@ -3810,6 +3819,23 @@ async function syncMyPlayerDoc(extraFields = {}){
  }
 }
 
+// Sinal de presença leve: grava só online/lastSeen no documento do jogador
+// (1 documento, sem reenviar respostas/histórico). O documento usuarios
+// atualiza na entrada/saída, não a cada sinal.
+async function sendPresenceHeartbeat(){
+ if(!isInRoom() || !db || !currentUser) return;
+ if(document.visibilityState === 'hidden') return;
+ try{
+  await updateDoc(doc(db, 'salas', currentRoomCode, 'jogadores', currentUser.uid), {
+   online: true,
+   lastSeenMs: Date.now()
+  });
+ }catch(e){
+  // Documento do jogador ainda não existe: cria do jeito completo.
+  syncMyPlayerDoc();
+ }
+}
+
 function scheduleLiveProgressSync(){
  renderLiveFloatingWidget();
  updateGameKeyboardHeader();
@@ -3926,12 +3952,10 @@ async function enterRoom(rawCode){
   joinedAt: serverTimestamp()
  }, { merge: true });
 
- heartbeatInterval = setInterval(() => {
-  if(isInRoom()){
-   syncMyPlayerDoc();
-   saveUserPrefsToGoogleAccount({ online: true, lastSeenMs: Date.now() });
-  }
- }, 15000);
+ // Entrada na sala: presença no documento usuarios uma vez só.
+ saveUserPrefsToGoogleAccount({ online: true, lastSeenMs: Date.now() });
+ if(heartbeatInterval) clearInterval(heartbeatInterval);
+ heartbeatInterval = setInterval(sendPresenceHeartbeat, PRESENCE_HEARTBEAT_MS);
 
  unsubRoom = onSnapshot(roomRef, (docSnap)=>{
   if(!docSnap.exists()){
@@ -4249,6 +4273,10 @@ if(auth){
  });
 }
 
+document.addEventListener('visibilitychange', () => {
+ if(document.visibilityState === 'visible') sendPresenceHeartbeat();
+});
+
 window.addEventListener('beforeunload', () => {
  if(currentUser && db){
   updateDoc(doc(db, 'usuarios', currentUser.uid), { online: false, lastSeenMs: Date.now() }).catch(()=>{});
@@ -4377,7 +4405,7 @@ function getOnlineActiveMembers(){
  const active = roomMembers.filter(m => {
   if(m.uid === currentUser.uid) return true;
   if(m.online === false) return false;
-  if(m.lastSeenMs && (now - Number(m.lastSeenMs)) > 120000) return false;
+  if(m.lastSeenMs && (now - Number(m.lastSeenMs)) > PRESENCE_ONLINE_WINDOW_MS) return false;
   return true;
  });
  active.sort((a, b) => {
